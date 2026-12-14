@@ -4,6 +4,8 @@ description: 融合多张参考图片并按提示词完成视觉编辑，支持�
 ---
 # 多图融合修图
 
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 适用范围
 
 ### 适用

@@ -4,6 +4,10 @@
 >
 > 本文件对应脚本 `scripts/workflow_config.py`。生成 JSON 的节点契约仍以 `node-catalog.md` / `output-and-state.md` 为准,本文件只管"值存哪、怎么引用"。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 0. 先分清三种存值的地方
 
 | 要放的东西 | 放哪 | 为什么 |

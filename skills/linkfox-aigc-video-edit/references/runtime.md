@@ -1,5 +1,9 @@
 # 视频编辑运行与交付约定
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 运行前置
 
 从可写任务工作目录启动，执行前确认 `<cwd>/linkfox/` 可创建及写入；不可写立即停止。输出必须留在 cwd 时，取消本次调用的 ACPX_WORKSPACES 设置。业务入口会在请求前检查该变量首路径是否等于 cwd，防止公共模板回退到 home 或临时目录；不修改公共模板本身。Windows 使用 `PYTHONUTF8=1` 或 `python -X utf8`，保证控制台与保存 JSON 均为 UTF-8。

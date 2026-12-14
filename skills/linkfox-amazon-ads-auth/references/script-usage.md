@@ -2,6 +2,10 @@
 
 网关定义见 [api.md](api.md)。本文件的CLI选项、默认值、输出字段属于脚本约定。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 接口：生成授权链接（authorizeUrl）
 
 | 参数 | 类型 | 必填 | 说明 |

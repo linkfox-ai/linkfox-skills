@@ -25,6 +25,7 @@ def _with_http_status(payload, status):
 def _request(api_path, params):
     """商品查询保留 HTTP 状态；缓存与落盘仍由公共调用器维护。"""
     headers = {
+        "REQUEST_MODE": "skill",
         "Authorization": call_api.get_api_key(),
         "Content-Type": "application/json",
         "User-Agent": "LinkFox-Skill/2.0",

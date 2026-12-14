@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -101,6 +102,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/add_add_on_deal",
     "method": "POST",
@@ -116,7 +118,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/add-add-on-deal.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -162,6 +164,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/add_add_on_deal_main_item",
     "method": "POST",
@@ -177,7 +180,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/add-add-on-deal-main-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -223,6 +226,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/add_add_on_deal_sub_item",
     "method": "POST",
@@ -238,7 +242,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/add-add-on-deal-sub-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -284,6 +288,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/delete_add_on_deal",
     "method": "POST",
@@ -299,7 +304,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/delete-add-on-deal.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -345,6 +350,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/delete_add_on_deal_main_item",
     "method": "POST",
@@ -360,7 +366,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/delete-add-on-deal-main-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -406,6 +412,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/delete_add_on_deal_sub_item",
     "method": "POST",
@@ -421,7 +428,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/delete-add-on-deal-sub-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -467,6 +474,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/end_add_on_deal",
     "method": "POST",
@@ -482,7 +490,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/end-add-on-deal.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -528,6 +536,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/get_add_on_deal",
     "method": "GET",
@@ -543,7 +552,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/get-add-on-deal.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -589,6 +598,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/get_add_on_deal_list",
     "method": "GET",
@@ -604,7 +614,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/get-add-on-deal-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -650,6 +660,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/get_add_on_deal_main_item",
     "method": "GET",
@@ -665,7 +676,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/get-add-on-deal-main-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -711,6 +722,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/get_add_on_deal_sub_item",
     "method": "GET",
@@ -726,7 +738,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/get-add-on-deal-sub-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -772,6 +784,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/update_add_on_deal",
     "method": "POST",
@@ -787,7 +800,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/update-add-on-deal.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -833,6 +846,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/update_add_on_deal_main_item",
     "method": "POST",
@@ -848,7 +862,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/update-add-on-deal-main-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -894,6 +908,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/add_on_deal/update_add_on_deal_sub_item",
     "method": "POST",
@@ -909,7 +924,7 @@ Add-On Deal 模块索引：[v2.add_on_deal.add_add_on_deal](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-add-on-deal/references/apis/update-add-on-deal-sub-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

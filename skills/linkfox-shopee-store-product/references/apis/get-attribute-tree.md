@@ -2,6 +2,10 @@
 
 对应脚本：`scripts/get_attribute_tree.py`；通用入口为 `scripts/product_api.py`。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -113,7 +117,7 @@
 以下仅演示网关包装与字段位置；示例ID、空列表及占位body须按实际业务与官方定义补齐，写操作不可直接照发。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \

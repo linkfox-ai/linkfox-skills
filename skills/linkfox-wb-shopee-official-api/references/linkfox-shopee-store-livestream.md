@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -106,6 +107,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/add_item_list",
     "method": "POST",
@@ -121,7 +123,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/add-item-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -167,6 +169,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/apply_item_set",
     "method": "POST",
@@ -182,7 +185,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/apply-item-set.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -228,6 +231,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/ban_user_comment",
     "method": "POST",
@@ -243,7 +247,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/ban-user-comment.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -289,6 +293,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/create_session",
     "method": "POST",
@@ -304,7 +309,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/create-session.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -350,6 +355,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/delete_item_list",
     "method": "POST",
@@ -365,7 +371,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/delete-item-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -411,6 +417,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/delete_show_item",
     "method": "POST",
@@ -426,7 +433,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/delete-show-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -472,6 +479,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/end_session",
     "method": "POST",
@@ -487,7 +495,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/end-session.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -533,6 +541,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/get_item_count",
     "method": "GET",
@@ -548,7 +557,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/get-item-count.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -594,6 +603,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/get_item_list",
     "method": "GET",
@@ -609,7 +619,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/get-item-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -655,6 +665,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/get_item_set_item_list",
     "method": "GET",
@@ -670,7 +681,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/get-item-set-item-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -716,6 +727,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/get_item_set_list",
     "method": "GET",
@@ -731,7 +743,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/get-item-set-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -777,6 +789,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/get_latest_comment_list",
     "method": "GET",
@@ -792,7 +805,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/get-latest-comment-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -838,6 +851,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/get_like_item_list",
     "method": "GET",
@@ -853,7 +867,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/get-like-item-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -899,6 +913,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/get_recent_item_list",
     "method": "GET",
@@ -914,7 +929,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/get-recent-item-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -960,6 +975,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/get_session_detail",
     "method": "GET",
@@ -975,7 +991,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/get-session-detail.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1021,6 +1037,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/get_session_item_metric",
     "method": "GET",
@@ -1036,7 +1053,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/get-session-item-metric.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1082,6 +1099,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/get_session_metric",
     "method": "GET",
@@ -1097,7 +1115,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/get-session-metric.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1143,6 +1161,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/get_show_item",
     "method": "GET",
@@ -1158,7 +1177,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/get-show-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1204,6 +1223,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/post_comment",
     "method": "POST",
@@ -1219,7 +1239,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/post-comment.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1265,6 +1285,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/start_session",
     "method": "POST",
@@ -1280,7 +1301,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/start-session.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1326,6 +1347,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/unban_user_comment",
     "method": "POST",
@@ -1341,7 +1363,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/unban-user-comment.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1387,6 +1409,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/update_item_list",
     "method": "POST",
@@ -1402,7 +1425,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/update-item-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1448,6 +1471,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/update_session",
     "method": "POST",
@@ -1463,7 +1487,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/update-session.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1509,6 +1533,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/update_show_item",
     "method": "POST",
@@ -1524,7 +1549,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/update-show-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1570,6 +1595,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/livestream/upload_image",
     "method": "POST",
@@ -1585,7 +1611,7 @@ Livestream 模块索引：[v2.livestream.upload_image](https://open.shopee.com/d
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-livestream/references/apis/upload-image.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

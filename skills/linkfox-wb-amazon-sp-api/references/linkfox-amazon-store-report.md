@@ -13,6 +13,7 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `spApi/developerProxy` |
 | `arguments` | 直接使用本 reference 对应的网关请求对象 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
@@ -23,7 +24,8 @@
     "path": "reports/2021-06-30/reports",
     "method": "POST",
     "body": "<按本 reference 构造的 JSON 字符串；无请求体时省略>"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -31,7 +33,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-amazon-store-report/references/api.md`。仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
+本文件归档的响应契约：仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -127,7 +129,7 @@ CreateReport 请求体使用 `reportType`、`marketplaceIds`，并按具体报�
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| reportType | string | 是 | 报告类型枚举，见 `references/report-types.md` |
+| reportType | string | 是 | 报告类型枚举，见 本文归档的 report-types 章节 |
 | marketplaceIds | array[string] | 是 | 站点 ID 列表（多数报告至少一个） |
 | dataStartTime | string | 视报告 | ISO 8601；部分 schema 仅使用日期部分 `YYYY-MM-DD` |
 | dataEndTime | string | 视报告 | 同上 |
@@ -239,9 +241,9 @@ Amazon 在仓库 [amzn/selling-partner-api-models/schemas/reports](https://githu
 
 ## 报告类型索引
 
-完整列表见 `references/report-types.md`（95+ 种）。精简摘要见 `references/report-types-basic.md`。
+完整列表见 本文归档的 report-types 章节（95+ 种）。精简摘要见 本文归档的 report-types-basic 章节。
 
-**带 schema 的请求/结果格式**：`references/report-requests/README.md`（与 [GitHub schemas/reports](https://github.com/amzn/selling-partner-api-models/tree/main/schemas/reports) 一一对应）。
+**带 schema 的请求/结果格式**：本文归档的 report-requests/README 章节（与 [GitHub schemas/reports](https://github.com/amzn/selling-partner-api-models/tree/main/schemas/reports) 一一对应）。
 
 ## Archived reference: onboarding.md
 
@@ -623,7 +625,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## `reportType` 全覆盖（含无 JSON 的 Flat File）
 
-`references/report-types.md` 表格中的 **每一个** `reportType` 均有专页 → **`types/README.md`（见本文对应归档章节）**（109 个：`types/<REPORT_TYPE>.md`）。  
+本文归档的 report-types 章节 表格中的 **每一个** `reportType` 均有专页 → **`types/README.md`（见本文对应归档章节）**（109 个：`types/<REPORT_TYPE>.md`）。  
 有 GitHub JSON 的条目会链回下表中的 `*.md`；其余条目给出最小 CreateReport 模板并指向 [Report type values](https://developer-docs.amazon.com/sp-api/docs/report-type-values)。
 
 ## 索引（仅含官方 `schemas/reports/*.json`）
@@ -655,7 +657,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 通用说明
 
-- **创建报告**：`references/api.md` 中的 `developerProxy` + `path=reports/2021-06-30/reports` + `method=POST`。
+- **创建报告**：本文归档的 API 章节 中的 `developerProxy` + `path=reports/2021-06-30/reports` + `method=POST`。
 - **本目录**：每个 `*.md` 对应一个 `*.json`，给出 `createReport` 请求体要点及 schema 摘要。
 - **未出现在上表中的 reportType**：见 **`types/`（见本文对应归档章节）** 目录下按枚举命名的专页（全覆盖 `report-types.md`）。
 
@@ -1193,7 +1195,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/FBA_BULK_INVOICE.md
 
@@ -1254,12 +1256,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/FEE_DISCOUNTS_REPORT.md
 
@@ -1316,12 +1318,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_AFN_INVENTORY_DATA.md
 
@@ -1378,12 +1380,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_AFN_INVENTORY_DATA_BY_COUNTRY.md
 
@@ -1441,12 +1443,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_AMAZON_FULFILLED_SHIPMENTS_DATA_GENERAL.md
 
@@ -1503,12 +1505,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_AMAZON_FULFILLED_SHIPMENTS_DATA_INVOICING.md
 
@@ -1565,12 +1567,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_AMAZON_FULFILLED_SHIPMENTS_DATA_TAX.md
 
@@ -1627,12 +1629,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_B2B_PRODUCT_OPPORTUNITIES_NOT_YET_ON_AMAZON.md
 
@@ -1678,7 +1680,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_B2B_PRODUCT_OPPORTUNITIES_RECOMMENDED_FOR_YOU.md
 
@@ -1724,7 +1726,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_BRAND_ANALYTICS_MARKET_BASKET_REPORT.md
 
@@ -1771,7 +1773,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_BRAND_ANALYTICS_REPEAT_PURCHASE_REPORT.md
 
@@ -1817,7 +1819,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_BRAND_ANALYTICS_SEARCH_CATALOG_PERFORMANCE_REPORT.md
 
@@ -1864,7 +1866,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_BRAND_ANALYTICS_SEARCH_QUERY_PERFORMANCE_REPORT.md
 
@@ -1911,7 +1913,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_BRAND_ANALYTICS_SEARCH_TERMS_REPORT.md
 
@@ -1957,7 +1959,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_CONVERGED_FLAT_FILE_PENDING_ORDERS_DATA.md
 
@@ -2015,12 +2017,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_COUPON_PERFORMANCE_REPORT.md
 
@@ -2068,7 +2070,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_CSV_MFN_PRIME_RETURNS_REPORT.md
 
@@ -2124,12 +2126,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_DATE_RANGE_FINANCIAL_HOLDS_DATA.md
 
@@ -2185,12 +2187,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_EASYSHIP_DOCUMENTS.md
 
@@ -2245,12 +2247,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_EASYSHIP_PICKEDUP.md
 
@@ -2305,12 +2307,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_EASYSHIP_WAITING_FOR_PICKUP.md
 
@@ -2365,12 +2367,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_EPR_ANNUAL_REPORTS.md
 
@@ -2427,12 +2429,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_EPR_MONTHLY_REPORTS.md
 
@@ -2489,12 +2491,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_EPR_QUARTERLY_REPORTS.md
 
@@ -2551,12 +2553,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA.md
 
@@ -2613,12 +2615,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA.md
 
@@ -2675,12 +2677,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_FULFILLMENT_CUSTOMER_SHIPMENT_PROMOTION_DATA.md
 
@@ -2738,12 +2740,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_FULFILLMENT_CUSTOMER_SHIPMENT_REPLACEMENT_DATA.md
 
@@ -2801,12 +2803,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_FULFILLMENT_CUSTOMER_SHIPMENT_SALES_DATA.md
 
@@ -2863,12 +2865,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_FULFILLMENT_CUSTOMER_TAXES_DATA.md
 
@@ -2925,12 +2927,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_FULFILLMENT_INBOUND_NONCOMPLIANCE_DATA.md
 
@@ -2987,12 +2989,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_FULFILLMENT_LONGTERM_STORAGE_FEE_CHARGES_DATA.md
 
@@ -3048,12 +3050,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA.md
 
@@ -3110,12 +3112,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA.md
 
@@ -3172,12 +3174,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_INVENTORY_PLANNING_DATA.md
 
@@ -3234,12 +3236,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_MYI_ALL_INVENTORY_DATA.md
 
@@ -3296,12 +3298,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA.md
 
@@ -3358,12 +3360,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_OVERAGE_FEE_CHARGES_DATA.md
 
@@ -3420,12 +3422,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_RECOMMENDED_REMOVAL_DATA.md
 
@@ -3482,12 +3484,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_REIMBURSEMENTS_DATA.md
 
@@ -3544,12 +3546,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FBA_STORAGE_FEE_CHARGES_DATA.md
 
@@ -3606,12 +3608,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING.md
 
@@ -3670,12 +3672,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_GENERAL.md
 
@@ -3733,12 +3735,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL.md
 
@@ -3796,12 +3798,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_ARCHIVED_ORDERS_DATA_BY_ORDER_DATE.md
 
@@ -3859,12 +3861,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_MFN_SKU_RETURN_ATTRIBUTES_REPORT.md
 
@@ -3920,12 +3922,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_OPEN_LISTINGS_DATA.md
 
@@ -3985,12 +3987,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_ORDER_REPORT_DATA_INVOICING.md
 
@@ -4051,12 +4053,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_ORDER_REPORT_DATA_SHIPPING.md
 
@@ -4116,12 +4118,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_ORDER_REPORT_DATA_TAX.md
 
@@ -4182,12 +4184,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_PENDING_ORDERS_DATA.md
 
@@ -4245,12 +4247,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE.md
 
@@ -4306,12 +4308,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_SALES_TAX_DATA.md
 
@@ -4368,12 +4370,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_FLAT_FILE_VAT_INVOICE_DATA_REPORT.md
 
@@ -4433,12 +4435,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_GST_MTR_B2B_CUSTOM.md
 
@@ -4495,12 +4497,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_GST_MTR_B2C_CUSTOM.md
 
@@ -4557,12 +4559,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_GST_STR_ADHOC.md
 
@@ -4620,12 +4622,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_LEDGER_DETAIL_VIEW_DATA.md
 
@@ -4686,12 +4688,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_LEDGER_SUMMARY_VIEW_DATA.md
 
@@ -4753,12 +4755,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_MERCHANT_CANCELLED_LISTINGS_DATA.md
 
@@ -4817,12 +4819,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_MERCHANT_LISTINGS_ALL_DATA.md
 
@@ -4881,12 +4883,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_MERCHANT_LISTINGS_DATA.md
 
@@ -4944,12 +4946,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_MERCHANT_LISTINGS_DATA_BACK_COMPAT.md
 
@@ -5008,12 +5010,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_MERCHANT_LISTINGS_DATA_LITE.md
 
@@ -5071,12 +5073,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_MERCHANT_LISTINGS_DATA_LITER.md
 
@@ -5134,12 +5136,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_MERCHANT_LISTINGS_INACTIVE_DATA.md
 
@@ -5197,12 +5199,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_MERCHANTS_LISTINGS_FYP_REPORT.md
 
@@ -5260,12 +5262,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_MFN_PANEU_OFFER_STATUS.md
 
@@ -5321,12 +5323,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_ORDER_REPORT_DATA_INVOICING.md
 
@@ -5385,12 +5387,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_ORDER_REPORT_DATA_SHIPPING.md
 
@@ -5448,12 +5450,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_ORDER_REPORT_DATA_TAX.md
 
@@ -5512,12 +5514,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_PAN_EU_OFFER_STATUS.md
 
@@ -5575,12 +5577,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_PENDING_ORDERS_DATA.md
 
@@ -5635,12 +5637,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_PROMOTION_PERFORMANCE_REPORT.md
 
@@ -5686,7 +5688,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_REFERRAL_FEE_PREVIEW_REPORT.md
 
@@ -5742,12 +5744,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_REMOTE_FULFILLMENT_ELIGIBILITY.md
 
@@ -5803,12 +5805,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_RESERVED_INVENTORY_DATA.md
 
@@ -5865,12 +5867,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_RESTOCK_INVENTORY_RECOMMENDATIONS_REPORT.md
 
@@ -5927,12 +5929,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_SALES_AND_TRAFFIC_REPORT.md
 
@@ -5978,7 +5980,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_SELLER_FEEDBACK_DATA.md
 
@@ -6035,12 +6037,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_STRANDED_INVENTORY_LOADER_DATA.md
 
@@ -6097,12 +6099,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_STRANDED_INVENTORY_UI_DATA.md
 
@@ -6159,12 +6161,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_V1_SELLER_PERFORMANCE_REPORT.md
 
@@ -6221,12 +6223,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_V2_SELLER_PERFORMANCE_REPORT.md
 
@@ -6282,12 +6284,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_V2_SETTLEMENT_REPORT_DATA_FLAT_FILE.md
 
@@ -6343,12 +6345,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_V2_SETTLEMENT_REPORT_DATA_FLAT_FILE_V2.md
 
@@ -6404,12 +6406,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_V2_SETTLEMENT_REPORT_DATA_XML.md
 
@@ -6465,12 +6467,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_VAT_TRANSACTION_DATA.md
 
@@ -6527,12 +6529,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_VENDOR_FORECASTING_REPORT.md
 
@@ -6578,7 +6580,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_VENDOR_INVENTORY_REPORT.md
 
@@ -6624,7 +6626,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_VENDOR_NET_PURE_PRODUCT_MARGIN_REPORT.md
 
@@ -6670,7 +6672,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_VENDOR_REAL_TIME_INVENTORY_REPORT.md
 
@@ -6716,7 +6718,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_VENDOR_REAL_TIME_SALES_REPORT.md
 
@@ -6762,7 +6764,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_VENDOR_REAL_TIME_TRAFFIC_REPORT.md
 
@@ -6808,7 +6810,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_VENDOR_SALES_REPORT.md
 
@@ -6854,7 +6856,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_VENDOR_TRAFFIC_REPORT.md
 
@@ -6900,7 +6902,7 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/GET_XML_ALL_ORDERS_DATA_BY_LAST_UPDATE_GENERAL.md
 
@@ -6958,12 +6960,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_XML_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL.md
 
@@ -7021,12 +7023,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_XML_BROWSE_TREE_DATA.md
 
@@ -7088,12 +7090,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_XML_MFN_PRIME_RETURNS_REPORT.md
 
@@ -7149,12 +7151,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_XML_MFN_SKU_RETURN_ATTRIBUTES_REPORT.md
 
@@ -7210,12 +7212,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_XML_RETURNS_DATA_BY_RETURN_DATE.md
 
@@ -7271,12 +7273,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GET_XML_VAT_INVOICE_DATA_REPORT.md
 
@@ -7336,12 +7338,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GST_MTR_B2B.md
 
@@ -7398,12 +7400,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GST_MTR_B2C.md
 
@@ -7460,12 +7462,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/GST_MTR_STOCK_TRANSFER_REPORT.md
 
@@ -7521,12 +7523,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/types/MARKETPLACE_ASIN_PAGE_VIEW_METRICS.md
 
@@ -7572,13 +7574,13 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 
 ## 另见
 
-- `references/report-types.md`
+- 本文归档的 report-types 章节
 
 ## Archived reference: report-requests/types/README.md
 
 # 按 `reportType` 全覆盖 — 请求说明专页
 
-本目录为 `references/report-types.md` 中**每一个**报告枚举提供一页说明：
+本目录为 本文归档的 report-types 章节 中**每一个**报告枚举提供一页说明：
 
 - 标注是否在 Amazon [`schemas/reports`](https://github.com/amzn/selling-partner-api-models/tree/main/schemas/reports) 有 JSON 结果 Schema，并链到 `references/report-requests/` 下对应专页。
 - 无独立 JSON 的类型：给出 **CreateReport 最小请求体** 与官方 [Report type values](https://developer-docs.amazon.com/sp-api/docs/report-type-values) 入口。
@@ -7756,12 +7758,12 @@ CreateReport 请求体支持：在 JSON 参数中传入 **`reportOptions`**（�
 ## LinkFox
 
 - `get_report` 操作：JSON 参数与 CreateReport 体字段同名；支持 `reportOptions`、`lastUpdatedDate`。  
-- 网关与代理：`references/api.md`。
+- 网关与代理：本文归档的 API 章节。
 
 ## 另见
 
-- 全类型总表：`references/report-types.md`  
-- 带 JSON 结果 Schema 的报告：`references/report-requests/README.md`
+- 全类型总表：本文归档的 report-types 章节  
+- 带 JSON 结果 Schema 的报告：本文归档的 report-requests/README 章节
 
 ## Archived reference: report-requests/vendorCouponReport.md
 

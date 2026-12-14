@@ -1,5 +1,9 @@
 # Shopee 店铺分类：删除店铺分类 接口说明
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -116,7 +120,7 @@ POST 接受 `body` / `requestBody`，优先采用存在的 body 键；若两者�
 下例为请求结构示意；写入操作的 body 占位内容需先替换为用户明确要求且符合官方定义的 JSON 正文。
 
 ```bash
-curl -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
+curl -H 'REQUEST_MODE: skill' -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \

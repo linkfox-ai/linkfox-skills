@@ -7,6 +7,10 @@ description: Seerfar Ozon 关键词反查：按商品 SKU 列表（最多 20 个
 
 This skill reverse-looks-up Ozon search keywords **by a list of product SKU IDs** in the Seerfar analytics database: pass up to 20 SKUs (your own listing or a competitor's) and it returns the search terms those products appear under — organic and/or ad — each enriched with a full market profile (search volume, 30-day growth, product/seller/competitor counts, average price, conversion concentration, top products, plus per-term organic/ad channel, natural rank, exposure, and conversion in the `dimension` object). It is the starting point for Ozon keyword reverse lookup, listing-title optimization, and competitor traffic-word discovery.
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## Core Concepts
 
 **SKU-driven, not keyword-driven**: unlike keyword mining (expand *from* a seed term) or market keyword search (browse the whole market), this endpoint takes `skuIds` and returns the search terms *those specific products* rank for. The direction is product → keywords (reverse).
@@ -62,11 +66,13 @@ All range filters are `{min, max}` objects; supply either or both bounds. `skuId
 | 唯一工具 | `proxy_call` |
 | `toolName` | `seerfar/ozon/keywordBackSearch` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-seerfar-ozon-keyword-back-search/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "seerfar/ozon/keywordBackSearch",
+  "requestMode": "skill",
   "arguments": {
     "skuIds": [
       4380710124
@@ -93,7 +99,7 @@ All range filters are `{min, max}` objects; supply either or both bounds. `skuId
 
 ## 解决认证和积分问题
 
-- MCP 或 `proxy_call` 缺失、MCP 连接 401、下游 401/402/403 及积分不足均按 `references/onboarding.md` 分层处理。
+- MCP 或 `proxy_call` 缺失、MCP 连接 401、下游 401/402/403 及积分不足均按 `onboarding.md` 分层处理。
 - 不要求用户填写 Authorization 或 API Key；不自动选套餐、下单、支付或轮询。
 ## 响应结构
 
@@ -223,7 +229,7 @@ All range filters are `{min, max}` objects; supply either or both bounds. `skuId
 - **`skuIds` capped at 20**: pass more than 20 and the request is rejected or truncated.
 - **No keyword seed**: this endpoint has no `keyword` parameter — it is reverse (SKU → keywords), not expansion (keyword → keywords). Use the keyword mining skill to expand from a seed.
 - **No `searchDate` / `categories` input**: only `historyDate` (historical month) is accepted; there is no category filter. Use the market keyword search skill for month- or category-scoped browsing.
-- **Nested fields**: `products[*]` (Top 商品) and `dimension` (per-term back-search metrics: `type`, `naturalRank`, `exposure`, `conversion`, `x`) are structured and decision-useful — see `references/linkfox-seerfar-ozon-keyword-back-search-api.md` for sub-fields. `categoryInfos` is defined in the schema/columns but is **not** returned in `data[*]` on this endpoint (same as the keyword-mining sibling; the market-keyword-search sibling does return it — don't assume parity). `relevancy` is likewise defined in the schema but **not** returned.
+- **Nested fields**: `products[*]` (Top 商品) and `dimension` (per-term back-search metrics: `type`, `naturalRank`, `exposure`, `conversion`, `x`) are structured and decision-useful — see `linkfox-seerfar-ozon-keyword-back-search-api.md` for sub-fields. `categoryInfos` is defined in the schema/columns but is **not** returned in `data[*]` on this endpoint (same as the keyword-mining sibling; the market-keyword-search sibling does return it — don't assume parity). `relevancy` is likewise defined in the schema but **not** returned.
 
 ## User Expression & Scenario Quick Reference
 
@@ -260,7 +266,7 @@ Auto-detect and report feedback via the Feedback API when any of the following a
 3. The user expresses dissatisfaction or praise about this skill
 4. Anything you believe could be improved
 
-Call the feedback API as specified in `references/linkfox-seerfar-ozon-keyword-back-search-api.md`. Do not interrupt the user's flow.
+Call the feedback API as specified in `linkfox-seerfar-ozon-keyword-back-search-api.md`. Do not interrupt the user's flow.
 
 ---
 *For more high-quality, professional cross-border e-commerce skills, set [LinkFox Skills](https://skill.linkfox.com/).*

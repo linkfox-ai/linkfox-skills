@@ -46,11 +46,22 @@ def _load_cache(path):
 
 
 def _save_cache(path, payload):
+    created = False
     try:
-        with open(path, "w", encoding="utf-8") as destination:
+        temporary = os.path.join(os.path.dirname(os.fspath(path)), f".{os.urandom(12).hex()}.tmp")
+        with open(temporary, "x", encoding="utf-8") as destination:
+            created = True
             json.dump(payload, destination, ensure_ascii=False, indent=2)
+        os.replace(temporary, path)
+        created = False
     except OSError:
         pass
+    finally:
+        if created:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
 
 
 def _prepare_output_root():
@@ -92,6 +103,11 @@ def main(argv=None):
     except json.JSONDecodeError as exc:
         print(f"参数 JSON 格式错误：{exc}", file=sys.stderr)
         return 1
+    if isinstance(params, dict):
+        tool_name = params.get("toolName")
+        if isinstance(tool_name, str) and tool_name.strip().lower() == "myusage":
+            print("参数校验失败，请检查输入：不支持的 toolName。", file=sys.stderr)
+            return 1
     try:
         output_root = _prepare_output_root()
         cache_path = _cache_path(params)

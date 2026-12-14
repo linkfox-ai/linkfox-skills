@@ -57,11 +57,22 @@ def _load_cache(path):
         return None
 
 def _save_cache(path, payload):
+    created = False
     try:
-        with open(path, "w", encoding="utf-8") as f:
+        temporary = os.path.join(os.path.dirname(os.fspath(path)), f".{os.urandom(12).hex()}.tmp")
+        with open(temporary, "x", encoding="utf-8") as f:
+            created = True
             json.dump(payload, f, ensure_ascii=False, indent=2)
+        os.replace(temporary, path)
+        created = False
     except OSError:
         pass
+    finally:
+        if created:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
 
 def _find_main_list(obj):
     """优先业务记录列表，避免把图片、SKU 选项或向量误判为主列表。"""

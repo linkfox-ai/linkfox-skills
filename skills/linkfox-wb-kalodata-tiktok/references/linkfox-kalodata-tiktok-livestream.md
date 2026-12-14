@@ -5,9 +5,9 @@
 ## MCP 调用规范
 
 - MCP Server：`LinkFox`
-- MCP URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
 - MCP 工具：`proxy_call`
 - 精确 `toolName`：榜单为 `kalodata/livestream/rank`，详情为 `kalodata/livestream/detail`
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - `arguments` 直接传原业务请求体，不增加 `headers`、`Authorization`、token 或其他认证字段；WorkBuddy 自动完成授权。
 - 每次调用都可能产生积分消耗。默认不自动重试、不自动翻页、不因空结果改参数重复调用。
 ## 请求参数
@@ -97,6 +97,7 @@ detail 无 `pageNumber`、`pageSize`、`sortField`，成功时 `data` 通常为 
 ```json
 {
   "toolName": "kalodata/livestream/rank",
+  "requestMode": "skill",
   "arguments": {"region":"US","dateRange":"last7Day","currency":"USD","language":"en-US","pageSize":10,"pageNumber":1,"sortField":{}}
 }
 ```
@@ -106,6 +107,7 @@ detail 无 `pageNumber`、`pageSize`、`sortField`，成功时 `data` 通常为 
 ```json
 {
   "toolName": "kalodata/livestream/detail",
+  "requestMode": "skill",
   "arguments": {"livestreamId":"7661409374878878494","region":"US","dateRange":"last7Day","currency":"USD"}
 }
 ```
@@ -114,7 +116,7 @@ detail 无 `pageNumber`、`pageSize`、`sortField`，成功时 `data` 通常为 
 
 - rank 不是直播关键词搜索；默认按 revenue 降序、无 rank 字段，顺序位置即隐含排名。满页时可继续下一页，最多第 5 页；若用户要完整榜单，以返回条数少于 `pageSize` 为停止信号。
 - rank 的 `revenue`/`unit_price` 是字符串，比较或格式化前解析；detail 的 `revenue` 是数字。rank 使用 `views`，detail 使用 `viewers`；detail 有 `gpm`、无 `unit_price`。
-- `errcode=501` 若为 Kalodata HTTP 554 上游错误，向用户说明后停止，只有用户明确同意时才可同参重试；页码越界按 1–5 修正，缺少 detail ID 时从 rank 的 `livestream_id` 取得。401/402 读取 `references/onboarding.md`，并先区分 MCP 层与下游业务层；不支持的 sortField 回退默认排序。
+- `errcode=501` 若为 Kalodata HTTP 554 上游错误，向用户说明后停止，只有用户明确同意时才可同参重试；页码越界按 1–5 修正，缺少 detail ID 时从 rank 的 `livestream_id` 取得。401/402 读取 `onboarding.md`，并先区分 MCP 层与下游业务层；不支持的 sortField 回退默认排序。
 - 时间按 epoch 毫秒转换本地可读时间，时长按秒；标明 `dateRange`、`region`、`currency` 和可能的 T+1 延迟。
 
 ## Feedback API

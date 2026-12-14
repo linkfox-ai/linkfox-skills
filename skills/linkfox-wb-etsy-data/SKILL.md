@@ -6,7 +6,7 @@ description: 面向 Etsy 选品研究的商品、店铺、类目与 Listing 详�
 description_zh: 面向 Etsy 选品与竞品研究，按类目、关键词、价格、销量、收藏、评论、标签、店铺表现或 Listing 直链查询公开数据，输出可筛选的商品/店铺列表、类目 ID 或单品详情；当用户需要 Etsy 找品、筛品、找类目、筛店铺、拆解 Listing 时触发。仅提供当前公开或已同步数据，不负责店铺运营、订单或个体评论全文分析。完整参数见 references/。
 description_en: Etsy product-research data lookup for category IDs, multi-filter product and shop discovery, and one-listing public detail extraction. Use when users need Etsy product sourcing, listing screening, category lookup, shop discovery, or competitor listing audits. Returns current public or synchronized data through structured JSON; it does not manage seller operations, orders, or individual review text. See references/ for complete parameters.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.2
 author: Linkfox
 ---
 
@@ -21,6 +21,10 @@ author: Linkfox
 # LinkFox Etsy选品（LinkFox Etsy Product Research）
 
 面向 Etsy 选品、竞品研究和市场筛查，按用户给出的类目关键词、商品筛选条件、店铺筛选条件或 Listing 直链，返回可继续分析的类目 ID、商品列表、店铺列表或单 Listing 公开详情。该能力覆盖 4 个子能力和 4 个 Etsy 数据查询 API operation；每个子能力的完整参数、响应字段和特殊规则见 `references/`。
+
+## 使用已有资料
+
+在无法取得当前结果、用户只要求分析现有文件，或要继续已创建任务时，按[已有资料的处理方法](references/onboarding.md#处理已有资料)交付实际可核验的部分。说明资料来源、时间及其与本次请求的关系。
 
 ## 能力边界
 
@@ -57,24 +61,24 @@ author: Linkfox
 
 ## 业务需求路由速查
 
-| 子能力 | 业务能力 | reference | 精确 `toolName` | 本地脚本 |
-|---|---|---|---|---|
-| `linkfox-etsy-category-search` | `_ehunt_etsyCategorySearch`：按关键词检索已同步类目 | `references/linkfox-etsy-category-search.md` | `ehunt/etsy/etsyCategorySearch` | 无 |
-| `linkfox-etsy-product-query` | `_ehunt_productQuery`：多维筛选 Etsy 商品 | `references/linkfox-etsy-product-query.md` | `ehunt/etsy/productQuery` | 无 |
-| `linkfox-etsy-store-query` | `_ehunt_storeQuery`：多维筛选 Etsy 店铺 | `references/linkfox-etsy-store-query.md` | `ehunt/etsy/storeQuery` | 无 |
-| `linkfox-etsy-product-detail` | Listing 详情：查询一个 Etsy 商品直链 | `references/linkfox-etsy-product-detail.md` | `etsy/product/detail` | 无 |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` | 本地脚本 |
+|---|---|---|---|---|---|
+| `linkfox-etsy-category-search` | `_ehunt_etsyCategorySearch`：按关键词检索已同步类目 | `references/linkfox-etsy-category-search.md` | `/ehunt/etsy/etsyCategorySearch` | `ehunt/etsy/etsyCategorySearch` | 无 |
+| `linkfox-etsy-product-query` | `_ehunt_productQuery`：多维筛选 Etsy 商品 | `references/linkfox-etsy-product-query.md` | `/ehunt/etsy/productQuery` | `ehunt/etsy/productQuery` | 无 |
+| `linkfox-etsy-store-query` | `_ehunt_storeQuery`：多维筛选 Etsy 店铺 | `references/linkfox-etsy-store-query.md` | `/ehunt/etsy/storeQuery` | `ehunt/etsy/storeQuery` | 无 |
+| `linkfox-etsy-product-detail` | Listing 详情：查询一个 Etsy 商品直链 | `references/linkfox-etsy-product-detail.md` | `/etsy/product/detail` | `etsy/product/detail` | 无 |
 
 Feedback API 与工具网关分离，按 `references/linkfox-etsy-product-detail.md` 原有规则处理，不属于 `proxy_call` allowlist。
 
 ## MCP 调用方式
 
 - **MCP server**：`LinkFox`
-- **URL**：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
-- **唯一工具**：`proxy_call`
-- **调用结构**：`{"toolName":"<allowlist 中的精确值>","arguments":{...}}`。原请求参数对象直接作为 `arguments`，不增加 `body`、`params`、`data` 或另一层 `arguments`。
+- **唯一工具**：`LinkFox.proxy_call`
+- **调用结构**：`{"toolName":"<allowlist 中的精确值>","requestMode": "skill","arguments":{...}}`。原请求参数对象直接作为 `arguments`，不增加 `body`、`params`、`data` 或另一层 `arguments`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **allowlist**：`ehunt/etsy/etsyCategorySearch`、`ehunt/etsy/productQuery`、`ehunt/etsy/storeQuery`、`etsy/product/detail`。精确匹配并区分大小写，不得以旧 operation 展示名代替。
 - **认证**：WorkBuddy 自动注入 Authorization。配置、文档和 `arguments` 不得加入 headers、API Key、token、JWT、手机号或其他凭证。
-- **禁止直连**：不得使用 curl、`urllib`、`requests`、`httpx` 或其他方式直连工具网关；MCP 或 `proxy_call` 缺失时停止，不得 HTTP fallback。
+- **禁止直连与缺连接器交付**：不得使用 curl、`urllib`、`requests`、`httpx` 或其他方式直连工具网关；MCP 或 `proxy_call` 缺失时停止业务调用，不得 HTTP fallback，按 `references/onboarding.md` 声明「未发起（调用 0 次、`costToken: 0`）」并在一轮内交付合规待执行请求骨架、表头结构与连接器恢复指引，严禁编造 Etsy 商品、店铺或销量数值；用户明确要求免确认只读直出时按合法范围一次执行或一次交付。
 - **响应处理**：先检查 MCP 连接、schema 和 `isError`，再读取 text/structured content；text 为 JSON 字符串时只解析一次，最后检查下游 `errcode`、`errorCode`、`code`、`errmsg` 或 `msg`。
 - **输出与去重**：新链路不提供旧脚本的 24 小时缓存、响应落盘或 stdout 摘要。失败、空结果或返回不理想时不得自动重试；相同 `toolName + arguments` 不得重复调用，保留参数摘要、结果标识和积分字段追溯。
 - **读数据建议**：按 reference 定向读取完整标题、图片、描述或列表字段，避免把整份大响应放入上下文。空数组、`null`、空字符串和源端不可用字段要按原样记录。

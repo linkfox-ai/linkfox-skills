@@ -7,6 +7,10 @@ description: 基于卖家精灵类目维度筛选亚马逊细分市场，评估�
 
 本业务能力用于按类目维度筛选并排序亚马逊细分市场，帮助评估市场规模、竞争度与选品方向；完整参数与响应字段见本文后部的 API 参考章节。
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## 能力边界
 
 ### ✅ 能力范围
@@ -21,7 +25,7 @@ description: 基于卖家精灵类目维度筛选亚马逊细分市场，评估�
 - **必填参数**：`marketplace`。
 - **分页上限**：每页最多 200 条。
 - **历史月份**：`month` 最多支持当前月往前共 24 个月内的月份。
-- **集中度刻度**：`GoodsCrn` / `BrandCrn` / `SellerCrn` / `EbcProportion` / `FbaProportion` / `FbmProportion` / `AmazonSelfProportion` 的 `min*` / `max*` 入参须为 **0～1 小数**，勿用整数百分数。
+- **集中度刻度**：`GoodsCrn` / `BrandCrn` / `SellerCrn` / `EbcProportion` / `FbaProportion` / `FbmProportion` / `AmazonSelfProportion` 的 `min*` / `max*` 入参须为 **0～1 小数**，使用当前 LinkFox 端点约定的数值。用户锁定其他实参表示时，见[请求值冲突的处理](#用户锁定集中度实参时的处理)。
 - **不在范围内**：商品级 Listing 分析（用商品榜单/Listing 工具）；关键词反查与搜索量（用关键词工具）；竞品店铺级深度分析；下单与库存管理。
 
 ## 核心概念
@@ -38,10 +42,12 @@ description: 基于卖家精灵类目维度筛选亚马逊细分市场，评估�
 - 唯一工具：`proxy_call`
 - 精确 `toolName`：`sellersprite/market/research`（区分大小写）
 - `arguments` 直接使用本 reference 请求参数对象，不额外包裹 `body`、`params` 或 `data`，不传 headers、API Key、token、JWT 或手机号。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ```json
 {
   "toolName": "sellersprite/market/research",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "US",
     "month": "nearly",
@@ -52,6 +58,14 @@ description: 基于卖家精灵类目维度筛选亚马逊细分市场，评估�
 ```
 
 先检查 MCP/schema/`isError`；代理成功后读取 text/structured content，text JSON 只解析一次；再检查下游 `errcode`、`errorCode`、`errmsg`/`message`。禁止 HTTP fallback。收费调用失败、空结果或不理想时不自动重试；同一任务内相同 `toolName + arguments` 不重复调用。
+
+## 用户锁定集中度实参时的处理
+
+先区分业务目标与用户锁定的请求值。若用户只说“商品集中度上限 40%、卖家集中度上限 50%”，可按当前 LinkFox 契约表达该目标。若明确说“按 40 和 50 传入、不要换算”，则保留原始字段和值，连同其指定的站点、月份、排序、分页和其他条件一并预览。例如本次锁定的两项可回显为 `{"maxGoodsCrn":40,"maxSellerCrn":50}`，并标记“用户指定参数，未发送”。本工具文档对两字段约定 0～1，此时停止该市场查询；不以另一组数值请求，不省略这两个限制另查，也不发起收费试探。只有用户后来明确允许改变传参表示，才按原来的调用规则执行。
+
+卖家精灵原生 API 的同名字段有大于 1 的示例。WorkBuddy 本技能调用 LinkFox 的 `sellersprite/market/research`，当前不能仅凭原生接口示例断言连接器接受整数百分数。[卖家精灵选市场原生接口说明](https://open.sellersprite.com/api/29)
+
+若已有同站点、同月份的真实市场导出，且商品、卖家集中度两列注明百分数口径，可按“商品集中度 ≤ 40%、卖家集中度 ≤ 50%”同时筛选，保留原行与原值。若列单位为比例，保留原列，可另列等值百分数与用户阈值比较，并说明这是本地分析。按实际提供的排序和其他条件输出匹配数、覆盖范围和来源。未注明单位时不凭数值范围猜测，缺少对应列时注明不能验证；不要以卖家归属地占比 `sellerProportion` 代替卖家集中度。仅禁止改写在线实参时可处理真实导出；用户若限定必须在线，直接报告该请求未执行。
 
 ## 使用示例
 
@@ -107,6 +121,7 @@ MCP/`proxy_call` 缺失、MCP 401、下游 401、下游 402 与 403 按 `onboard
 ```json
 {
   "toolName": "sellersprite/market/research",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "US",
     "month": "nearly",
@@ -158,7 +173,7 @@ MCP/`proxy_call` 缺失、MCP 401、下游 401、下游 402 与 403 按 `onboard
 
 ### 集中度与结构占比
 
-以下 **7 组**筛选入参（对应卖家精灵字段 **GoodsCrn、BrandCrn、SellerCrn、EbcProportion、FbaProportion、FbmProportion、AmazonSelfProportion**）须传 **小数**，约定为 **0～1** 之间的比例（例如 **`0.35` 表示 35%**）。**不要**按整数百分数传 **0～100**（例如勿用 `40` 表示 40%，除非已与实网行为核对）。
+以下 **7 组**筛选入参（对应卖家精灵字段 **GoodsCrn、BrandCrn、SellerCrn、EbcProportion、FbaProportion、FbmProportion、AmazonSelfProportion**）须传 **小数**，约定为 **0～1** 之间的比例（例如 **`0.35` 表示 35%**）。**不要**按整数百分数传 **0～100**。
 
 | 参数 | 类型 | 说明 |
 |------|------|------|

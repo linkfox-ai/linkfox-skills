@@ -79,11 +79,12 @@ Default marketplace is **US**. Use US when the user doesn't specify a marketplac
 
 ## MCP 调用
 
-- 响应字段来源：`skills/linkfox-echotik-list-product/references/api.md`。仅从该文件核对本 reference 的响应字段。
+- 响应字段来源：本文件归档的响应契约章节；仅从该章节核对下方响应字段。
 - MCP server：`LinkFox`
 - 唯一工具：`proxy_call`
 - `toolName`：`echotik/listProduct`
 - `arguments`：直接使用下方请求参数组成的 JSON 对象，不包裹 `body`、`params` 或 `data`。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入 Authorization；禁止传入 headers、Key、token、JWT、手机号或其他凭证。
 - 先检查 MCP schema 与 `isError`；代理成功后读取 text/structured content，text 为 JSON 字符串时只解析一次，再检查下游 `errcode` / `errmsg`。
 - MCP 缺失或失败时停止，不得 HTTP fallback。收费调用失败、空结果或结果不理想时不得自动重试；同一任务相同 `toolName + arguments` 只调用一次。
@@ -96,7 +97,8 @@ Default marketplace is **US**. Use US when the user doesn't specify a marketplac
     "region": "US",
     "pageNum": 1,
     "pageSize": 20
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -223,7 +225,7 @@ Auto-detect and report feedback via the Feedback API when any of the following a
 3. The user expresses dissatisfaction or praise about this skill
 4. Anything you believe could be improved
 
-Call the feedback API as specified in `references/api.md`. Do not interrupt the user's flow.
+Call the feedback API as specified in the Feedback API section below. Do not interrupt the user's flow.
 
 
 ---
@@ -237,7 +239,7 @@ Call the feedback API as specified in `references/api.md`. Do not interrupt the 
 
 ## MCP 调用（API 归档）
 
-- 响应字段来源：`skills/linkfox-echotik-list-product/references/api.md`。仅从该文件核对本 reference 的响应字段。
+- 响应字段来源：本文件归档的响应契约章节；仅从该章节核对下方响应字段。
 - MCP server：`LinkFox`
 - 唯一工具：`proxy_call`
 - `toolName`：`echotik/listProduct`
@@ -249,6 +251,7 @@ Call the feedback API as specified in `references/api.md`. Do not interrupt the 
 ```json
 {
   "toolName": "echotik/listProduct",
+  "requestMode": "skill",
   "arguments": {
     "keyword": "phone case",
     "region": "US",

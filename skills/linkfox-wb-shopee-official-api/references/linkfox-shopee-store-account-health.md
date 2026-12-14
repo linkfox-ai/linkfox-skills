@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -111,6 +112,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/account_health/get_late_orders",
     "method": "GET",
@@ -126,7 +128,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-account-health/references/apis/get-late-orders.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -190,6 +192,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/account_health/get_listings_with_issues",
     "method": "GET",
@@ -205,7 +208,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-account-health/references/apis/get-listings-with-issues.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -270,6 +273,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/account_health/get_metric_source_detail",
     "method": "GET",
@@ -285,7 +289,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-account-health/references/apis/get-metric-source-detail.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -352,6 +356,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/account_health/get_penalty_point_history",
     "method": "GET",
@@ -367,7 +372,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-account-health/references/apis/get-penalty-point-history.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -422,6 +427,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/account_health/get_punishment_history",
     "method": "GET",
@@ -437,7 +443,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-account-health/references/apis/get-punishment-history.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -489,6 +495,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/account_health/get_shop_performance",
     "method": "GET",
@@ -504,7 +511,7 @@ Account Health 模块索引：[v2.account_health.get_shop_performance](https://o
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-account-health/references/apis/get-shop-performance.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode`、Shopee `response` 以及下表业务字段；未提供完整响应示例。旧脚本结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode`、Shopee `response` 以及下表业务字段；未提供完整响应示例。旧脚本结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

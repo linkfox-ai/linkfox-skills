@@ -1,5 +1,9 @@
 # Shopee 删除关注有礼活动 接口说明
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -106,7 +110,7 @@ Shopee `response` 的内部字段以实际返回为准；保留真实嵌套对�
 以下仅演示网关封装；body 必须替换为用户提供的完整活动资料，不能将空对象作为可执行活动请求。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \

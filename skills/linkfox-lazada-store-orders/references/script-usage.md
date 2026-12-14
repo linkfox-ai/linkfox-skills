@@ -13,7 +13,6 @@
 | `connectionId` | 字符串 | 从当前用户店铺列表原样取值，不复用其他用户连接。 |
 | `params` | 对象 | 业务操作默认 `{}`，有必填业务参数时仍须提供；原生对象／数组不转换为字符串，明确要求 JSON／XML 文本的字段除外。 |
 | `queryParams` | 对象 | 商品／订单只读脚本默认 `{}`，按操作校验必填查询条件；不接受 `params` 别名。 |
-| `requestId` | 字符串 | 写入或续查须提供带连字符 UUID，脚本转成小写；不自动生成，不用于只读业务查询。 |
 | `--params-file` | CLI 选项 | 仅带操作名的入口支持，读取 UTF-8／UTF-8 BOM JSON；不上传参数文件本身。 |
 | `--inline` | CLI 开关 | 默认关闭，开启时打印全部可保存数据，同时仍保存文件；运单标签例外见对应操作。 |
 | `--no-cache` | CLI 开关 | 所有业务调用均实时执行，无缓存读写；保留此兼容选项，不允许重试或跳过保存。 |
@@ -28,8 +27,7 @@
 |---|---|---|
 | `data` | 对象、数组或操作允许的标量／null | 去除可选网关外层包装后的业务结果，保留内层层次和类型；凭据与不应展示的敏感字段被移除。事件命令使用下方单独的输出结构。 |
 | `requestId` | 字符串或 null | 上游请求标识。 |
-| `clientRequestId` | 字符串 | 写入／续查使用的原 UUID，异常时仍尽可能保留。 |
-| `status` | 字符串 | 原写记录或授权申请状态，不与 HTTP 状态混用。 |
+| `status` | 字符串 | 本次写入的业务结果，不与 HTTP 状态混用。 |
 | `success` | 布尔值 | CLI 调用结果。写入仅 `SUCCEEDED` 为 true；成功查询状态时仍须检查原 `status`。 |
 | `httpStatus`、`errcode`、`errorCode`、`code` | 整数或字符串，可缺省 | 失败时可保留的网关传输诊断；不等于上游 HTTP。 |
 | `error` | 字符串，可缺省 | 本地错误分类。 |
@@ -37,7 +35,7 @@
 
 响应不超过 8000 字节时打印完整脱敏 JSON；较大响应打印顶层字段、诊断和最大列表的长度及最多前三项样本。以 `Saved full response:` 后的实际路径为准。`--inline` 不解除脱敏。业务失败、HTTP／网关／结构异常为非零退出；本地参数／输出预检失败通常为 2，远程失败为 1，成功为 0。原始错误正文、Key 和店铺令牌不保存。
 
-`REAUTHORIZATION_REQUIRED` 先核对店铺授权，`LAZADA_PROXY_FORBIDDEN` 核对代理出口；`SellerNotVerified` 表示卖家未验证；范围和权限问题不当作 LinkFox 登录或计费故障。写入结果不明时仅用原 UUID 查询状态，核对目标实际状态后再决定下一步。
+`REAUTHORIZATION_REQUIRED` 先核对店铺授权，`LAZADA_PROXY_FORBIDDEN` 核对代理出口；`SellerNotVerified` 表示卖家未验证；范围和权限问题不当作 LinkFox 登录或计费故障。写入结果不明时，查询对应资源的实际状态，不自动重试。
 
 ## 接口：订单列表（listOrders）
 
@@ -95,26 +93,6 @@
 ### 脚本输出与业务结果
 
 按 [接口响应结构](api.md#接口订单商品明细getorderitems) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。有效对象／数组及合同允许的空结果成功；格式错误非零退出。
-
-## 接口：已接收店铺通知（listStoreEvents）
-
-### 脚本输入与构参
-
-`python scripts/list_store_events.py '<JSON 参数>' [--inline] [--no-cache]`。
-
-| 输入 | 类型 | 必填／构参 |
-|---|---|---|
-| `connectionId` | 字符串 | 是，原样发送。 |
-| `limit` | 整数 | 否，默认 20，范围 1–100。 |
-| `beforeId` | 字符串 | 否，使用上页 `nextBeforeId`；正整数文本，须在有符号 64 位范围内。 |
-
-输入对象原样发送，不增加 `operation`。
-
-网关及上游映射为 `POST /lazada/events`。参数约束与业务字段见 [接口说明](api.md#接口已接收店铺通知liststoreevents)。
-
-### 脚本输出与业务结果
-
-保存 `events`、`nextBeforeId` 和 `success`；网关未提供游标时归一为 null。事件仅保留已定义标识、类型、整数时间和字符串状态，不把缺失状态补为空字符串。
 
 ## 接口：查询可用物流服务（getShipmentProviders）
 
@@ -278,7 +256,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](order-operations.md#接口打包packorder)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=packOrder`，不接受输入额外覆盖。
 
@@ -286,7 +263,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](order-operations.md#接口打包packorder) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](order-operations.md#接口打包packorder) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：重新打包（repackOrder）
 
@@ -298,7 +275,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](order-operations.md#接口重新打包repackorder)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=repackOrder`，不接受输入额外覆盖。
 
@@ -306,7 +282,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](order-operations.md#接口重新打包repackorder) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](order-operations.md#接口重新打包repackorder) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：标记待揽收（readyToShip）
 
@@ -318,7 +294,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](order-operations.md#接口标记待揽收readytoship)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=readyToShip`，不接受输入额外覆盖。
 
@@ -326,7 +301,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](order-operations.md#接口标记待揽收readytoship) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](order-operations.md#接口标记待揽收readytoship) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：确认商家配送送达（confirmDbsDelivery）
 
@@ -338,7 +313,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](order-operations.md#接口确认商家配送送达confirmdbsdelivery)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=confirmDbsDelivery`，不接受输入额外覆盖。
 
@@ -346,7 +320,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](order-operations.md#接口确认商家配送送达confirmdbsdelivery) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](order-operations.md#接口确认商家配送送达confirmdbsdelivery) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：标记商家配送失败（markDbsDeliveryFailed）
 
@@ -358,7 +332,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](order-operations.md#接口标记商家配送失败markdbsdeliveryfailed)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=markDbsDeliveryFailed`，不接受输入额外覆盖。
 
@@ -366,7 +339,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](order-operations.md#接口标记商家配送失败markdbsdeliveryfailed) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](order-operations.md#接口标记商家配送失败markdbsdeliveryfailed) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：标记数字订单交付（deliverDigitalOrder）
 
@@ -378,7 +351,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](order-operations.md#接口标记数字订单交付deliverdigitalorder)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=deliverDigitalOrder`，不接受输入额外覆盖。
 
@@ -386,7 +358,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](order-operations.md#接口标记数字订单交付deliverdigitalorder) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](order-operations.md#接口标记数字订单交付deliverdigitalorder) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：取消订单行（cancelOrder）
 
@@ -398,7 +370,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](order-operations.md#接口取消订单行cancelorder)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=cancelOrder`，不接受输入额外覆盖。
 
@@ -406,7 +377,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](order-operations.md#接口取消订单行cancelorder) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](order-operations.md#接口取消订单行cancelorder) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：处理逆向单（updateReverseOrder）
 
@@ -418,7 +389,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](order-operations.md#接口处理逆向单updatereverseorder)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=updateReverseOrder`，不接受输入额外覆盖。
 
@@ -426,7 +396,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](order-operations.md#接口处理逆向单updatereverseorder) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](order-operations.md#接口处理逆向单updatereverseorder) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：处理买家取消申请（decideOrderCancellation）
 
@@ -438,7 +408,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](order-operations.md#接口处理买家取消申请decideordercancellation)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=decideOrderCancellation`，不接受输入额外覆盖。
 
@@ -446,7 +415,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](order-operations.md#接口处理买家取消申请decideordercancellation) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](order-operations.md#接口处理买家取消申请decideordercancellation) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：处理仅退款申请（decideOnlyRefund）
 
@@ -458,7 +427,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](order-operations.md#接口处理仅退款申请decideonlyrefund)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=decideOnlyRefund`，不接受输入额外覆盖。
 
@@ -466,7 +434,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](order-operations.md#接口处理仅退款申请decideonlyrefund) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](order-operations.md#接口处理仅退款申请decideonlyrefund) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：评价历史（listReviewHistory）
 
@@ -516,7 +484,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](communications.md#接口提交卖家回复replyreview)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=replyReview`，不接受输入额外覆盖。
 
@@ -524,22 +491,4 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](communications.md#接口提交卖家回复replyreview) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
-
-## 接口：查询写入状态（operationStatus）
-
-### 脚本输入与构参
-
-`python scripts/orders_api.py operationStatus '<JSON 参数>' [--inline] [--no-cache]`。
-
-| 输入 | 类型 | 必填／构参 |
-|---|---|---|
-| `connectionId` | 字符串 | 是，原样发送。 |
-| `requestId` | UUID 字符串 | 是，原写入 UUID 转小写发送；不传 `operation` 和 `params`。 |
-
-
-网关及上游映射为 `POST /lazada/operationStatus`。参数约束与业务字段见 [接口说明](order-operations.md#接口查询写入状态operationstatus)。
-
-### 脚本输出与业务结果
-
-保存原 `clientRequestId`、上游 `requestId`、`status`、`data` 和 `success`。状态查询完成即可 `success=true`；原写入仍可能 `REJECTED`、`PARTIAL` 或 `UNKNOWN`。
+按 [接口响应结构](communications.md#接口提交卖家回复replyreview) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。

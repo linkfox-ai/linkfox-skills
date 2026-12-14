@@ -1,6 +1,6 @@
 # LinkFox 多图融合修图
 
-子能力标识 `linkfox-aigc-multi-image-edit`。创建 endpoint 为 `/aigc/multiImageFusion`，精确 `toolName` 为 `aigc/multiImageFusion`；查询 endpoint 为 `/aigc/taskQuery`，精确 `toolName` 为 `aigc/taskQuery`。素材辅助 endpoint `/aigc/uploadByBase64`，精确 `toolName` 为 `aigc/uploadByBase64`。
+子能力标识 `linkfox-aigc-multi-image-edit`。创建 endpoint 为 `/aigc/multiImageFusion`，精确 `toolName` 为 `aigc/multiImageFusion`；查询 endpoint 为 `/aigc/taskQuery`，精确 `toolName` 为 `aigc/taskQuery`。外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。素材辅助 endpoint `/aigc/uploadByBase64`，精确 `toolName` 为 `aigc/uploadByBase64`。
 
 调用前读取 [material-common.md](material-common.md) 的原生请求外层、响应、模型显示名称及状态机；素材按 [aigc-upload.md](aigc-upload.md) 上传。通过 `LinkFox.proxy_call` 调用，业务字段放在 `arguments.params`，外层字段为 `requestId`、`chatId`、`messageId`、`title`、`params`。不增加其他包装、不传凭证。
 
@@ -44,3 +44,5 @@
 `prompt` 可选，最多3000字符；没有足够信息确定目标时先补充描述。`provider` 必填，`outputNum` 默认1，不能套用通用生图的最多10张规则；服务端具体输出限制以模型实际响应为准。模板可选“搭配融图”或“搭配上身”，模板中的模型和优化配置可能覆盖入参。
 
 认证、权限、积分及业务错误按 [onboarding.md](onboarding.md) 分层处理；失败不自动重建或换模型。成功返回的URL可直接交付，下载失败只补下载。
+
+按当前入口对应的 [模型计费配置](billing-reference.md#multi-image-edit) 估算，实际费用以终态响应为准。

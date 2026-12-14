@@ -1,5 +1,9 @@
 # 上传退货运单凭证 接口说明
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -119,7 +123,7 @@
 以下为请求结构示意；占位符须替换，复杂 POST 的完整业务字段应按本操作准备，不能把示意 body 当成完整业务请求。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \

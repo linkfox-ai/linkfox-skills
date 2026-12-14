@@ -1,12 +1,25 @@
 # Lazada 店铺订单查询接口参考
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
 
 - **请求基础地址**：`LINKFOX_TOOL_GATEWAY` 默认 `https://tool-gateway.linkfox.com`。
 - **请求方式**：POST JSON，HTTP 超时 150 秒。上游 method/path 见各操作；外层 POST 不表示业务写入。
-- **请求头**：`Content-Type: application/json`、`Accept: application/json`、`User-Agent: LinkFox-Skill/2.0`、`Authorization: <api_key>`。
+- **请求头**（直接调用或编写批量脚本时，必须完整携带以下全部请求头；对应环境变量未设置时传空字符串 `""`）
+  - `REQUEST_MODE: skill`
+  - `Content-Type: application/json`
+  - `Accept: application/json`
+  - `User-Agent: LinkFox-Skill/2.0`
+  - `Authorization: <api_key>`（`<api_key>` 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取，未配置则按 `SKILL.md` 的 **## 解决认证和算力问题** 处理）
+  - `SESSION_ID: <env SESSION_ID>`（从环境变量 `SESSION_ID` 透传，未设置传 `""`）
+  - `MESSAGE_ID: <env MESSAGE_ID>`（从环境变量 `MESSAGE_ID` 透传，未设置传 `""`）
+  - `MODE_ID: <env MODE_ID>`（从环境变量 `MODE_ID` 透传，未设置传 `""`）
+  - `APP_NAME: <env APP_NAME>`（从环境变量 `APP_NAME` 透传，未设置传 `""`）
 - Key 优先取 `LINKFOX_AGENT_API_KEY`，回退 `LINKFOXAGENT_API_KEY`。`SESSION_ID`、`MESSAGE_ID`、`MODE_ID`、`APP_NAME` 原样透传，缺省为空字符串。
 - 店铺令牌由后端管理。`connectionId` 必须属于当前 LinkFox 用户，站点由该连接确定。CLI 输入和保存结果见 [script-usage.md](script-usage.md)，不属于额外网关字段。
 
@@ -41,7 +54,6 @@
 | `connectionId` | 字符串 | 是 | 当前用户的店铺连接 ID，最长 36 字符。 |
 | `operation` | 字符串 | 是 | 对应操作名称，最长 64 字符；不能传任意上游路径。 |
 | `params` | 对象 | 按操作 | 仅传当前操作列出的字段；无参数时可省略，按 `{}` 处理。对象、数组和字符串化 JSON 的类型按下表保留。 |
-| `requestId` | UUID 字符串 | 写入必填 | 带连字符，最长 36 字符；只读操作不传。与响应中的上游 `requestId` 不同。 |
 
 对象、数组在紫鸟 POST 代理参数中按约定编码成 JSON 文本；接口要求的 XML／JSON 文本放在字符串字段中，不提前编码普通对象。普通 `params` 序列化大小上限为 1 MiB；素材接口限制见各操作。
 
@@ -51,20 +63,17 @@
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `data` | 对象、数组或操作定义的标量／null | 业务结果。写记录续查／重复提交可能为 null，不能据此推断未执行。 |
+| `data` | 对象、数组或操作定义的标量／null | 业务结果。结果为空时，结合本次写入的 `status` 核对平台状态。 |
 | `requestId` | 字符串或 null | Lazada 上游请求标识。 |
-| `clientRequestId` | 字符串，可缺省 | 写操作原 UUID；只读代理查询不返回此字段。 |
-| `status` | 字符串，可缺省 | 写记录状态；只读代理查询不返回此字段。 |
+| `status` | 字符串，可缺省 | 本次写入的业务结果。只读操作省略。 |
 
 仅含业务 `data` 的上游响应由后端去除该层；仍含 `success`、`result`、`_trace_id_` 等独立字段时保留原业务层次。后端去除传输层 `code`、`type`、`message`、`msg` 及敏感字段。各操作的字段表注明实际路径；上游业务 `success` 与本地 CLI 顶层 `success` 含义不同，网关没有额外的 CLI 成功字段。
 
 官方示例中的数字、布尔值可能为字符串，也可能返回 null 或字符串 `"null"`；保留实际类型，不把缺失值补成 0。LinkFox 将 `id`、`ids` 或 `idList` 结尾的整数字段转为字符串，其他字段按合同处理，避免损失长 ID 精度。
 
-### 写入与续查
+### 写入结果
 
-后端按当前用户、连接、原 `requestId` UUID 和请求内容识别重复提交。`PENDING` 按原 UUID 续查，`SUCCEEDED` 结合具体业务结果确认生效，`REJECTED` 核对拒绝原因，`PARTIAL` 逐项核对，`UNKNOWN` 核对店铺实际状态。结果不明时不自动重放，也不换 UUID 重试。
-
-`requestId` 已用于不同操作／参数时为冲突；查不到写记录时核对当前用户、原连接和 UUID，并检查目标状态。状态查询的 HTTP 成功不等于原写入成功。
+`SUCCEEDED` 结合具体业务结果确认生效，`REJECTED` 核对拒绝原因，`PARTIAL` 逐项核对，`UNKNOWN` 核对店铺实际状态。请求超时或结果不明时，先查店铺实际状态，不自动重试。
 
 ## 接口：订单列表（listOrders）
 
@@ -192,43 +201,6 @@
 ## 履约、售后与评价
 
 发货及逆向单使用 [履约与售后接口](order-operations.md)。评价查询和回复使用 [评价接口](communications.md)。订单列表、详情和商品行继续使用本页的原查询入口。
-
-## 接口：已接收店铺通知（listStoreEvents）
-
-### 调用规范
-
-- 基本规则参考 [公共规则](api.md#公共规则) → 调用规范。
-- **请求地址**：`${LINKFOX_TOOL_GATEWAY}/lazada/events`。
-- 本接口由 LinkFox 管理申请、连接或已接收通知，不由 CLI 直调上游。
-
-### 请求参数
-
-`POST /lazada/events` 通过当前用户连接读取对应店铺的已接收通知。
-
-| 请求字段 | 类型 | 必填 | 含义 |
-| --- | --- | --- | --- |
-| `connectionId` | 字符串 | 是 | 当前用户的真实店铺连接 ID，36 字符。 |
-| `limit` | 整数 | 否 | 单页 1–100 条，默认 20。 |
-| `beforeId` | 字符串 | 否 | 下一页读取原样使用上页的 `nextBeforeId`；最长 19 位正整数文本，须在有符号 64 位范围内。 |
-
-### 响应结构
-
-| 响应字段 | 类型 | 含义 |
-| --- | --- | --- |
-| `events` | 对象数组 | 按接收记录倒序返回。本页无记录时为空数组。 |
-| `events[].eventId`、`events[].notifyId` | 字符串 | LinkFox 事件记录及通知标识。 |
-| `events[].type` | 字符串 | 事件类型。 |
-| `events[].occurredAt` | 整数 | 事件时间，Unix 毫秒。 |
-| `events[].status` | 字符串 | 事件携带的状态，可缺失。 |
-| `events[].orderId`、`orderItemId`、`productId`、`skuId`、`reverseOrderId`、`reverseOrderLineId`、`packageId` | 字符串 | 事件关联的业务标识，按类型提供。 |
-| `nextBeforeId` | 字符串或 null | 下一页游标。可缺省，表示无下一页。CLI 归一化见脚本参考。 |
-
-通知来自已配置且通过可信入口接收的推送。同店同站点的多名已绑定用户可用各自的 connectionId 查询同一通知；仅返回当前用户本轮连续绑定时间范围内的记录。连续绑定中重新授权保留通知历史，解绑后重新绑定开始新的时间范围。解绑后该用户不能再查询，不影响其他用户；缺失或冲突的站点不返回。空列表只表示当前连接在本次查询范围内无记录。核对实际业务状态时查询原订单、商品或售后接口。
-
-### 响应码规则
-
-- 基本规则参考 [公共规则](api.md#响应码基本规则) → 响应码基本规则。
-- 正常响应后仍按本节响应结构判断业务结果；格式缺失不补造数据。
 
 ## 错误处理
 

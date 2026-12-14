@@ -86,7 +86,8 @@
 
 ## 模式与条件约束
 
-- `imageUrl` 与 `imageList` 二选一；HappyHorse及MiniMax H3 Lite必须用 `imageList`。不传 `templateKey` 时必须传 `prompt`，最多4000字；模板模式不传 `prompt`，使用 `productInfo/language/saleCountry` 描述商品与市场要求。
+- `imageUrl` 与 `imageList` 二选一；HappyHorse及MiniMax H3 Lite必须用 `imageList`。不传 `templateKey` 时必须传 `prompt`，最多4000字；模板模式不传 `prompt`，使用 `productInfo/language/saleCountry` 描述商品与市场要求；**自定义 `prompt` 模式下虽然不传 `language`/`saleCountry`，但若用户明确指定投放国家与文案语言（如美国站、英文），必须将其明确写入 `prompt` 正文，不得遗漏**。
+- 若核心诉求是“参考已有视频并替换为当前商品”，请优先使用专用入口 `aigc/videoReclone`（`saleCountry`/`targetLanguage` 必填），不要因为需要结尾定格而转入本入口——本入口同样禁止 `video` 与 `lastFrameImageUrl` 同时传入。
 - 模板只允许 `product-showcase`、`ugc-seeding`、`pain-solution`、`furniture-scene`，不编造模板标识。运镜 `camera` 只有在已知当前模型支持且有明确合法值时才传；本页没有列出完整枚举，不凭空填写。
 - 可灵V3-Omni多图模式必传 `aspectRatio`，仅 `1:1/16:9/9:16`；其首尾帧模式用自适应，不传比例，尾帧仅1080p且无声。可灵2.6声音仅1080p，尾帧也仅1080p且无声，不能同时要求声音与尾帧。
 - `video` 最多1段且是数组，不能写成 `refVideoUrl` 或内部 `referenceVideo`；不能同时传尾帧。参考视频模式与首尾帧模式互斥，不自动丢弃用户素材来规避冲突。
@@ -97,8 +98,12 @@
 
 示例仅说明结构；执行前替换真实素材与唯一请求ID。专用视频示例的素材必须是上传返回的 `viewUrl`，不能用占位URL做收费测试。
 
+外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ```json
-{"toolName":"aigc/imageToVideo","arguments":{"requestId":"<unique-image-to-video-request>","params":{"imageList":["https://example.com/uploaded-product-viewUrl.jpg"],"videoType":"doubao-seedance-2-5","videoTime":10,"templateKey":"product-showcase","productInfo":"用户已确认的商品外观和细节信息","language":"英文","saleCountry":"美国","resolution":"720p","aspectRatio":"9:16"}}}
+{"toolName":"aigc/imageToVideo","requestMode": "skill","arguments":{"requestId":"<unique-image-to-video-request>","params":{"imageList":["https://example.com/uploaded-product-viewUrl.jpg"],"videoType":"doubao-seedance-2-5","videoTime":10,"templateKey":"product-showcase","productInfo":"用户已确认的商品外观和细节信息","language":"英文","saleCountry":"美国","resolution":"720p","aspectRatio":"9:16"}}}
 ```
 
 成功创建保存 `taskId`，再按 [video-common.md](video-common.md) 查询 `aigc/taskQuery`。只有 `SUCCESS` 时交付实际视频URL；失败或超时不自动重建，下载失败只补下载。认证、积分与权限错误按 [onboarding.md](onboarding.md)。
+
+按当前入口对应的 [模型计费配置](billing-reference.md#image-to-video) 估算，实际费用以终态响应为准。

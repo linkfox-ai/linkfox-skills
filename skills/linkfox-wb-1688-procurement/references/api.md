@@ -4,8 +4,9 @@
 
 - **MCP Server**：`LinkFox`
 - **唯一工具**：`proxy_call`
-- **响应字段来源**：`skills/linkfox-1688-procurement/references/api.md`。仅从该文件的“响应结构”核对和恢复响应字段。
+- **响应字段来源**：本文件归档的响应结构章节；仅从该章节核对响应字段。
 - **调用结构**：`toolName` 使用下表的精确值，区分大小写且不带前导 `/`；原请求对象直接放进 `arguments`，不包裹 `body`、`params` 或 `data`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **自动授权**：WorkBuddy 自动注入 Linkfox 调用授权。禁止在 `arguments` 中加入 `headers`、`Authorization`、API Key、token、JWT 或手机号。
 - **响应解析**：`proxy_call` 返回 text JSON 时只解析一次。先判断 MCP 连接、工具、schema 与 `isError`，再检查下游 `errcode`/`code`/`success` 和消息字段。
 - **OAuth 前置**：除 `authorizeUrl`、`authorizedStores` 外，目标 operation 前先单独调用 `alibaba1688/authorizedStores`，仅当存在 `status=ACTIVE` 且 `expired=false` 的授权才继续。不得把浏览器跳转当作授权成功。
@@ -14,6 +15,7 @@
 ```json
 {
   "toolName": "alibaba1688/authorizedStores",
+  "requestMode": "skill",
   "arguments": {}
 }
 ```
@@ -57,17 +59,17 @@
 | `createOrder` | 下单参数 | 是 | 与 `orderPreview` 保持一致，必须显式包含相同 `flow`；可额外传 `message`、`tradeType`、`shopPromotionId`、`useRedEnvelope`、`anonymousBuyer`、`outOrderId` 等。 |
 | `createOrder` | `useRedEnvelope` | 否 | 是否使用红包，仅支持 `y`/`n`；默认 `n`。 |
 | `paymentUrl` | `confirmGetPaymentUrl` | 是 | 必须是 JSON boolean `true`。只获取支付链接，不自动打开、不自动支付。 |
-| `paymentUrl` | `orderIdList` | 是 | 1688 订单 ID 字符串数组。使用 `createOrder` 返回的 `orderId`。 |
-| `orderStatus` | `aliOrderId` | 是 | 1688 订单 ID 字符串；可使用 `createOrder` 返回的 `orderId`。 |
-| `logistics` | `aliOrderId` | 是 | 1688 订单 ID 字符串；可使用 `createOrder` 返回的 `orderId`。 |
-| `logisticsTrace` | `aliOrderId` | 是 | 1688 订单 ID 字符串；可使用 `createOrder` 返回的 `orderId`。 |
+| `paymentUrl` | `orderIdList` | 是 | 1688 订单 ID 字符串数组。只传用户已确认支付且在 `createOrder.orderList` 中明确创建成功的订单，旧版单单兼容已确认的 `orderId`。 |
+| `orderStatus` | `aliOrderId` | 是 | 1688 订单 ID 字符串；可使用列表、详情、已确认成功的创建子单或用户明确提供的订单号。 |
+| `logistics` | `aliOrderId` | 是 | 1688 订单 ID 字符串；可使用列表、详情、已确认成功的创建子单或用户明确提供的订单号。 |
+| `logisticsTrace` | `aliOrderId` | 是 | 1688 订单 ID 字符串；可使用列表、详情、已确认成功的创建子单或用户明确提供的订单号。 |
 | `logisticsTrace` | `logisticsId` | 否 | 物流订单 ID；多个物流单时建议从 `logistics` 返回中选择。 |
-| `confirmReceive` | `aliOrderId` | 是 | 1688 订单 ID 字符串；可使用 `createOrder` 返回的 `orderId`。 |
+| `confirmReceive` | `aliOrderId` | 是 | 1688 订单 ID 字符串；可使用列表、详情、已确认成功的创建子单或用户明确提供的订单号。 |
 | `confirmReceive` | `confirmReceive` | 是 | 必须是 JSON boolean `true`。确认收货不可逆，需用户单独中文确认。 |
-| `cancelOrder` | `aliOrderId` | 是 | 1688 订单 ID 字符串；可使用 `createOrder` 返回的 `orderId`。 |
+| `cancelOrder` | `aliOrderId` | 是 | 1688 订单 ID 字符串；可使用列表、详情、已确认成功的创建子单或用户明确提供的订单号。 |
 | `cancelOrder` | `confirmCancel` | 是 | 必须是 JSON boolean `true`。取消订单不可逆，需用户单独中文确认。 |
 | `cancelOrder` | `cancelReason`、`remark` | 否 | 取消原因和备注，非空时透传。 |
-| `invoiceAmount` | `orderIds` | 是 | 1688 订单 ID 字符串数组，至少 1 项，每项必须为数字字符串；可使用 `createOrder` 返回的 `orderId`。 |
+| `invoiceAmount` | `orderIds` | 是 | 1688 订单 ID 字符串数组，至少 1 项，每项必须为数字字符串；可使用列表、详情、已确认成功的创建子单或用户明确提供的订单号。 |
 | `invoiceApply` | `confirmApplyInvoice` | 是 | 必须是 JSON boolean `true`。申请开票高风险且不可逆，需用户单独中文确认。 |
 | `invoiceApply` | `invoiceApplyModelList` | 是 | 开票申请列表，至少 1 项，每项见下「开票申请逐单模型」。 |
 | `invoiceApply` | 逐单 `amount` | 是 | 必须通过 `invoiceAmount` 查到的可开票金额**原样传入**，不得自行计算；单位为分（1元=100分）。 |
@@ -200,9 +202,37 @@
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
 | `success` | 来源未说明 | 创建是否成功。 |
-| `orderId` | 来源未说明 | 1688 订单号；可用于后续支付、状态、物流、取消和确认收货。 |
+| `orderId` | 来源未说明 | 兼容单单订单号。多单结果应逐项读取 `orderList`。 |
 | `message` | 来源未说明 | 结果消息。 |
 | `code` | 来源未说明 | 结果码。 |
+
+#### 创建结果及部分成功
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| errcode | integer / string / null | 网关状态，按公共基础规则判断。 |
+| errmsg | string | 网关消息，错误时保留原因。 |
+| costToken | number | 若实际返回才报告消耗，不补造。 |
+| success | boolean | 是否全部创建成功；部分成功时为 false，但 orderList 仍保留已经创建成功的订单。 |
+| orderId | string / null | 兼容单订单的订单号；仅成功订单唯一时返回，多笔成功订单时为空。部分失败但成功订单唯一时也可能有值，不能据此推断全部成功。 |
+| orderList | array<object> | 全部子订单结果，含成功和失败项；单订单也会列出成功项。完整遍历，不只取第一笔。旧版后端可能不提供。 |
+| orderList[].orderId | string / null | 子订单号，按数字字符串保留，失败项可能为空；不得转为 number。 |
+| orderList[].success | boolean | 该子订单是否确认创建成功，由后端依据上游状态及订单号确定；不得用顶层 success 替代。 |
+| orderList[].orderAmmount | number / null | 上游订单金额原值，单位分；字段拼写为 orderAmmount，不改为 orderAmount，不据此断言已支付。 |
+| orderList[].postFee | number / null | 该子订单运费原值，单位分；缺失时不填 0。 |
+| orderList[].message | string / null | 该子订单提示信息。 |
+| orderList[].resultCode | string / null | 该子订单返回码。 |
+| failedOfferList | array<object> | 下单失败的商品及原因，非空表示本次未全部成功。 |
+| failedOfferList[].offerId | string / null | 下单失败的商品 ID，按字符串保留。 |
+| failedOfferList[].specId | string / null | 下单失败的规格 ID。 |
+| failedOfferList[].errorCode | string / null | 商品失败错误码。 |
+| failedOfferList[].errorMessage | string / null | 商品失败原因。 |
+| message | string / null | 整体业务消息。 |
+| code | string / null | 整体业务码，与外层 errcode 分开判断。 |
+
+本地错误字段与脱敏约定见本文件“采购脚本本地错误与脱敏”。
+
+遍历完整 `orderList`，仅保留 `success=true` 且带有效字符串订单号的子单，按订单号去重。部分成功须分别汇报成功与失败项。顶层失败或多单 `orderId` 为空时保留已确认订单，停止提交。旧版无 `orderList` 的单订单兼容使用已确认成功的 `orderId`。支付链接参数 `orderIdList` 仅包含用户另行确认支付的已创建订单。
 
 ### `paymentUrl`
 
@@ -212,6 +242,99 @@
 | `payUrl` | 来源未说明 | 支付链接；只展示给用户手动打开。 |
 | `errorMessage` | 来源未说明 | 来源未说明。 |
 | `errorCode` | 来源未说明 | 来源未说明。 |
+
+### orderList
+
+使用当前 LinkFox 用户绑定的 1688 买家授权。可查询授权内在 1688 直接下单的订单。此只读操作也需在调用前检查有效授权。
+
+- 精确 MCP `toolName` 为 `alibaba1688/orderList`。
+
+#### 请求参数
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `page` | integer | 否 | 从 1 开始，默认 1。 |
+| `pageSize` | integer | 否 | 1–20，默认 20；不自动裁剪超限值。 |
+| `orderStatus` | string | 否 | 原始订单状态，如 `waitbuyerpay`、`waitsellersend`、`waitbuyerreceive`、`success`、`cancel`；不传则不限。 |
+| `refundStatus` | string | 否 | 退款状态，如 `waitselleragree`、`refundsuccess`、`refundclose`。只筛选，不发起退款。 |
+| `createStartTime` | string | 否 | 下单开始时间；带时区的 ISO 8601（如 `2026-11-01T00:00:00+08:00`）或 1688 时间格式（如 `20261101000000000+0800`）。 |
+| `createEndTime` | string | 否 | 下单结束时间，格式同上，不能早于开始时间。 |
+| `modifyStartTime` | string | 否 | 修改开始时间，格式同上。 |
+| `modifyEndTime` | string | 否 | 修改结束时间，格式同上，不能早于修改开始时间。 |
+| `sellerLoginId` | string | 否 | 卖家登录名，仅作为筛选条件。 |
+| `sellerMemberId` | string | 否 | 卖家 memberId，仅作为筛选条件，不用于切换买家授权。 |
+| `productName` | string | 否 | 商品名称筛选。 |
+| `isHis` | boolean | 否 | 默认 `false` 查询当前表；`true` 查询历史订单表，两者分别分页，不自动合并。 |
+
+不要传入 token、`gatewayUserId` 或其他用户的身份。身份由网关和服务端解析，不用 `sellerMemberId`、上下文 `memberId` 代替买家授权。
+
+#### 响应结构
+
+业务字段可能位于顶层或 `data` 包装，沿用公共响应码规则。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `page` | integer | 当前页码，从 1 开始。 |
+| `pageSize` | integer | 每页数量。 |
+| `totalRecord` | integer | 当前筛选和所选订单表的总记录数。 |
+| `hasNext` | boolean | 是否有下一页；翻页时保持其他筛选条件不变。 |
+| `isHis` | boolean | 本次是否查询历史表。 |
+| `orders` | array | 本页订单，结构同 `orderDetail`；列表未返回的收货或物流字段可为空，不会逐单补查。 |
+| `orders[].aliOrderId` | string | 1688 订单号，可传给详情、状态和物流查询。 |
+| `orders[].aliStatus` | string | 原始订单状态。 |
+| `orders[].normalizedStatus` | string | 归一化状态，无法识别的状态为 `unknown`。 |
+| `orders[].baseInfo` | object | 基础信息、供应商标识、时间、币种与金额。 |
+| `orders[].productItems` | array | 商品、SKU、数量和金额。 |
+
+空数组只表示本页在当前筛选与所选表下无结果；不推断账号从未下单，不自动试探其他筛选。上游失败不会转换成成功的空列表。单页结果不等于全部订单；当前表和历史表存在重复时按字符串订单号去重。
+
+```json
+{"toolName":"alibaba1688/orderList","requestMode":"skill","arguments":{"page":1,"pageSize":20,"isHis":false}}
+```
+
+### orderDetail
+
+使用当前 LinkFox 用户绑定的 1688 买家授权。可查询授权内在 1688 直接下单的订单。此只读操作也需在调用前检查有效授权。
+
+- 精确 MCP `toolName` 为 `alibaba1688/orderDetail`。
+
+#### 请求参数
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `aliOrderId` | string | 是 | 1688 正整数订单号字符串，不得作为 JSON 数字传入；可来自列表、用户提供或已确认的创建结果。 |
+
+#### 响应结构
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `aliOrderId` | string | 1688 订单号，与查询对象一致。 |
+| `aliStatus` | string | 原始状态。 |
+| `normalizedStatus` | string | `created`、`paid`、`shipped`、`completed`、`cancelled` 或 `unknown`。 |
+| `baseInfo.id` | string | 1688 订单号。 |
+| `baseInfo.status/businessType/tradeType` | string | 原始订单状态、业务类型和交易类型。 |
+| `baseInfo.sellerId/sellerLoginId` | string | 卖家标识。 |
+| `baseInfo.createTime/modifyTime/payTime/completeTime/receivingTime` | string / null | 上游原始时间，不补造缺失时间。 |
+| `baseInfo.currency` | string / null | 上游币种，不默认所有订单为人民币。 |
+| `baseInfo.totalAmount/shippingFee/sumProductPayment/refund` | number / null | 订单总额、运费、商品款和退款额，单位元；保留上游值，不套用预览汇总金额的“分”单位。 |
+| `baseInfo.refundStatus` | string / null | 退款状态。 |
+| `productItems[].productId/skuId/subItemId/specId` | string / null | 商品、SKU、子订单和规格标识，保持字符串。 |
+| `productItems[].name/status/refundStatus/unit` | string / null | 商品名、履约状态、退款状态和售卖单位。 |
+| `productItems[].quantity` | number / null | 数量可能含小数，结合售卖单位理解。 |
+| `productItems[].price/itemAmount/refund` | number / null | 单价、商品金额和退款额，单位元，保留上游值。 |
+| `productItems[].productImgUrl` | string[] / null | 商品图片链接。 |
+| `productItems[].skuInfos[].name/value` | string | 规格属性名称及值。 |
+| `nativeLogistics.contactPerson/mobile/telephone` | string / null | 收货人及联系方式，按需展示并脱敏。 |
+| `nativeLogistics.province/city/area/town/address/zip` | string / null | 收货地址与邮编，按需展示。 |
+| `nativeLogistics.logisticsItems[].id/status` | string / null | 物流单 ID 与状态。 |
+| `nativeLogistics.logisticsItems[].logisticsCompanyName/logisticsCompanyNo/logisticsBillNo` | string / null | 承运商名称、编码与运单号。 |
+| `nativeLogistics.logisticsItems[].deliveredTime/arriveTime` | string / null | 发货和到达时间。轨迹另查 `logisticsTrace`。 |
+
+未识别字段、令牌、内部上下文和原始响应不进入业务输出。没有订单或无权访问属于查询失败，不返回伪造的空详情。`1002` 为参数错误；`1003` 为上游或业务失败；`1005` 为授权失效。返回 `authorizeUrl` 时给用户手动打开并按授权流程核验，不自动重试查询或写操作。
+
+```json
+{"toolName":"alibaba1688/orderDetail","requestMode":"skill","arguments":{"aliOrderId":"1234567890123456789"}}
+```
 
 ### `orderStatus`
 
@@ -342,7 +465,7 @@ Agent 在收到中文确认后，才可在对应 `proxy_call.arguments` 中加�
 查询 SKU：
 
 ```json
-{"toolName":"alibaba1688/sku","arguments":{"offerId":"1234567890123456789"}}
+{"toolName":"alibaba1688/sku","requestMode": "skill","arguments":{"offerId":"1234567890123456789"}}
 ```
 
 下单预览：
@@ -350,6 +473,7 @@ Agent 在收到中文确认后，才可在对应 `proxy_call.arguments` 中加�
 ```json
 {
   "toolName": "alibaba1688/orderPreview",
+  "requestMode": "skill",
   "arguments": {
     "flow": "general",
     "addressId": "987654321012345678",
@@ -363,6 +487,7 @@ Agent 在收到中文确认后，才可在对应 `proxy_call.arguments` 中加�
 ```json
 {
   "toolName": "alibaba1688/invoiceApply",
+  "requestMode": "skill",
   "arguments": {
     "confirmApplyInvoice": true,
     "invoiceApplyModelList": [{

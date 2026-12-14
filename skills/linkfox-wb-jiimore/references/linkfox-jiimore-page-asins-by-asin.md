@@ -15,7 +15,7 @@
 - 默认展示 ASIN、标题、价格、评分、评论、点击转化/综合转化、点击量、销量和毛利，并在有 `niches`/`trends` 时展示市场与 90 天趋势摘要。
 - `total` 超过当前页时提示继续分页；失败时按 `errmsg` 解释并建议核验 ASIN 或放宽条件，不自动换 ASIN 或连续翻页试探。
 
-## SKILL.md 归档
+## ../SKILL.md 归档
 
 ---
 name: linkfox-jiimore-page-asins-by-asin
@@ -126,6 +126,7 @@ Given a reference ASIN, the tool **mines competing ASINs that share the same nic
 - 唯一工具：`proxy_call`
 - 精确 `toolName`：`jiimore/pageAsinsByAsin`（区分大小写）
 - `arguments`：直接使用本 reference 的请求参数对象，不额外包裹 `body`、`params` 或 `data`，不传 headers、API Key、token、JWT 或手机号。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ```json
 {
@@ -135,7 +136,8 @@ Given a reference ASIN, the tool **mines competing ASINs that share the same nic
     "countryCode": "US",
     "page": 1,
     "pageSize": 50
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -313,6 +315,7 @@ Call the Feedback API section in this reference. Do not interrupt the user's flo
 ```json
 {
   "toolName": "jiimore/pageAsinsByAsin",
+  "requestMode": "skill",
   "arguments": {
     "asin": "B0GC4RPX79",
     "countryCode": "US",
@@ -517,8 +520,8 @@ POST Body（JSON）：
 | errcode | 含义 | 处理建议 |
 |---------|------|----------|
 | 200 | 成功 | 正常解析业务字段 |
-| 401 | 认证失败 | HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。|
-| 402 | 余额不足 | HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。|
+| 401 | 认证失败 | HTTP 401 或 authorized error：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。|
+| 402 | 余额不足 | HTTP 402：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。|
 | 其他非200值 | 业务异常 | 参考 `errmsg` 字段获取具体错误原因 |
 
 错误响应示例：

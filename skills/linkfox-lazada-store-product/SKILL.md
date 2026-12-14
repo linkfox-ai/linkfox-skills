@@ -53,7 +53,6 @@ description: 查询和维护已授权 Lazada 店铺的商品，适用于查询�
 | 视频详情 `getVideo` | `POST /lazada/products` → `GET /media/video/get` | [接口说明](references/product-operations.md#接口视频详情getvideo) | `scripts/products_api.py getVideo` | 只读 |
 | 视频额度 `getVideoQuota` | `POST /lazada/products` → `GET /media/video/quota/get` | [接口说明](references/product-operations.md#接口视频额度getvideoquota) | `scripts/products_api.py getVideoQuota` | 只读 |
 | 删除视频 `removeVideo` | `POST /lazada/products` → `POST /media/video/remove` | [接口说明](references/product-operations.md#接口删除视频removevideo) | `scripts/products_api.py removeVideo` | 写入 |
-| 查询写入状态 `operationStatus` | `POST /lazada/operationStatus` | [写入与续查](references/product-operations.md#接口查询写入状态operationstatus) | `scripts/products_api.py operationStatus` | 只读 |
 
 ## 前置条件
 
@@ -64,7 +63,7 @@ description: 查询和维护已授权 Lazada 店铺的商品，适用于查询�
 - **直接调用接口**：接口端点、完整参数、响应和错误码见 `references/api.md` 及接口清单中的对应文档。
 - **脚本调用（推荐）**：使用 Python 3.9+，`python <脚本路径> '<JSON 参数>' [--inline] [--no-cache]`。
 - **业务操作入口**：`python scripts/products_api.py <操作> '<JSON 参数>' [--inline] [--no-cache]`，也可用 `--params-file <UTF-8 JSON 文件>` 提供参数。
-- **成本约束**：本技能不消耗算力，业务调用通过输出预检后实时请求一次，不启用 24 小时响应缓存。按用户任务范围分页或查询原申请／写记录，不因失败或空结果自动扩大范围或重放写入。
+- **成本约束**：本技能不消耗算力，业务调用通过输出预检后实时请求一次，不启用 24 小时响应缓存。按用户任务范围分页或核对目标业务状态，不因失败或空结果自动扩大范围或重放写入。
 
 本地输入、默认值、构参映射及保存结果见 [脚本使用说明](references/script-usage.md)。
 
@@ -83,12 +82,12 @@ description: 查询和维护已授权 Lazada 店铺的商品，适用于查询�
 1. 按状态、时间或卖家 SKU 筛选时查询商品列表。核对具体商品时，使用用户给出的商品 ID 或列表中确认的商品 ID 查询详情。
 2. 需要下一页时，按接口参考推进偏移量。
 3. 刊登前先确认叶子类目、必填属性、品牌和素材。更新价格库存前核对目标 SKU、站点、仓库和当前状态，区分库存设定值与增减量。
-4. 写操作前向用户列明目标、变更及影响，取得明确授权。使用新 UUID 提交已确认的动作。超时或结果不明时，用同一 UUID 查询 `operationStatus`。
+4. 写操作前向用户列明目标、变更及影响，取得明确授权。超时或结果不明时，查询对应商品、SKU 或素材的当前状态，不自动重试。
 5. 用户要求迁移图片时，使用明确指定的公开 URL。批量迁移取得 `batch_id` 后按原 ID 查结果。本地图片上传和视频分块上传按素材接口的格式、大小和上传顺序执行。
 
 ### 算力消耗
 
-本 Skill 的商品查询、商品管理、辅助资料及写入状态查询均为 0 算力/次。
+本 Skill 的商品查询、商品管理、辅助资料均为 0 算力/次。
 
 **声明**：算力消耗以实际扣除为准；如因需要调整算力消耗标准，恕不另行通知。最终解释权归 LinkFox 官方所有。
 

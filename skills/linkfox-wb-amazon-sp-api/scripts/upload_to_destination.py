@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Amazon Store — PUT file to createUploadDestinationForResource URL
+Amazon Store — PUT or multipart POST to createUploadDestinationForResource URL
 =================================================================
 
 在调用 create_upload_destination_for_resource 之后，将文件上传到返回的 **url**，
@@ -25,7 +25,9 @@ import ipaddress
 import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+import mimetypes
+import secrets
+from urllib.parse import parse_qsl, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 
@@ -33,10 +35,10 @@ def _validate_upload_url(value: str) -> str:
     parsed = urlsplit(value)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
         raise ValueError("upload URL must be an absolute HTTPS URL without userinfo")
-    hostname = parsed.hostname.lower()
+    hostname = parsed.hostname.lower().rstrip(".")
     if hostname == "localhost" or hostname.endswith(".localhost"):
         raise ValueError("upload URL must not target localhost")
-    if hostname == "tool-gateway.linkfox.com" or hostname.endswith(".tool-gateway.linkfox.com"):
+    if hostname in ("linkfox.com", "linkfox.vip") or hostname.endswith((".linkfox.com", ".linkfox.vip")):
         raise ValueError("upload URL must not target the LinkFox tool gateway")
     try:
         address = ipaddress.ip_address(hostname)
@@ -48,10 +50,9 @@ def _validate_upload_url(value: str) -> str:
     return value
 
 def load_cli_params() -> dict:
-    if len(sys.argv) < 2:
-        return {}
     try:
-        value = json.loads(sys.argv[1])
+        raw = sys.argv[1] if len(sys.argv) > 1 else sys.stdin.buffer.read().decode("utf-8-sig")
+        value = json.loads(raw)
     except json.JSONDecodeError as exc:
         print(f"Invalid JSON: {exc}", file=sys.stderr)
         sys.exit(1)
@@ -98,6 +99,54 @@ def _resolve_upload_target(params: dict) -> tuple[str, dict]:
     return upload_url, {str(k): str(v) for k, v in headers.items()}
 
 
+def _build_upload_request(params: dict, upload_url: str, headers: dict, payload: bytes) -> Request:
+    method = str(params.get("method", "PUT")).upper().strip()
+    if method == "PUT":
+        return Request(upload_url, data=payload, headers=headers, method=method)
+    if method != "POST":
+        raise ValueError("method must be PUT or POST")
+
+    parsed = urlsplit(upload_url)
+    fields = dict(parse_qsl(parsed.query, keep_blank_values=True))
+    extra_fields = params.get("formFields", {})
+    if not isinstance(extra_fields, dict):
+        raise ValueError("formFields must be an object of strings")
+    fields.update(extra_fields)
+    for name, value in fields.items():
+        if not isinstance(name, str) or not isinstance(value, str):
+            raise ValueError("formFields names and values must be strings")
+        if name.lower() == "file" or any(c in name for c in ('"', "\r", "\n", "\\")):
+            raise ValueError("formFields must use safe names and must not contain file")
+
+    file_name = str(params.get("fileName") or Path(params.get("filePath") or "upload.bin").name)
+    for char in ('"', "\r", "\n", "\\"):
+        file_name = file_name.replace(char, "_")
+    file_type = str(params.get("contentType") or next(
+        (v for k, v in headers.items() if k.lower() == "content-type"),
+        mimetypes.guess_type(file_name)[0] or "application/octet-stream",
+    ))
+    if "\r" in file_type or "\n" in file_type:
+        raise ValueError("contentType must not contain newlines")
+
+    boundary = "LinkFoxUpload" + secrets.token_hex(16)
+    parts = []
+    for name, value in fields.items():
+        parts.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode("utf-8")
+        )
+    parts.extend([
+        f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{file_name}"\r\n'
+        f"Content-Type: {file_type}\r\n\r\n".encode("utf-8"),
+        payload,
+        f"\r\n--{boundary}--\r\n".encode("ascii"),
+    ])
+    # POST 的 Content-Type 描述整个 multipart 请求；文件 MIME 类型写入文件 part。
+    post_headers = {k: v for k, v in headers.items() if k.lower() not in ("content-type", "content-length")}
+    post_headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
+    post_url = urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
+    return Request(post_url, data=b"".join(parts), headers=post_headers, method=method)
+
+
 def main() -> None:
     params = load_cli_params()
     if not params:
@@ -115,23 +164,26 @@ def main() -> None:
         print("Provide filePath, content, or contentBase64", file=sys.stderr)
         sys.exit(1)
 
-    req = Request(upload_url, data=payload, headers=hdrs, method="PUT")
+    try:
+        req = _build_upload_request(params, upload_url, hdrs, payload)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(1)
     out: dict = {
         "bytesUploaded": len(payload),
+        "method": req.get_method(),
     }
     try:
         with urlopen(req, timeout=300) as resp:
             out["httpStatus"] = resp.status
             out["success"] = 200 <= resp.status < 300
     except HTTPError as e:
-        body = e.read().decode("utf-8", errors="replace") if e.fp else ""
         out["httpStatus"] = e.code
         out["success"] = False
-        out["error"] = f"HTTP {e.code}: {e.reason}"
-        out["details"] = body[:2000]
+        out["error"] = f"Upload destination returned HTTP {e.code}"
     except URLError as e:
         out["success"] = False
-        out["error"] = f"Connection failed: {e.reason}"
+        out["error"] = "Connection to the upload destination failed"
 
     print(json.dumps(out, ensure_ascii=False))
     if not out.get("success"):

@@ -23,10 +23,13 @@
 
 ## MCP 调用规范
 
+单个 Sorftime Request 的当前计价口径显示为 6 算力。多 Request 由网关按整单计算取整，实际以 `costCredit` 为准。 若 MCP 未返回 `costCredit` 或 `costToken`，按未提供处理，不将 `requestConsumed` 当作实际扣费。
+
 - **MCP Server**：`LinkFox`
 - **唯一工具**：`proxy_call`
 - **精确 toolName**：`sorftime/walmart/keywordResearch`
-- **响应字段来源**：`skills/linkfox-sorftime-walmart-keyword-research/references/api.md`；只从该文件的响应章节恢复字段。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+- **响应字段来源**：本文件归档的响应结构章节；仅从该章节核对响应字段。
 - **arguments**：本 reference 的原请求对象直接作为 `arguments`；保留 `operation` 和业务嵌套对象，不包裹 `body`、`params` 或 `data`。
 - **自动授权**：WorkBuddy 自动注入授权上下文；禁止传 `headers`、`Authorization`、API Key、token、JWT 或手机号。
 - **解析与失败**：text JSON 只解析一次；先处理 MCP/代理错误，再处理下游 `errcode`/`code` 和消息字段。禁止 HTTP fallback、自动切换 operation 或重复计费调用。
@@ -223,7 +226,7 @@ Sorftime 明确返回 `Code=11`（无数据）时，网关保持 `requestConsume
 ## MCP 示例
 
 ```json
-{"toolName":"sorftime/walmart/keywordResearch","arguments":{"operation":"detail","keyword":"wireless earbuds"}}
+{"toolName":"sorftime/walmart/keywordResearch","requestMode": "skill","arguments":{"operation":"detail","keyword":"wireless earbuds"}}
 ```
 ## Feedback API
 

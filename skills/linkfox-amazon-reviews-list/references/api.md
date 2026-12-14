@@ -1,15 +1,24 @@
 # 亚马逊商品评论 接口说明
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
 
 - **请求基础地址**：`LINKFOX_TOOL_GATEWAY` 默认 `https://tool-gateway.linkfox.com`
 - **请求方式**：POST, HTTP 超时 150s
-- **请求头**
-  - Content-Type: application/json
-  - User-Agent: LinkFox-Skill/2.0
-  - Authorization: <api_key> (<api_key> 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取，未配置则按 SKILL.md 的 **## 解决认证和算力问题** 处理)
+- **请求头**（直接调用或编写批量脚本时，必须完整携带以下全部请求头；对应环境变量未设置时传空字符串 `""`）
+  - `REQUEST_MODE: skill`
+  - `Content-Type: application/json`
+  - `User-Agent: LinkFox-Skill/2.0`
+  - `Authorization: <api_key>`（`<api_key>` 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取，未配置则按 `SKILL.md` 的 **## 解决认证和算力问题** 处理）
+  - `SESSION_ID: <env SESSION_ID>`（从环境变量 `SESSION_ID` 透传，未设置传 `""`）
+  - `MESSAGE_ID: <env MESSAGE_ID>`（从环境变量 `MESSAGE_ID` 透传，未设置传 `""`）
+  - `MODE_ID: <env MODE_ID>`（从环境变量 `MODE_ID` 透传，未设置传 `""`）
+  - `APP_NAME: <env APP_NAME>`（从环境变量 `APP_NAME` 透传，未设置传 `""`）
 
 ### 响应码基本规则
 
@@ -31,11 +40,11 @@
 |------|------|------|--------------------------------------------------------------------------------------------------------------------------------|
 | asin | string | 是 | 亚马逊商品ASIN                                                                                                                      |
 | domainCode | string | 否 | 亚马逊域名代码，默认 `com`。可选值：`com`、`ca`、`co.uk`、`in`、`de`、`fr`、`it`、`es`、`co.jp`、`com.au`、`com.br`、`nl`、`se`、`com.mx`、`ae`。美国站使用 `com` |
-| star1Num | integer | 否 | 1星评论数量，整数 0–100；未传任何星级时默认 10，显式指定任意星级后其余默认 0                                                                                                          |
-| star2Num | integer | 否 | 2星评论数量，整数 0–100；未传任何星级时默认 10，显式指定任意星级后其余默认 0                                                                                                          |
-| star3Num | integer | 否 | 3星评论数量，整数 0–100；未传任何星级时默认 10，显式指定任意星级后其余默认 0                                                                                                          |
-| star4Num | integer | 否 | 4星评论数量，整数 0–100；未传任何星级时默认 10，显式指定任意星级后其余默认 0                                                                                                          |
-| star5Num | integer | 否 | 5星评论数量，整数 0–100；未传任何星级时默认 10，显式指定任意星级后其余默认 0                                                                                                          |
+| star1Num | integer | 否 | 1星评论数量，相同请求参数下每星最多可获取100条，更换请求参数可获取更多评论；未传任何星级时默认 10，显式指定任意星级后其余默认 0                                                                                                          |
+| star2Num | integer | 否 | 2星评论数量，相同请求参数下每星最多可获取100条，更换请求参数可获取更多评论；未传任何星级时默认 10，显式指定任意星级后其余默认 0                                                                                                          |
+| star3Num | integer | 否 | 3星评论数量，相同请求参数下每星最多可获取100条，更换请求参数可获取更多评论；未传任何星级时默认 10，显式指定任意星级后其余默认 0                                                                                                          |
+| star4Num | integer | 否 | 4星评论数量，相同请求参数下每星最多可获取100条，更换请求参数可获取更多评论；未传任何星级时默认 10，显式指定任意星级后其余默认 0                                                                                                          |
+| star5Num | integer | 否 | 5星评论数量，相同请求参数下每星最多可获取100条，更换请求参数可获取更多评论；未传任何星级时默认 10，显式指定任意星级后其余默认 0                                                                                                          |
 | filterByKeyword | string | 否 | 按关键词筛选评论，最大长度1000字符                                                                                                            |
 | sortBy | string | 否 | 评论排序方式：`recent`（最新评论）或 `helpful`（最有用评论），默认 `recent`                                                                            |
 | reviewerType | string | 否 | 评论者类型：`all_reviews`（所有评论）或 `avp_only_reviews`（仅认证购买），默认 `all_reviews`                                                          |
@@ -124,10 +133,14 @@
 ### curl 示例
 
 ```bash
-curl -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/amazon/reviews/async/submit" \
+curl -H 'REQUEST_MODE: skill' -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/amazon/reviews/async/submit" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "User-Agent: LinkFox-Skill/2.0" \
   -H "Content-Type: application/json" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{
     "asin": "B08N5WRWNW",
     "domainCode": "com",
@@ -291,10 +304,14 @@ columns、variationList 的元素结构，以及 locale、reviewSummary、filter
 ### curl 示例
 
 ```bash
-curl -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/amazon/reviews/async/result" \
+curl -H 'REQUEST_MODE: skill' -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/amazon/reviews/async/result" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "User-Agent: LinkFox-Skill/2.0" \
   -H "Content-Type: application/json" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{
     "taskId": "提交接口返回的任务ID"
   }'

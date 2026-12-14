@@ -23,16 +23,18 @@
 
 ### 各模型参数支持情况
 
-| 模型 | 分辨率 | 时长（秒） | 参考图上限 |
-| --- | --- | --- | --- |
-| minimax-h3-lite | 768P | 5/10/15 | 9 |
-| minimax-h3 | 768P / 2K | 5/10/15 | 9 |
-| wan3 | 480P / 720P / 1080P | 5/10/15/20/25/30 | 10 |
-| doubao-seedance-2-5 | 480P / 720P / 1080P | 5/10/15/20/25/30 | 30 |
-| doubao-seedance-2-0 | 480P / 720P / 1080P | 5/10/15 | 6 |
-| doubao-seedance-2-0-fast | 480P / 720P | 5/10/15 | 6 |
-| doubao-seedance-2-0-mini | 480P / 720P | 5/10/15 | 6 |
-| happyhorse-v2 | 720P / 1080P | 5/10/15 | 9 |
+| 模型 | 分辨率 | 时长（秒） | 参考图上限 | 比例（`aspectRatio`） | 尾帧字段 |
+| --- | --- | --- | --- | --- | --- |
+| minimax-h3-lite | 768P | 5/10/15 | 9 | 可选（如 `9:16` / `16:9` / `1:1`，不传按默认） | 无独立尾帧字段 |
+| minimax-h3 | 768P / 2K | 5/10/15 | 9 | 可选（如 `9:16` / `16:9` / `1:1`，不传按默认） | 无独立尾帧字段 |
+| wan3 | 480P / 720P / 1080P | 5/10/15/20/25/30 | 10 | 可选（如 `9:16` / `16:9` / `1:1`，不传按默认） | 无独立尾帧字段 |
+| doubao-seedance-2-5 | 480P / 720P / 1080P | 5/10/15/20/25/30 | 30 | 可选（如 `9:16` / `16:9` / `1:1`，不传按默认） | 无独立尾帧字段 |
+| doubao-seedance-2-0 | 480P / 720P / 1080P | 5/10/15 | 6 | 可选（如 `9:16` / `16:9` / `1:1`，不传按默认） | 无独立尾帧字段 |
+| doubao-seedance-2-0-fast | 480P / 720P | 5/10/15 | 6 | 可选（如 `9:16` / `16:9` / `1:1`，不传按默认） | 无独立尾帧字段 |
+| doubao-seedance-2-0-mini | 480P / 720P | 5/10/15 | 6 | 可选（如 `9:16` / `16:9` / `1:1`，不传按默认） | 无独立尾帧字段 |
+| happyhorse-v2 | 720P / 1080P | 5/10/15 | 9 | 可选（如 `9:16` / `16:9` / `1:1`，不传按默认） | 无独立尾帧字段 |
+
+> 说明：本入口面向「参考视频 + 商品图」复刻，原生支持 `aspectRatio`、`saleCountry`（必填）与 `targetLanguage`（必填）。虽无独立 `lastFrameImageUrl` 字段，但图转视频（`aigc/imageToVideo`）的参考视频 `video` 与 `lastFrameImageUrl` 同样互斥，因此涉及“参考某视频并替换为我的商品”时应保持在本入口，并将结尾定格/画面收尾要求写入 `prompt` 或 `productInfo`，不要误切到 `imageToVideo`。
 
 ---
 
@@ -58,8 +60,12 @@
 
 示例仅说明结构；执行前替换真实素材与唯一请求ID。专用视频示例的素材必须是上传返回的 `viewUrl`，不能用占位URL做收费测试。
 
+外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ```json
-{"toolName":"aigc/videoReclone","arguments":{"requestId":"<unique-video-reclone-request>","params":{"refVideoUrl":"https://example.com/uploaded-reference-viewUrl.mp4","refImageList":["https://example.com/uploaded-product-viewUrl.jpg"],"videoType":"doubao-seedance-2-0","resolution":"720p","saleCountry":"US","targetLanguage":"en","videoTime":10,"productInfo":"用户已确认的商品名称与卖点"}}}
+{"toolName":"aigc/videoReclone","requestMode": "skill","arguments":{"requestId":"<unique-video-reclone-request>","params":{"refVideoUrl":"https://example.com/uploaded-reference-viewUrl.mp4","refImageList":["https://example.com/uploaded-product-viewUrl.jpg"],"videoType":"doubao-seedance-2-0","resolution":"720p","saleCountry":"US","targetLanguage":"en","videoTime":10,"productInfo":"用户已确认的商品名称与卖点"}}}
 ```
 
 成功创建保存 `taskId`，再按 [video-common.md](video-common.md) 查询 `aigc/taskQuery`。只有 `SUCCESS` 时交付实际视频URL；失败或超时不自动重建，下载失败只补下载。认证、积分与权限错误按 [onboarding.md](onboarding.md)。
+
+按当前入口对应的 [模型计费配置](billing-reference.md#video-reclone) 估算，实际费用以终态响应为准。

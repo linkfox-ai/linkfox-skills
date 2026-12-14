@@ -24,11 +24,12 @@
 
 ## MCP 调用
 
-- **MCP server**：`LinkFox`（`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`）。
+- **MCP server**：`LinkFox`。
 - **唯一工具**：`proxy_call`。
 - **原 endpoint**：`/wallysmarter/productDetail`。
 - **精确 `toolName`**：`wallysmarter/productDetail`，区分大小写。
 - **`arguments`**：直接使用下方请求参数对象，不增加 `body`、`params`、`data`、`headers` 或第二层 `arguments`。Authorization 由 WorkBuddy 自动注入，不得传 API Key、token、JWT、手机号或其他凭证。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **返回解析**：先检查 MCP 连接、schema、`isError` 和代理层错误；代理成功后读取 text/structured content。text 为 JSON 字符串时只解析一次，再读取下游 `code`/`errcode`、`msg`/`errmsg` 和业务字段。
 - **计费**：每次业务调用都可能消耗积分，以响应 `costToken` 为准；MCP 外层对象不是下游业务响应，不得把代理状态当作业务成功。
 - **禁止回退与去重**：不得使用 curl、`urllib`、`requests`、`httpx` 直连网关；MCP 缺失时停止。同一任务内相同 `toolName + arguments` 不得重复调用；失败、空结果或结果不理想时不得自动换 ID、连续调用或重试收费调用。
@@ -42,7 +43,7 @@
 
 ## 响应结构
 
-成功响应字段仅依据 `skills/linkfox-wallysmarter-product-detail/references/api.md`：
+成功响应字段仅依据 本文件归档的响应契约章节：
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -141,13 +142,13 @@
 只查当前属性和趋势：
 
 ```json
-{"toolName":"wallysmarter/productDetail","arguments":{"productId":5177343351,"includeStats":true}}
+{"toolName":"wallysmarter/productDetail","requestMode": "skill","arguments":{"productId":5177343351,"includeStats":true}}
 ```
 
 只查商品属性：
 
 ```json
-{"toolName":"wallysmarter/productDetail","arguments":{"productId":5169493923,"includeStats":false}}
+{"toolName":"wallysmarter/productDetail","requestMode": "skill","arguments":{"productId":5169493923,"includeStats":false}}
 ```
 
 商品 ID 可从 `https://www.walmart.com/ip/<数字>` 取得。若 ID 来自列表响应，优先使用数值 `usItemId` 或商品页数字；列表中的字母数字 `productId` 不一定是本端点所需的数值参数。

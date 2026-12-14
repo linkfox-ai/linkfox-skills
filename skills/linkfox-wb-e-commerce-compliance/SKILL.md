@@ -6,7 +6,7 @@ description: 面向电商上架与产品合规审查的专利检索、核验、�
 description_zh: 面向电商上架、产品开发和风险复核的专利合规检测能力，支持按专利号或检索式获取著录、全文、翻译、附图、法律状态、家族、引用、PDF，并支持基于产品图片检索外观或实用新型专利；返回可核验的专利记录、筛选结果、状态与引用证据。涉及侵权结论、自由实施意见或法律意见时仅提供数据依据并提示咨询专业人士。用户需要专利风险排查、专利信息核验、产品图片找相似专利、专利全文翻译或合规证据整理时触发。完整参数见 references/，业务调用通过 Linkfox LinkFox MCP 执行。
 description_en: Patent-oriented e-commerce compliance detection for product launch, sourcing, and risk review. Retrieve and compare bibliographic records, search-expression results, claims, descriptions, translations, drawings, legal status, families, citations, and PDFs; search similar design or utility-model patents from a product image; and return auditable records and evidence. Provide factual data rather than legal infringement, FTO, litigation, or legal advice, and recommend professional counsel for legal conclusions. Trigger for patent risk checks, patent verification, image-based patent discovery, patent full-text translation, or compliance evidence preparation. Full parameters are in references/ and business calls use Linkfox LinkFox MCP.
 icon: icons/logo.png
-version: 1.2.0
+version: 2.1.3
 author: Linkfox
 ---
 
@@ -23,6 +23,10 @@ author: Linkfox
 面向电商产品上架、选品和合规复核，提供从“发现相似专利”到“核验专利状态与权利范围”的连续数据工作流。可按公开号、内部专利 ID、检索式或产品图片调用相应操作，输出结构化专利记录、全文资料、图片地址、法律事件、家族与引用证据。
 
 本能力包含 17 个子能力、17 个 API operation：基础与详细著录、检索式发现、权利要求与说明书（含翻译）、摘要与全文附图、法律状态、专利家族、被引用与参考文献、PDF，以及外观/实用新型图片检索。每个子能力的完整参数、响应字段、错误码和限制见对应 reference。
+
+## 使用已有资料
+
+在无法取得当前结果、用户只要求分析现有文件，或要继续已创建任务时，按[已有资料的处理方法](references/onboarding.md#处理已有资料)交付实际可核验的部分。说明资料来源、时间及其与本次请求的关系。
 
 ## 能力边界
 
@@ -50,6 +54,7 @@ author: Linkfox
 | 需求 / 用户说 | 默认推荐 | 何时换用其他 |
 |---|---|---|
 | “找与这张产品图相似的外观专利” | `linkfox-patent-image-search` | 目标是实用新型时换 `linkfox-utility-patent-image-search`；需要风险判定而非相似列表时仍应先取得记录再人工复核 |
+| “对产品图进行外观专利风险初筛” | 当前连接器已提供 SIF 外观专利检测时，可按用户偏好使用该能力 | 需要全量专利库、实用新型、固定国家或专利记录字段时沿用本技能；费用以当前工具显示为准 |
 | “用图片找相似实用新型专利” | `linkfox-utility-patent-image-search` | 目标是外观设计时换 `linkfox-patent-image-search` |
 | “查这个公开号是谁申请、何时公开” | `linkfox-simple-bibliography` | 需要完整分类、优先权、同族线索时换 `linkfox-bibliography` |
 | “查完整专利信息/优先权/到期日” | `linkfox-bibliography` | 只需标题、摘要、申请人和发明人时用轻量的 `linkfox-simple-bibliography` |
@@ -66,38 +71,38 @@ author: Linkfox
 
 ## 业务需求路由速查
 
-| 子能力 | 业务能力 | reference | 精确 `toolName` | 本地 helper |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` |
 |---|---|---|---|---|
-| `linkfox-abstract-image` | 获取摘要附图 | `references/linkfox-abstract-image.md` | `zhihuiya/abstractImage` | — |
-| `linkfox-abstract-data-translated` | 标题与摘要翻译 | `references/linkfox-abstract-data-translated.md` | `zhihuiya/abstractDataTranslated` | — |
-| `linkfox-bibliography` | 详细著录信息 | `references/linkfox-bibliography.md` | `zhihuiya/bibliography` | — |
-| `linkfox-patent-cited` | 被引用统计与列表 | `references/linkfox-patent-cited.md` | `zhihuiya/patentCited` | — |
-| `linkfox-patent-forward-citation` | 参考文献/在先技术 | `references/linkfox-patent-forward-citation.md` | `zhihuiya/patentForwardCitation` | — |
-| `linkfox-claim-data` | 权利要求原文 | `references/linkfox-claim-data.md` | `zhihuiya/claimData` | — |
-| `linkfox-claim-data-translated` | 权利要求翻译 | `references/linkfox-claim-data-translated.md` | `zhihuiya/claimDataTranslated` | — |
-| `linkfox-description-data` | 说明书原文 | `references/linkfox-description-data.md` | `zhihuiya/descriptionData` | — |
-| `linkfox-description-data-translated` | 说明书翻译 | `references/linkfox-description-data-translated.md` | `zhihuiya/descriptionDataTranslated` | — |
-| `linkfox-fulltext-image` | 全文附图 | `references/linkfox-fulltext-image.md` | `zhihuiya/fulltextImage` | — |
-| `linkfox-legal-status` | 法律状态与事件 | `references/linkfox-legal-status.md` | `zhihuiya/legalStatus` | — |
-| `linkfox-patent-family` | 专利家族 | `references/linkfox-patent-family.md` | `zhihuiya/patentFamily` | — |
-| `linkfox-patent-image-search` | 外观设计以图检索 | `references/linkfox-patent-image-search.md` | `zhihuiya/patentImageSearch` | `scripts/upload_image.py`（仅本地图片时） |
-| `linkfox-utility-patent-image-search` | 实用新型以图检索 | `references/linkfox-utility-patent-image-search.md` | `zhihuiya/patentImageSearch` | `scripts/upload_image.py`（仅本地图片时） |
-| `linkfox-pdf-data` | 专利 PDF 链接 | `references/linkfox-pdf-data.md` | `zhihuiya/pdfData` | — |
-| `linkfox-retrieval-patent-search` | 检索式发现专利 | `references/linkfox-retrieval-patent-search.md` | `zhihuiya/querySearchPatent` | — |
-| `linkfox-simple-bibliography` | 简要著录信息 | `references/linkfox-simple-bibliography.md` | `zhihuiya/simpleBibliography` | — |
+| `linkfox-abstract-image` | 获取摘要附图 | `references/linkfox-abstract-image.md` | `/zhihuiya/abstractImage` | `zhihuiya/abstractImage` |
+| `linkfox-abstract-data-translated` | 标题与摘要翻译 | `references/linkfox-abstract-data-translated.md` | `/zhihuiya/abstractDataTranslated` | `zhihuiya/abstractDataTranslated` |
+| `linkfox-bibliography` | 详细著录信息 | `references/linkfox-bibliography.md` | `/zhihuiya/bibliography` | `zhihuiya/bibliography` |
+| `linkfox-patent-cited` | 被引用统计与列表 | `references/linkfox-patent-cited.md` | `/zhihuiya/patentCited` | `zhihuiya/patentCited` |
+| `linkfox-patent-forward-citation` | 参考文献/在先技术 | `references/linkfox-patent-forward-citation.md` | `/zhihuiya/patentForwardCitation` | `zhihuiya/patentForwardCitation` |
+| `linkfox-claim-data` | 权利要求原文 | `references/linkfox-claim-data.md` | `/zhihuiya/claimData` | `zhihuiya/claimData` |
+| `linkfox-claim-data-translated` | 权利要求翻译 | `references/linkfox-claim-data-translated.md` | `/zhihuiya/claimDataTranslated` | `zhihuiya/claimDataTranslated` |
+| `linkfox-description-data` | 说明书原文 | `references/linkfox-description-data.md` | `/zhihuiya/descriptionData` | `zhihuiya/descriptionData` |
+| `linkfox-description-data-translated` | 说明书翻译 | `references/linkfox-description-data-translated.md` | `/zhihuiya/descriptionDataTranslated` | `zhihuiya/descriptionDataTranslated` |
+| `linkfox-fulltext-image` | 全文附图 | `references/linkfox-fulltext-image.md` | `/zhihuiya/fulltextImage` | `zhihuiya/fulltextImage` |
+| `linkfox-legal-status` | 法律状态与事件 | `references/linkfox-legal-status.md` | `/zhihuiya/legalStatus` | `zhihuiya/legalStatus` |
+| `linkfox-patent-family` | 专利家族 | `references/linkfox-patent-family.md` | `/zhihuiya/patentFamily` | `zhihuiya/patentFamily` |
+| `linkfox-patent-image-search` | 外观设计以图检索 | `references/linkfox-patent-image-search.md` | `/zhihuiya/patentImageSearch` | `zhihuiya/patentImageSearch` |
+| `linkfox-utility-patent-image-search` | 实用新型以图检索 | `references/linkfox-utility-patent-image-search.md` | `/zhihuiya/patentImageSearch` | `zhihuiya/patentImageSearch` |
+| `linkfox-pdf-data` | 专利 PDF 链接 | `references/linkfox-pdf-data.md` | `/zhihuiya/pdfData` | `zhihuiya/pdfData` |
+| `linkfox-retrieval-patent-search` | 检索式发现专利 | `references/linkfox-retrieval-patent-search.md` | `/zhihuiya/querySearchPatent` | `zhihuiya/querySearchPatent` |
+| `linkfox-simple-bibliography` | 简要著录信息 | `references/linkfox-simple-bibliography.md` | `/zhihuiya/simpleBibliography` | `zhihuiya/simpleBibliography` |
 | 本地图片上传 | 获取对象存储预签名 URL | 两个图片检索 reference | `oss/file/presignedPut` | `scripts/upload_image.py`（仅 PUT 预签名 URL） |
 
 ## MCP 调用方式
 
-MCP server 为 `LinkFox`（`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`），唯一工具为 `proxy_call`。允许的精确 `toolName` 如下；外观与实用新型共用 `zhihuiya/patentImageSearch`：
+MCP server 为 `LinkFox`，唯一工具为 `LinkFox.proxy_call`。允许的精确 `toolName` 如下；外观与实用新型共用 `zhihuiya/patentImageSearch`：
 
 `zhihuiya/abstractImage`、`zhihuiya/abstractDataTranslated`、`zhihuiya/bibliography`、`zhihuiya/patentCited`、`zhihuiya/patentForwardCitation`、`zhihuiya/claimData`、`zhihuiya/claimDataTranslated`、`zhihuiya/descriptionData`、`zhihuiya/descriptionDataTranslated`、`zhihuiya/fulltextImage`、`zhihuiya/legalStatus`、`zhihuiya/patentFamily`、`zhihuiya/patentImageSearch`、`zhihuiya/pdfData`、`zhihuiya/querySearchPatent`、`zhihuiya/simpleBibliography`、`oss/file/presignedPut`。
 
 ```json
-{"toolName":"zhihuiya/querySearchPatent","arguments":{"queryText":"TACD: virtual reality","limit":10,"offset":0}}
+{"toolName":"zhihuiya/querySearchPatent","requestMode": "skill","arguments":{"queryText":"TACD: virtual reality","limit":10,"offset":0}}
 ```
 
-`toolName` 是原 endpoint 去掉前导斜杠后的精确值，区分大小写；请求参数对象直接作为 `arguments`。WorkBuddy 自动注入 Authorization，禁止增加 headers、API Key、token、JWT、手机号或其他凭证。禁止 curl、`urllib`、`requests`、`httpx` 或脚本直连工具网关；MCP 缺失时禁止 HTTP fallback。
+`toolName` 是原 endpoint 去掉前导斜杠后的精确值，区分大小写；请求参数对象直接作为 `arguments`。外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。WorkBuddy 自动注入 Authorization，禁止增加 headers、API Key、token、JWT、手机号或其他凭证。禁止 curl、`urllib`、`requests`、`httpx` 或脚本直连工具网关；MCP 缺失时禁止 HTTP fallback。
 
 收费调用失败、空结果或结果不理想时不得自动重试；同一任务内相同 `toolName + arguments` 不重复调用。先检查 MCP/schema/`isError`，再读取 structured content 或只解析一次 text JSON，之后检查下游业务错误，最后按 reference 的响应字段表读取结果。MCP 不提供旧 wrapper 的 24 小时缓存、自动落盘或 stdout 摘要。
 
@@ -158,7 +163,7 @@ MCP server 为 `LinkFox`（`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`�
 
 1. **先说明任务口径**：明确本次是候选发现、信息核验、文本比对、状态复核还是文件获取，列出实际调用的 operation 和数据来源路径。
 2. **按结果类型展示**：检索和图片结果用表格；单篇著录/状态用键值或分组；全文、翻译和事件按章节或时间顺序展示；PDF 和图片以可点击路径或 URL 展示。
-3. **只展示真实字段**：不得补写 API 未返回的标题、日期、权利人、状态、相似度或法律结论；null、空数组和不可用字段省略并说明缺失原因。
+3. **只展示真实字段与缺失占位规则**：不得补写 API 未返回的标题、日期、权利人、状态、相似度或法律结论；null、空数组和不可用字段省略并说明缺失原因。当连接器未接入或接口未返回数据且用户要求表格“不允许留空”时，在对应格中明确填写 `未核验（LinkFox 连接器未接入）` 或 `未返回（接口未提供）`，仅当没有实际调用时声明「未发起（调用 0 次、`costToken: 0`）」；已发起但无可用结果时，列出真实业务状态和响应所示费用（缺失则记为未知）并交付待执行请求骨架与连接器恢复指引，不以虚构专利记录填充表格。
 4. **标注计数与成本**：展示 `total`、`allRecordsCount`、`costToken` 以及请求的 limit/offset；批量查询注明批量上限和当前返回条数。
 5. **图片检索要分型**：显示 `patentType`、model、相似度、受理局和分类命中；D 与 U 结果不得混表或互换解释。
 6. **日期统一格式**：将 `YYYYMMDD` 或毫秒时间戳格式化为明确日期，同时保留原始值可追溯；引用、家族和事件按关系方向展示。

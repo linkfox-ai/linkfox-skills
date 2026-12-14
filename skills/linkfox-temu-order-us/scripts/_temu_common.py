@@ -49,6 +49,7 @@ def get_linkfox_token(params=None) -> str:
 def build_gateway_headers(linkfox_token: str) -> dict:
     """网关鉴权：Authorization（全站通用）+ Token（TEMU_API_SPEC 约定）。"""
     return {
+        "REQUEST_MODE": "skill",
         "Authorization": linkfox_token,
         "Token": linkfox_token,
         "Content-Type": "application/json",

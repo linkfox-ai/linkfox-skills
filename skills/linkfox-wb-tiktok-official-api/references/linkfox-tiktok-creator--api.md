@@ -8,13 +8,14 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `tiktokShop/developerProxy` |
 | `arguments` | 直接使用本 reference 的请求对象；不得额外包裹 `body`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-tiktok-creator/references/api.md`；只按其响应契约核对字段表 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应契约章节；只按本文件响应契约核对字段表 |
 
 - `toolName` 精确匹配且区分大小写；MCP 缺失时停止，禁止 HTTP fallback。
 - WorkBuddy 自动注入 MCP Authorization；不得传 LinkFox `headers`、API Key、`token`、JWT 或手机号。
 - 收费失败、空结果或结果不理想时不自动重试；相同 `toolName + arguments` 在同一任务内不重复调用。
 - 先处理 MCP/schema/`isError`；text JSON 只解析一次；再检查下游错误字段和业务结果。
-- **后端契约阻塞**：来源 `skills/linkfox-tiktok-creator/references/api.md` 明确要求调用方提供独立的上游达人凭证；当前仓库没有证据证明 MCP 会从 WorkBuddy 授权上下文自动映射该凭证，也没有定义非凭证的达人账号选择字段。ERP `openId` 不能作为达人替代参数。自动映射能力确认前，本页 8 个 operation 均不得调用。
+- **后端契约阻塞**：该接口契约明确要求调用方提供独立的上游达人凭证；当前仓库没有证据证明 MCP 会从 WorkBuddy 授权上下文自动映射该凭证，也没有定义非凭证的达人账号选择字段。ERP `openId` 不能作为达人替代参数。自动映射能力确认前，本页 8 个 operation 均不得调用。
 
 本文档收录 TikTok Shop **达人（affiliate_creator）** 开放接口，经 LinkFox 网关 `tiktokShop/developerProxy` 代理调用。接口随提示文档逐步补充。
 

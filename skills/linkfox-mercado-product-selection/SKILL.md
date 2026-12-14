@@ -1,6 +1,6 @@
 ---
 name: linkfox-mercado-product-selection
-description: 查询和分析 Mercado Libre（美客多）的商品、官链、销量历史、关键词、类目趋势、店铺、评论、汇率与套餐用量，覆盖墨西哥、巴西、阿根廷、智利及部分哥伦比亚数据。适用于美客多选品筛选、竞品研究、热搜词与流量词分析、类目机会和市场趋势判断；不适用于店铺商品维护、订单履约或广告投放操作。
+description: 查询和分析 Mercado Libre（美客多）的商品、官链、销量历史、关键词、类目趋势、店铺、评论与汇率，覆盖墨西哥、巴西、阿根廷、智利及部分哥伦比亚数据。适用于美客多选品筛选、竞品研究、热搜词与流量词分析、类目机会和市场趋势判断；不适用于店铺商品维护、订单履约或广告投放操作。
 ---
 
 # 美客多商品选品与市场研究
@@ -9,7 +9,7 @@ description: 查询和分析 Mercado Libre（美客多）的商品、官链、�
 
 ### 适用
 
-从美客多商品、官链、关键词、类目、店铺或评论出发，查询真实数据并形成有依据的研究结论；也支持查询汇率和套餐用量。
+从美客多商品、官链、关键词、类目、店铺或评论出发，查询真实数据并形成有依据的研究结论；也支持查询汇率。
 
 **场景速查**
 
@@ -22,7 +22,7 @@ description: 查询和分析 Mercado Libre（美客多）的商品、官链、�
 | 类目趋势、新品机会、销量分布、品牌排行 | 类目定位、排行与趋势分析。 |
 | 查店铺、seller | 店铺筛选及指定店铺商品研究。 |
 | 查评论、reviews | 买家评论研究。 |
-| 汇率、套餐用量 | 辅助信息查询。 |
+| 汇率 | 辅助信息查询。 |
 
 ## 接口清单
 
@@ -53,7 +53,6 @@ description: 查询和分析 Mercado Libre（美客多）的商品、官链、�
 | 店铺搜索（`sellerSearch`） | POST `/mercado/productSelection` → `toolName=sellerSearch` | `references/mercado-tool-reference.md` | `scripts/linkfox_mercado_product_selection.py` | 店铺搜索工具，支持按站点、店铺类型、店铺等级等条件筛选店铺 |
 | 查询商品评论（`reviewSearch`） | POST `/mercado/productSelection` → `toolName=reviewSearch` | `references/mercado-tool-reference.md` | `scripts/linkfox_mercado_product_selection.py` | 按商品ID获取评论列表详情 |
 | 汇率查询（`rateInfo`） | POST `/mercado/productSelection` → `toolName=rateInfo` | `references/mercado-tool-reference.md` | `scripts/linkfox_mercado_product_selection.py` | 免费接口 （限时）：美客多平台，按站点，查询对应国家币种汇率(美元)，及折算人民币汇率信息 |
-| 查询套餐使用量（`myUsage`） | POST `/mercado/productSelection` → `toolName=myUsage` | `references/mercado-tool-reference.md` | `scripts/linkfox_mercado_product_selection.py` | 免费接口 （限时）：购买的套餐及使用量 |
 
 ## 前置条件
 
@@ -86,7 +85,7 @@ description: 查询和分析 Mercado Libre（美客多）的商品、官链、�
 
 ### 算力消耗预估
 
-收费操作：12 算力 / 次。`categorySearch`、`categorySmallSearch`、`reviewSearch`、`rateInfo`、`myUsage` 免费 （限时），其余操作收费。后端 token 计量与算力不混用，以实际扣除为准。
+收费操作：12 算力 / 次。`categorySearch`、`categorySmallSearch`、`reviewSearch`、`rateInfo` 免费 （限时），其余操作收费。后端 token 计量与算力不混用，以实际扣除为准。
 
 **声明**：算力消耗以实际扣除为准；如因需要调整算力消耗标准，恕不另行通知。最终解释权归 LinkFox 官方所有。
 
@@ -124,11 +123,11 @@ description: 查询和分析 Mercado Libre（美客多）的商品、官链、�
 
 根据用户给出的商品或官链标识选择对应操作，展示实际返回的资料和历史区间，缺少的信息不补造。
 
-### 月度热搜词或套餐用量
+### 月度热搜词与汇率查询
 
-用户：查看巴西某月热搜词，或者查询我的套餐用量。
+用户：查看巴西某月热搜词，或者查询墨西哥站点汇率。
 
-前者按用户指定月份选择月度关键词查询；后者使用套餐用量查询。完整请求示例见相应接口文档。
+前者按用户指定月份选择月度关键词查询；后者使用汇率查询。完整请求示例见相应接口文档。
 
 ## 使用反馈
 

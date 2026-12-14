@@ -1,5 +1,9 @@
 # Edit Product
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## MCP 调用
 
 | 项 | 固定值 |
@@ -8,11 +12,13 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `tiktokShop/developerProxy` |
 | `arguments` | 直接使用本 reference 的请求对象；不得额外包裹 `body`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-tiktok-shop-product/references/apis/edit_product.md`；只按其响应契约核对字段表 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应契约章节；只按本文件响应契约核对字段表 |
 
 ```json
 {
   "toolName": "tiktokShop/developerProxy",
+  "requestMode": "skill",
   "arguments": {"appType": "erp", "openId": "<openId>", "path": "product/202309/products/{product_id}", "method": "PUT"}
 }
 ```

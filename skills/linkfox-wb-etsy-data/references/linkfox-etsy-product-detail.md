@@ -17,6 +17,7 @@
 - **唯一工具**：`proxy_call`
 - **toolName**：`etsy/product/detail`
 - **arguments**：直接使用下表请求参数对象，不增加 `body`、`data`、`params` 或凭证字段。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入 Authorization；配置和 `arguments` 不得加入 headers、API Key、token、JWT 或手机号。
 - 先检查 MCP/schema/`isError`，再读取代理内容；text JSON 只解析一次，最后检查下游 `errcode`、`errmsg`。
 - MCP 缺失或失败时停止，不得 HTTP fallback；相同 `toolName + arguments` 不得重复收费调用，失败、空结果或返回不理想时不得自动重试。
@@ -108,6 +109,7 @@
 ```json
 {
   "toolName": "etsy/product/detail",
+  "requestMode": "skill",
   "arguments": {
     "productUrl": "https://www.etsy.com/listing/1710567856/its-okay-to-make-some-mistakes-shirt"
   }

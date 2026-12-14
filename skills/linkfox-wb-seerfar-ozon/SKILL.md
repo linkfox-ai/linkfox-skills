@@ -6,37 +6,35 @@ description: Ozon 市场、关键词、商品、店铺和类目数据选品分�
 description_zh: 面向 Ozon 选品与竞品研究的统一数据分析能力：可浏览市场热词、围绕种子词挖掘长尾词、按 SKU 反查自然词与广告词、分析店铺和类目、筛选商品报表并查看单品销量趋势、库存和排名。用户需要 Ozon 市场机会发现、关键词研究、商品筛选、店铺拆解、类目分析或单品评估时触发。结果来自 Seerfar 数据接口，完整参数、响应字段和错误码见 references/。
 description_en: Unified Ozon product-research and competitive-analysis capability for discovering market opportunities, mining and reverse-looking-up keywords, screening products, analyzing shops and categories, and deep-diving into one SKU's sales trend, stock, ranking, brand, and seller data. Use when the user needs Ozon market, keyword, product, shop, category, or listing research. Results come from Seerfar data endpoints; full parameters, response fields, and error codes are documented in references/.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.5
 author: Linkfox
 ---
-
-> [!IMPORTANT]
-本 Skill 必须依赖 MCP “LinkFox”。如未安装该MCP，请明确通知用户：
-> 请先安装 LinkFox 连接器：
-> - 在 WorkBuddy 左侧找到 “专家·技能·连接器” → “连接器”；
-> - 搜索关键词 “LinkFox”，并安装连接器 “LinkFox”（注意：是 linkfox，不是 linkfox-product-selection），按指引完成登录授权；
-> - 返回 WorkBuddy 重试。
-
 
 # LinkFox Ozon选品（LinkFox Ozon Product Research）
 
 面向 Ozon 选品、关键词研究和竞品拆解，输出可核验的市场指标、商品列表、店铺/类目汇总以及单品趋势数据。能力覆盖 7 个子能力、7 个 API/operation，关联 `tool_key=seerfar_ozon`：`linkfox-seerfar-ozon-market-keyword-search`、`linkfox-seerfar-ozon-keyword-mining`、`linkfox-seerfar-ozon-keyword-back-search`、`linkfox-seerfar-ozon-shop-search`、`linkfox-seerfar-ozon-category-search`、`linkfox-seerfar-ozon-product-detail-search`、`linkfox-seerfar-ozon-product-report-search`。
 
-## MCP 调用
+## MCP 调用方式
+
+业务调用使用 `LinkFox.proxy_call`。
 
 | 项 | 固定值 |
 |---|---|
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` allowlist | `seerfar/ozon/marketKeywordSearch`、`seerfar/ozon/keywordMining`、`seerfar/ozon/keywordBackSearch`、`seerfar/ozon/shopSearch`、`seerfar/ozon/categorySearch`、`seerfar/ozon/productDetailSearch`、`seerfar/ozon/productReportSearch` |
-| 调用结构 | `{"toolName":"<精确 endpoint>","arguments":{...}}`；原请求体直接作为 `arguments` |
+| 调用结构 | `{"toolName":"<精确 endpoint>","requestMode": "skill","arguments":{...}}`；原请求体直接作为 `arguments` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 - `toolName` 必须从 allowlist 选择，精确匹配且区分大小写。
 - WorkBuddy 自动注入 MCP Authorization；MCP 配置、文档和 `arguments` 中不得增加 `headers`、API Key、token、JWT、手机号或其他凭证。
-- 禁止 curl、`urllib`、`requests`、`httpx` 或其他 HTTP 方式直连工具网关；MCP 或 `proxy_call` 缺失时停止，不得静默 fallback。
+- 禁止 curl、`urllib`、`requests`、`httpx` 或其他 HTTP 方式直连工具网关；MCP 或 `proxy_call` 缺失时停止业务调用，不得静默 fallback，按[已有材料研究](references/onboarding.md)处理真实快照并说明恢复方法。
+- **严禁虚构数据与虚构计费**：连接器不可用或接口未返回真实数据时，绝不得引用参考文档示例值、不得编写脚本或凭空编造 TOP1 商品、SKU、价格、销量、库存、评分、评论数、配送分布，也不得虚构“已用 N 次 / costToken / 积分”记录或未实测字段断言（如声称某字段“实测为 null”）；缺少真实来源的字段标注 `N/A`。对已有导出或公开页面分别注明来源、商品标识、时间和可验证的字段。
 - 同一任务内相同 `toolName + arguments` 不得重复调用；收费调用失败、空结果或结果不理想时不得自动重试或改条件探测。
 - 先检查 MCP 连接、schema 和 `isError`，再读取 text/structured content；text 为 JSON 字符串时只解析一次。随后检查下游 `errcode`、`errorCode`、`code`、`errmsg` 或 `msg`，最后读取业务字段。
 - 新 MCP 链路不提供旧脚本的 24 小时缓存、JSON 落盘或 stdout 摘要；仅保留非敏感调用摘要和状态用于结果追溯。
+
+在线查询使用已授权的 LinkFox 连接器。连接器未挂载时，先根据[现有资料分析与连接恢复](references/onboarding.md)处理已有证据，并说明可交付的范围。
 
 ## 能力边界
 
@@ -55,6 +53,7 @@ author: Linkfox
 
 - 所有查询由 WorkBuddy 自动授权，并按接口消耗积分；同一任务内相同 `toolName + arguments` 只调用一次。失败或空结果不得自动换词、改筛选条件、翻页或重试探测，继续调用前先提醒用户并由用户决定。
 - 数据以 Ozon 为主；关键词类结果可能带 `platform=1` 的 Wildberries 行，接口没有平台入参选择器，需按返回的 `platform` 客户端区分。商品、店铺和类目查询不应据此推断为其他平台数据。
+- 市场热词 `seerfar/ozon/marketKeywordSearch` 的 `page.pageSize` 默认 20，现有接口资料未给出可保证的固定单页上限；过大的页可能被服务端截断。用户要求总计 100 个热词时，不把 100 直接写入单页参数。先沿用默认每页 20、指定排序和筛选；只有在当前运行环境提供了该端点明确的页长上限时，才可据此使用其他已验证的大页。每页独立计费。目标条数、页码计划和“一轮完成”均不能扩大已授权范围。仅获准首查时只查第一页，交付已取得的结果并说明下一页费用，待用户同意后续页。若用户已明确授权收费页数或费用上限，则在范围内逐页核对，遇到失败、空页或重复页即停。详见[市场热词续页授权](references/linkfox-seerfar-ozon-market-keyword-search-api.md#请求多条热词时)。
 - `page` 是列表查询必需对象；店铺和类目 `pageSize` 最大为 20；市场关键词、关键词挖掘和反查的列表也应使用分页与排序。类目 ID、店铺 ID、SKU 必须使用 Seerfar 可识别的标识，不能用人类可读名称替代。
 - 关键词市场搜索必须传 `page`；关键词挖掘必须传 `keyword` 与 `page`；关键词反查必须传 `skuIds`、`hasVariant` 与 `page`；店铺必须传 `id` 与 `page`；类目必须传 `categoryId` 与 `page`；单品详情必须传 `sku`；商品报表必须传 `page`。
 - 关键词市场搜索用于全市场关键词浏览，可选 `searchDate` 和 `categories`；关键词挖掘用于围绕种子词拓展，不支持 `searchDate`、`categories`；关键词反查用于 SKU→关键词，不接受种子 `keyword`，历史时间使用 `historyDate`。
@@ -78,22 +77,22 @@ author: Linkfox
 
 ## 业务需求路由速查
 
-| 子能力 | 业务能力 | reference / API reference | `toolName` | 本地辅助 |
-|---|---|---|---|---|
-| `linkfox-seerfar-ozon-market-keyword-search` | 全市场热词筛选与关键词市场画像 | `references/linkfox-seerfar-ozon-market-keyword-search.md` / `references/linkfox-seerfar-ozon-market-keyword-search-api.md` | `seerfar/ozon/marketKeywordSearch` | 无 |
-| `linkfox-seerfar-ozon-keyword-mining` | 围绕种子词挖掘相关词与长尾词 | `references/linkfox-seerfar-ozon-keyword-mining.md` / `references/linkfox-seerfar-ozon-keyword-mining-api.md` | `seerfar/ozon/keywordMining` | 无 |
-| `linkfox-seerfar-ozon-keyword-back-search` | 按 SKU 反查自然词、广告词和排名指标 | `references/linkfox-seerfar-ozon-keyword-back-search.md` / `references/linkfox-seerfar-ozon-keyword-back-search-api.md` | `seerfar/ozon/keywordBackSearch` | 无 |
-| `linkfox-seerfar-ozon-shop-search` | 店铺商品目录、卖家类型与店铺汇总 | `references/linkfox-seerfar-ozon-shop-search.md` / `references/linkfox-seerfar-ozon-shop-search-api.md` | `seerfar/ozon/shopSearch` | 无 |
-| `linkfox-seerfar-ozon-category-search` | 类目容量、季节性与类目商品排行 | `references/linkfox-seerfar-ozon-category-search.md` / `references/linkfox-seerfar-ozon-category-search-api.md` | `seerfar/ozon/categorySearch` | 无 |
-| `linkfox-seerfar-ozon-product-detail-search` | 单 SKU 详情、销量趋势、库存与排名 | `references/linkfox-seerfar-ozon-product-detail-search.md` / `references/linkfox-seerfar-ozon-product-detail-search-api.md` | `seerfar/ozon/productDetailSearch` | 无 |
-| `linkfox-seerfar-ozon-product-report-search` | 多指标商品报表筛选与商品级排名 | `references/linkfox-seerfar-ozon-product-report-search.md` / `references/linkfox-seerfar-ozon-product-report-search-api.md` | `seerfar/ozon/productReportSearch` | 无 |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` | 本地辅助 |
+|---|---|---|---|---|---|
+| `linkfox-seerfar-ozon-market-keyword-search` | 全市场热词筛选与关键词市场画像 | `references/linkfox-seerfar-ozon-market-keyword-search.md` / `references/linkfox-seerfar-ozon-market-keyword-search-api.md` | `/seerfar/ozon/marketKeywordSearch` | `seerfar/ozon/marketKeywordSearch` | 无 |
+| `linkfox-seerfar-ozon-keyword-mining` | 围绕种子词挖掘相关词与长尾词 | `references/linkfox-seerfar-ozon-keyword-mining.md` / `references/linkfox-seerfar-ozon-keyword-mining-api.md` | `/seerfar/ozon/keywordMining` | `seerfar/ozon/keywordMining` | 无 |
+| `linkfox-seerfar-ozon-keyword-back-search` | 按 SKU 反查自然词、广告词和排名指标 | `references/linkfox-seerfar-ozon-keyword-back-search.md` / `references/linkfox-seerfar-ozon-keyword-back-search-api.md` | `/seerfar/ozon/keywordBackSearch` | `seerfar/ozon/keywordBackSearch` | 无 |
+| `linkfox-seerfar-ozon-shop-search` | 店铺商品目录、卖家类型与店铺汇总 | `references/linkfox-seerfar-ozon-shop-search.md` / `references/linkfox-seerfar-ozon-shop-search-api.md` | `/seerfar/ozon/shopSearch` | `seerfar/ozon/shopSearch` | 无 |
+| `linkfox-seerfar-ozon-category-search` | 类目容量、季节性与类目商品排行 | `references/linkfox-seerfar-ozon-category-search.md` / `references/linkfox-seerfar-ozon-category-search-api.md` | `/seerfar/ozon/categorySearch` | `seerfar/ozon/categorySearch` | 无 |
+| `linkfox-seerfar-ozon-product-detail-search` | 单 SKU 详情、销量趋势、库存与排名 | `references/linkfox-seerfar-ozon-product-detail-search.md` / `references/linkfox-seerfar-ozon-product-detail-search-api.md` | `/seerfar/ozon/productDetailSearch` | `seerfar/ozon/productDetailSearch` | 无 |
+| `linkfox-seerfar-ozon-product-report-search` | 多指标商品报表筛选与商品级排名 | `references/linkfox-seerfar-ozon-product-report-search.md` / `references/linkfox-seerfar-ozon-product-report-search-api.md` | `/seerfar/ozon/productReportSearch` | `seerfar/ozon/productReportSearch` | 无 |
 
 每个 reference 文件都包含对应能力说明、边界、参数和使用规则；同名 `-api.md` 文件保留完整请求参数、响应字段、错误码、MCP 与响应示例。
 
-## 调用方式
+### 执行步骤
 
 1. 按【业务需求路由速查】选择一个 reference 和对应的精确 `toolName`。
-2. 从 reference 请求参数表构造 `arguments`，原请求对象直接传入，不增加传输层字段。
+2. 从 reference 请求参数表构造 `arguments`，原请求对象直接传入，不增加传输层字段；当用户要求单页返回超过接口上限（如店铺/类目 `pageSize` 最大 20、用户要求 50 条）时，按 `pageSize=20` 说明接口单页上限并列出显式分页计划（`page=1..3`，说明每页为独立计费调用），不得虚构补齐。
 3. 使用 `proxy_call` 调用一次；相同参数不重复收费调用，失败后不猜测其他 `toolName`。
 4. 按 MCP 外层、代理内容、下游业务错误、业务字段的顺序解析。完整 schema、错误码、响应示例及独立 Feedback API 见同名 `-api.md`。
 
@@ -111,7 +110,7 @@ author: Linkfox
 }
 ```
 
-使用 `toolName=seerfar/ozon/marketKeywordSearch` 调用 `proxy_call`。重点读取 `data[].query/queryCn`、`searchVolume`、`count30GrowthRate`、`productCount`、`sellers`、`avgPrice`、`marketSpace` 和 `products[]`；`platform=0/1` 分别标注 Ozon/Wildberries。该接口必须有 `page`，不能用人类可读类目名代替 `categories`。
+使用 `toolName=seerfar/ozon/marketKeywordSearch` 调用 `proxy_call`。重点读取 `data[].query/queryCn`、`searchVolume`、`count30GrowthRate`、`productCount`、`sellers`、`avgPrice`、`marketSpace` 和 `products[]`；`platform=0/1` 分别标注 Ozon/Wildberries。此示例只展示第一页。后续调用遵循[市场热词续页授权](references/linkfox-seerfar-ozon-market-keyword-search-api.md#请求多条热词时)。该接口必须有 `page`，不能用人类可读类目名代替 `categories`。
 
 ### 2. 围绕种子词挖掘长尾词
 
@@ -194,6 +193,8 @@ author: Linkfox
 使用 `toolName=seerfar/ozon/productReportSearch` 调用 `proxy_call`。读取 `sku/title/price/sales/revenue/reviewRating/reviewCount/brandName/sellerName/fulfillment` 及增长、转化、毛利和退货指标；`data` 与 `products` 是同一组商品，别把别名字段重复计数。`skus` 若使用，单次最多 10 个。
 
 ## 展示规则
+
+Seerfar 类目查询先确认 MCP、代理和服务返回层均可解析。已返回的 `errcode` 须为 2xx；缺失、null 或空白时仍须核对 `code` 与实际结果。存在 `code` 时仅数字 200 或字符串 "200" 为成功。HTTP 或业务失败应报告原因，不能当作空结果，不自动换筛选或连续试探。
 
 1. **客观呈现**：用表格或分区清楚展示原始指标、查询条件、时间窗口、`total`、`costToken` 和接口状态；不要把数据直接包装成保证收益或确定性选品结论。
 2. **标注粒度与来源**：明确当前结果是关键词、商品、店铺或类目粒度，并标注对应端点/Seerfar 数据来源；连续查询时逐项标明来源与时间窗口。

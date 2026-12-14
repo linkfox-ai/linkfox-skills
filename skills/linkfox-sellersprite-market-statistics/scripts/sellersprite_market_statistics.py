@@ -21,6 +21,7 @@ SLUG = "linkfox-sellersprite-market-statistics"
 def _call_api_with_status(api_path, params):
     """保留 HTTP 状态，供认证、算力引导及响应码判断使用。"""
     headers = {
+        "REQUEST_MODE": "skill",
         "Authorization": call_api.get_api_key(),
         "Content-Type": "application/json",
         "User-Agent": "LinkFox-Skill/2.0",

@@ -40,6 +40,7 @@ def call_api(params):
             get_api_url(),
             data=json.dumps(params, ensure_ascii=False).encode("utf-8"),
             headers={
+                "REQUEST_MODE": "skill",
                 "Content-Type": "application/json; charset=utf-8",
                 "User-Agent": "LinkFox-Skill/2.0",
                 "SESSION_ID": os.environ.get("SESSION_ID", ""),

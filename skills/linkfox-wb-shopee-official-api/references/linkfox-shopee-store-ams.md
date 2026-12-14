@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -122,6 +123,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/add_all_products_to_open_campaign",
     "method": "POST",
@@ -137,7 +139,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/add-all-products-to-open-campaign.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -183,6 +185,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/batch_add_products_to_open_campaign",
     "method": "POST",
@@ -198,7 +201,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/batch-add-products-to-open-campaign.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -244,6 +247,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/batch_edit_products_open_campaign_setting",
     "method": "POST",
@@ -259,7 +263,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/batch-edit-products-open-campaign-setting.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -305,6 +309,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/batch_get_products_suggested_rate",
     "method": "POST",
@@ -320,7 +325,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/batch-get-products-suggested-rate.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -366,6 +371,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/batch_remove_products_open_campaign_setting",
     "method": "POST",
@@ -381,7 +387,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/batch-remove-products-open-campaign-setting.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -427,6 +433,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/create_new_targeted_campaign",
     "method": "POST",
@@ -442,7 +449,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/create-new-targeted-campaign.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -488,6 +495,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/edit_affiliate_list_of_targeted_campaign",
     "method": "POST",
@@ -503,7 +511,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/edit-affiliate-list-of-targeted-campaign.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -549,6 +557,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/edit_all_products_open_campaign_setting",
     "method": "POST",
@@ -564,7 +573,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/edit-all-products-open-campaign-setting.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -610,6 +619,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/edit_product_list_of_targeted_campaign",
     "method": "POST",
@@ -625,7 +635,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/edit-product-list-of-targeted-campaign.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -671,6 +681,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_affiliate_performance",
     "method": "GET",
@@ -686,7 +697,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-affiliate-performance.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -732,6 +743,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_auto_add_new_product_toggle_status",
     "method": "GET",
@@ -747,7 +759,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-auto-add-new-product-toggle-status.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -793,6 +805,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_campaign_key_metrics_performance",
     "method": "GET",
@@ -808,7 +821,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-campaign-key-metrics-performance.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -854,6 +867,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_content_performance",
     "method": "GET",
@@ -869,7 +883,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-content-performance.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -915,6 +929,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_conversion_report",
     "method": "GET",
@@ -930,7 +945,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-conversion-report.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -976,6 +991,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_managed_affiliate_list",
     "method": "GET",
@@ -991,7 +1007,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-managed-affiliate-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1037,6 +1053,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_open_campaign_added_product",
     "method": "GET",
@@ -1052,7 +1069,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-open-campaign-added-product.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1098,6 +1115,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_open_campaign_batch_task_result",
     "method": "GET",
@@ -1113,7 +1131,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-open-campaign-batch-task-result.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1159,6 +1177,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_open_campaign_not_added_product",
     "method": "GET",
@@ -1174,7 +1193,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-open-campaign-not-added-product.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1220,6 +1239,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_open_campaign_performance",
     "method": "GET",
@@ -1235,7 +1255,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-open-campaign-performance.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1281,6 +1301,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_optimization_suggestion_product",
     "method": "GET",
@@ -1296,7 +1317,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-optimization-suggestion-product.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1342,6 +1363,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_performance_data_update_time",
     "method": "GET",
@@ -1357,7 +1379,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-performance-data-update-time.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1403,6 +1425,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_product_performance",
     "method": "GET",
@@ -1418,7 +1441,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-product-performance.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1464,6 +1487,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_recommended_affiliate_list",
     "method": "GET",
@@ -1479,7 +1503,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-recommended-affiliate-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1525,6 +1549,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_shop_performance",
     "method": "GET",
@@ -1540,7 +1565,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-shop-performance.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1586,6 +1611,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_shop_suggested_rate",
     "method": "GET",
@@ -1601,7 +1627,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-shop-suggested-rate.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1647,6 +1673,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_targeted_campaign_addable_product_list",
     "method": "GET",
@@ -1662,7 +1689,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-targeted-campaign-addable-product-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1708,6 +1735,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_targeted_campaign_list",
     "method": "GET",
@@ -1723,7 +1751,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-targeted-campaign-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1769,6 +1797,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_targeted_campaign_performance",
     "method": "GET",
@@ -1784,7 +1813,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-targeted-campaign-performance.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1830,6 +1859,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_targeted_campaign_settings",
     "method": "GET",
@@ -1845,7 +1875,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-targeted-campaign-settings.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1891,6 +1921,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_validation_list",
     "method": "GET",
@@ -1906,7 +1937,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-validation-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1952,6 +1983,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/get_validation_report",
     "method": "GET",
@@ -1967,7 +1999,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/get-validation-report.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2013,6 +2045,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/query_affiliate_list",
     "method": "GET",
@@ -2028,7 +2061,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/query-affiliate-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2074,6 +2107,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/remove_all_products_open_campaign_setting",
     "method": "POST",
@@ -2089,7 +2123,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/remove-all-products-open-campaign-setting.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2135,6 +2169,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/terminate_targeted_campaign",
     "method": "POST",
@@ -2150,7 +2185,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/terminate-targeted-campaign.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2196,6 +2231,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/update_auto_add_new_product_setting",
     "method": "POST",
@@ -2211,7 +2247,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/update-auto-add-new-product-setting.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2257,6 +2293,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/ams/update_basic_info_of_targeted_campaign",
     "method": "POST",
@@ -2272,7 +2309,7 @@ AMS 模块索引：[v2.ams.get_open_campaign_added_product](https://open.shopee.
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-ams/references/apis/update-basic-info-of-targeted-campaign.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

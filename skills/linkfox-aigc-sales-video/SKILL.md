@@ -4,6 +4,8 @@ description: 根据口播脚本和商品参考图生成带货视频，支持素�
 ---
 # 商品带货口播视频
 
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 适用范围
 
 ### 适用

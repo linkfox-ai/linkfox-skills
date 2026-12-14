@@ -1,10 +1,12 @@
 # Sponsored Brands V3 / V4 共存与路由
 
-来源：`skills/linkfox-amazon-ads-manager/references/api/sb-coexistence.md`。
+本文件归档该接口的响应字段与参数契约。
 
 ## MCP 调用
 
 使用 `LinkFox.proxy_call`，精确 `toolName=amazonAds/developerProxy`。WorkBuddy 自动授权；禁止 headers、token 和 HTTP fallback。响应按 `manager_api.md` 的 developerProxy 包装处理。
+
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ## 版本边界
 

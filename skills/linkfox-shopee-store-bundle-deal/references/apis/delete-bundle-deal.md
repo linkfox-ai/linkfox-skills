@@ -1,5 +1,9 @@
 # Shopee 删除套装优惠 接口说明
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -101,7 +105,7 @@ Shopee body 的 `response` 是业务数据。嵌套结构以实际返回及对�
 将本节网关 POST Body 字段保存为 UTF-8 文件 `delete-bundle-deal-request.json`，其中 path 为 `api/v2/bundle_deal/delete_bundle_deal`、method 为 `POST`，并填入已授权店铺和完整业务参数。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \

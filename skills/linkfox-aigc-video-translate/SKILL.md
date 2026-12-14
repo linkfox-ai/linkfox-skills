@@ -4,6 +4,8 @@ description: 将已有视频中的语音翻译为目标语言，可同步口型�
 ---
 # 视频翻译与口型同步
 
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 适用范围
 
 ### 适用

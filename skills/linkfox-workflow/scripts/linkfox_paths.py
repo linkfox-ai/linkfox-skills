@@ -275,7 +275,7 @@ def get_sts_voucher() -> dict:
             url,
             method="POST",
             data=b"{}",
-            headers={"Content-Type": "application/json", "Authorization": api_token},
+            headers={"REQUEST_MODE": "skill", "Content-Type": "application/json", "Authorization": api_token},
         )
         try:
             with urlopen(req, timeout=30) as resp:

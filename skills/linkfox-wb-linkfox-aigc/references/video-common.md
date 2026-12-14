@@ -41,15 +41,17 @@
 七项视频均用 `/aigc/taskQuery`，精确 `toolName` 为 `aigc/taskQuery`，请求 `arguments.taskId`，不包 `params`，也不使用文本查询接口：
 
 ```json
-{"toolName":"aigc/taskQuery","arguments":{"taskId":"<returned-video-taskId>"}}
+{"toolName":"aigc/taskQuery","requestMode": "skill","arguments":{"taskId":"<returned-video-taskId>"}}
 ```
 
-创建成功仅表示受理，保存真实 `taskId`。可查询一次；视频通常耗时较长，`PROCESSING` 时交付编号及状态，建议约2分钟后再继续，用户明确继续时用原编号查一次，不自动循环、重新上传或重建。失败展示脱敏 `errorMsg`，成功但结果为空报告异常。网络中断且是否创建未知时，不重新提交。
+外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
-`status` 使用 `PROCESSING/SUCCESS/FAILED`；仅成功时消费 `resultList[].url`，同时保留实际 `id/type`。不使用下游 `data.id`、数字状态或未透出的扩展字段。实际计费字段若返回则保留原值及单位，缺失记为未知，创建阶段 `costToken=0` 不代表免费。
+创建成功仅表示受理，保存真实 `taskId`。首次查询前通常等待约 2 分钟。同一任务的等待预算、续查、失败与下载恢复见 [任务查询与交付](task-lifecycle.md)。
 
-按用户选定模型、分辨率、视频时长、参考素材和声音需求估算费用影响，缺少实时金额则明确未知。参考视频可能触发额外计费；原视频跟随模式及翻译按服务端读取的真实时长处理，不把文件大小当作时长。未经用户要求不增加变体、试投模型或额外视频。
+`status` 使用 `PROCESSING/SUCCESS/FAILED`；仅成功时消费 `resultList[].url`，同时保留实际 `id/type`。沿用网关状态与实际返回的结果字段。实际计费字段若返回则保留原值及单位，缺失记为未知，创建阶段 `costToken=0` 不代表免费。
 
-成功后直接提供视频URL或播放器；需要本地文件时将成功查询业务对象保存为JSON，运行主文档的 `scripts/local/download_results.py`。下载失败只补下载，不重新生成。脚本适用于图片和视频，不承担业务调用或轮询。
+按用户选定模型、分辨率、视频时长、参考素材和声音需求估算费用影响，缺少实时金额则明确未知。各入口参考点数及计费公式见 [计费配置](billing-reference.md)。参考视频可能触发额外计费；原视频跟随模式及翻译按服务端读取的真实时长处理，不把文件大小当作时长。未经用户要求不增加变体、试投模型或额外视频。
+
+成功后直接提供视频URL或播放器；需要本地文件时将成功查询业务对象保存为JSON，运行 [本地下载辅助](task-lifecycle.md#本地下载和恢复)。下载失败只补下载，不重新生成。脚本适用于图片和视频，不承担业务调用或轮询。
 
 生成或改编内容标明 AI 性质，不把复刻、口播或翻译结果当作真实人物背书、真人演示或平台已审核素材。错误分层按 [onboarding.md](onboarding.md)；10007通常表示模型参数组合不合法，10009表示任务不存在，不自动换参数重试。

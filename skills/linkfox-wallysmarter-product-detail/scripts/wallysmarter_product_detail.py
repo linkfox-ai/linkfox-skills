@@ -24,6 +24,7 @@ def _call_with_http_status(api_path, params):
         call_api.get_api_url(api_path),
         data=json.dumps(params).encode("utf-8"),
         headers={
+            "REQUEST_MODE": "skill",
             "Authorization": call_api.get_api_key(),
             "Content-Type": "application/json",
             "User-Agent": "LinkFox-Skill/2.0",

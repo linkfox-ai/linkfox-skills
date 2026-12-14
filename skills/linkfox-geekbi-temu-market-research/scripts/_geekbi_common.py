@@ -115,11 +115,22 @@ def _load_cache(path):
         return None
 
 def _save_cache(path, payload):
+    created = False
     try:
-        with open(path, "w", encoding="utf-8") as file:
+        temporary = os.path.join(os.path.dirname(os.fspath(path)), f".{os.urandom(12).hex()}.tmp")
+        with open(temporary, "x", encoding="utf-8") as file:
+            created = True
             json.dump(payload, file, ensure_ascii=False, indent=2)
+        os.replace(temporary, path)
+        created = False
     except OSError:
         pass
+    finally:
+        if created:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
 
 def _find_main_list(obj):
     """递归找到元素数最多的业务 list，忽略 columns 渲染元数据。"""

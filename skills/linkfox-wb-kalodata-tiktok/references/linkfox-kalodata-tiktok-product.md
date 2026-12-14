@@ -5,9 +5,9 @@
 ## MCP 调用规范
 
 - MCP Server：`LinkFox`
-- MCP URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
 - MCP 工具：`proxy_call`
 - 精确 `toolName`：榜单为 `kalodata/product/rank`，详情为 `kalodata/product/detail`
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - `arguments` 直接传原业务请求体，不增加 `headers`、`Authorization`、token 或其他认证字段；WorkBuddy 自动完成授权。
 - 每次调用都可能产生积分消耗。默认不自动重试、不自动翻页、不因空结果改参数重复调用。
 ## 请求参数
@@ -106,6 +106,7 @@
 ```json
 {
   "toolName": "kalodata/product/rank",
+  "requestMode": "skill",
   "arguments": {"region":"US","dateRange":"last7Day","currency":"USD","pageSize":20,"pageNumber":1}
 }
 ```
@@ -115,6 +116,7 @@
 ```json
 {
   "toolName": "kalodata/product/detail",
+  "requestMode": "skill",
   "arguments": {"productId":"1729508370969629931","region":"US","dateRange":"last7Day","currency":"USD"}
 }
 ```
@@ -124,7 +126,7 @@
 - rank 是榜单浏览，不是关键词搜索；没有 `total` 时用 `data.length` 判断当前页，最多翻到第 5 页。
 - 合法但空结果可能 `errcode=200` 且缺少 `data`，仍可能扣费。`productId` 缺失/非法、页码越界按 `errmsg` 修正。
 - 501 若 `errmsg` 指向 Kalodata HTTP 522/554 等上游错误，向用户说明后停止；只有用户明确同意时才可用相同参数重试，禁止自动重试或改参数试探。
-- 401/402 读取 `references/onboarding.md`，并先区分 MCP 层与下游业务层；其他错误透传 `errmsg`。金额标注币种，销量使用 `sales_volumn`，百分比带 `%`，ID 作为字符串。
+- 401/402 读取 `onboarding.md`，并先区分 MCP 层与下游业务层；其他错误透传 `errmsg`。金额标注币种，销量使用 `sales_volumn`，百分比带 `%`，ID 作为字符串。
 -
 
 ## Feedback API

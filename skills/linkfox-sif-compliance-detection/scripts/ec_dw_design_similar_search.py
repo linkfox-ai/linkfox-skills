@@ -9,7 +9,7 @@ Usage:
   python ec_dw_design_similar_search.py '<JSON parameters>' --inline  # 强制全量打印到 stdout
 
 输出策略（脚本默认行为）：
-  - **始终**将完整响应写入 `<cwd>/linkfox/<YYYY-MM-DD>/<session>/data/linkfox-sif-compliance-detection-<timestamp>.json`（`<cwd>` 为脚本执行时的工作目录，在 Claude Code 里即当前项目目录；`<session>` 取自环境变量 `SESSION_ID`，按用户任务自动聚合；**禁止写入 /tmp**，当前目录不可写则报错）
+  - 会话产物写入 `<cwd>/linkfox/<YYYY-MM-DD>/<session>/data/linkfox-sif-compliance-detection-<timestamp>.json`。有候选的成功检索按原顺序保存为 columns + data 表格，上游响应和业务对象的元数据集中在 dataMeta。
   - 响应体 ≤ 8 KB：落盘后把完整 JSON 打印到 stdout
   - 响应体 > 8 KB：落盘后 stdout 只输出摘要（顶层字段、常见计数如 `total`/`costToken`、最大列表字段的长度 + 前 3 条样本）
   - 加 `--inline` 强制全量打印到 stdout（同样落盘）
@@ -40,6 +40,71 @@ SMALL_THRESHOLD = 8000
 CACHE_TTL_SEC = 24 * 60 * 60
 SEARCH_RESPONSE_CONTRACT = "design-similar-v3"
 _LAST_HTTP_STATUS = None
+
+_COLUMN_LABELS = {
+    "image_url": "图片",
+    "title": "标题",
+    "similarity": "相似度",
+    "risk_level": "风险等级",
+    "design_registration_id": "外观登记标识",
+    "registration_jurisdiction_code": "登记归属代码",
+    "jurisdiction_iso2": "登记法域",
+    "registration_jurisdiction": "登记归属",
+    "primary_identifier": "主号码",
+    "application_number": "申请号",
+    "registration_number": "登记号",
+    "publication_number": "公布号",
+    "title_language": "标题语言",
+    "title_en": "英文标题",
+    "title_en_source": "英文标题来源",
+    "designer_names": "设计人",
+    "locarno_classes": "洛迦诺分类",
+    "holder_names": "权利人",
+    "simple_legal_status": "法律状态",
+    "raw_status": "原始法律状态",
+    "application_date": "申请日期",
+    "registration_date": "登记日期",
+    "publication_date": "公布日期",
+    "images": "图片列表",
+    "specification": "说明书",
+    "novelty_statement": "新颖性声明",
+    "applicant_addresses": "申请人地址",
+    "locarno_details": "洛迦诺分类明细",
+    "estimated_expiration_date": "预估到期日",
+    "expiration_date_basis": "预估到期依据",
+    "tro_cases": "TRO 案例",
+    "protected_jurisdictions": "保护法域",
+    "as_of_date": "数据截至日期",
+    "data_version": "数据版本",
+    "right_type": "权利类型",
+    "classification_count": "分类条数",
+    "party_count": "主体条数",
+    "has_readable_image": "图片可读性",
+    "image_count": "图片数量",
+    "text_count": "文本数量",
+    "data_quality_level": "数据质量等级",
+    "coverage_level": "覆盖等级",
+}
+_COLUMN_TYPES = {
+    "image_url": "image",
+    "similarity": "number",
+    "classification_count": "number",
+    "party_count": "number",
+    "has_readable_image": "number",
+    "image_count": "number",
+    "text_count": "number",
+    "application_date": "date",
+    "registration_date": "date",
+    "publication_date": "date",
+    "estimated_expiration_date": "date",
+    "as_of_date": "date",
+    "risk_level": "tag",
+    "simple_legal_status": "tag",
+    "raw_status": "tag",
+    "right_type": "tag",
+    "data_quality_level": "tag",
+    "coverage_level": "tag",
+}
 
 _SESSION_CACHE: dict[str, str] = {}
 
@@ -158,6 +223,7 @@ def call_api(params, api_path=API_PATH):
     global _LAST_HTTP_STATUS
     _LAST_HTTP_STATUS = None
     headers = {
+        "REQUEST_MODE": "skill",
         "Authorization": get_api_key(),
         "Content-Type": "application/json",
         "User-Agent": "LinkFox-Skill/2.0",
@@ -281,11 +347,22 @@ def _is_success_result(result):
 
 
 def _save_cache(path, payload):
+    created = False
     try:
-        with open(path, "w", encoding="utf-8") as f:
+        temporary = os.path.join(os.path.dirname(os.fspath(path)), f".{os.urandom(12).hex()}.tmp")
+        with open(temporary, "x", encoding="utf-8") as f:
+            created = True
             json.dump(payload, f, ensure_ascii=False, indent=2)
+        os.replace(temporary, path)
+        created = False
     except OSError:
         pass
+    finally:
+        if created:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
 
 
 def _find_main_list(obj):
@@ -445,6 +522,62 @@ def _resolve_output_path(ts):
     return resolve_data_path(SLUG, ts)
 
 
+def _display_columns(rows):
+    fields = {field for row in rows if isinstance(row, dict) for field in row}
+    return [
+        {
+            "field": field,
+            "title": title,
+            "cellType": _COLUMN_TYPES.get(field, "text"),
+        }
+        for field, title in _COLUMN_LABELS.items()
+        if field in fields
+    ]
+
+
+def _with_display_columns(result, api_path):
+    upstream = result["data"]
+    business = upstream.get("data")
+    if not isinstance(business, dict):
+        return result
+    rows = business.get("candidates" if api_path == API_PATH else "items")
+    if not isinstance(rows, list):
+        return result
+
+    columns = result["columns"] if "columns" in result else _display_columns(rows)
+    if api_path != API_PATH or not rows:
+        # 空候选保留信封；UI 会把根级 data: [] 优先识别成评论列表。
+        return {**result, "columns": columns}
+    if not isinstance(columns, list) or not all(isinstance(col, dict) for col in columns):
+        return result
+    if any(not isinstance(row, dict) or ("title" in row and "designTitle" in row) for row in rows):
+        return result
+
+    upstream_meta = {key: value for key, value in upstream.items() if key != "data"}
+    business_meta = {key: value for key, value in business.items() if key != "candidates"}
+    if "dataMeta" in result or not upstream_meta.keys().isdisjoint(business_meta):
+        # 新协议字段重名时，保留完整原响应供核对。
+        return result
+    table = {**result, "dataMeta": {**upstream_meta, **business_meta}}
+
+    # title + image_url 会命中 UI 商品列表，跳过 columns 的中文标题和字段顺序。
+    detail_fields = {key for row in rows for key, value in row.items() if isinstance(value, (list, dict))}
+    table["columns"] = []
+    for col in columns:
+        field = col.get("field")
+        interactive = (isinstance(field, str) and field != "image_url"
+                       and col.get("cellType") != "image" and field not in detail_fields)
+        display_col = {"sortable": interactive, "filterable": interactive, **col}
+        if field == "title":
+            display_col["field"] = "designTitle"
+        table["columns"].append(display_col)
+    table["data"] = [
+        {("designTitle" if key == "title" else key): value for key, value in row.items()}
+        for row in rows
+    ]
+    return table
+
+
 def main(argv=None, *, api_path=API_PATH, script_name="ec_dw_design_similar_search.py"):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -468,6 +601,8 @@ def main(argv=None, *, api_path=API_PATH, script_name="ec_dw_design_similar_sear
     if not isinstance(params, dict):
         print("Invalid parameter format: top-level JSON must be an object", file=sys.stderr)
         sys.exit(1)
+    if api_path == API_PATH and params.get("semanticRerank") is True:
+        use_cache = False
     # 缓存读取前仍要求配置当前 Key；落盘目录在可能计费的请求前检查。
     get_api_key()
     try:
@@ -486,10 +621,12 @@ def main(argv=None, *, api_path=API_PATH, script_name="ec_dw_design_similar_sear
         if cache_path and _is_success_result(result):
             _save_cache(cache_path, result)
     serialized = json.dumps(result, ensure_ascii=False, indent=2)
+    saved_result = _with_display_columns(result, api_path) if cache_hit or _is_success_result(result) else result
+    file_content = serialized if saved_result is result else json.dumps(saved_result, ensure_ascii=False, indent=2)
     try:
         with open(out_path, "w", encoding="utf-8") as file:
-            file.write(serialized)
-        print(f"Saved full response: {out_path} ({len(serialized.encode('utf-8'))} bytes)")
+            file.write(file_content)
+        print(f"Saved full response: {out_path} ({len(file_content.encode('utf-8'))} bytes)")
         if cache_hit:
             print(f"Cache hit: {cache_path}")
     except OSError as exc:

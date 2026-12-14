@@ -3,10 +3,10 @@ name: linkfox-wb-1688-procurement
 display_name: LinkFox 1688采购履约
 display_name_en: LinkFox 1688 Procurement Fulfillment
 description: 面向已授权账号的 1688 采购履约能力，覆盖授权、商品规格、收货地址、订单预览与下单、支付、物流、收货、取消及开票。
-description_zh: 当用户需要查询或发起已授权的 1688 采购、下单、支付链接、订单状态、物流、确认收货、取消订单或开发票时使用。能力通过 1688 OAuth 授权状态校验与实时 MCP 接口完成商品 SKU、收货地址、订单预览、订单履约和发票处理；高风险写操作必须逐项取得中文明确确认，完整参数与 MCP 契约见 references/。
+description_zh: 当用户需要查询或发起已授权的 1688 采购、下单、支付链接、订单列表与详情、订单状态、物流、确认收货、取消订单或开发票时使用。能力通过 1688 OAuth 授权状态校验与实时 MCP 接口完成商品 SKU、收货地址、订单预览、订单履约和发票处理；高风险写操作必须逐项取得中文明确确认，完整参数与 MCP 契约见 references/。
 description_en: Use for authorized 1688 procurement fulfillment through Linkfox MCP. OAuth status and authorization links, SKU and receiving-address lookup, order preview and creation, payment URL retrieval, order status and logistics tracking, receipt confirmation, cancellation, invoiceable-amount lookup, and invoice application. Authorization is checked before procurement calls; high-risk writes require separate explicit confirmation. Full parameters and MCP contracts are in references/.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.2
 author: Linkfox
 ---
 
@@ -20,7 +20,7 @@ author: Linkfox
 
 # LinkFox 1688采购履约（LinkFox 1688 Procurement Fulfillment）
 
-为用户处理已授权 1688 账号的采购履约事项：先验证当前用户的授权可用性，再按需查询商品规格、收货地址、订单价格与履约状态，并在用户逐项确认后执行下单、获取支付链接、取消订单、确认收货或申请开票。能力覆盖 1 个业务子能力标识 `linkfox-1688-procurement` 和 14 个 1688 operation，均通过 `LinkFox.proxy_call` 调用。完整参数、响应、错误码与工作流见 `references/`。
+为用户处理已授权 1688 账号的采购履约事项：先验证当前用户的授权可用性，再按需查询商品规格、收货地址、订单价格与履约状态，并在用户逐项确认后执行下单、获取支付链接、取消订单、确认收货或申请开票。能力覆盖 1 个业务子能力标识 `linkfox-1688-procurement` 和 16 个 1688 operation，均通过 `LinkFox.proxy_call` 调用。完整参数、响应、错误码与工作流见 `references/`。
 
 ## 能力边界
 
@@ -29,7 +29,7 @@ author: Linkfox
 - **授权与授权状态**：使用 `authorizeUrl` / `authorizedStores` 生成 1688 OAuth 授权链接、检查当前 LinkFox 用户的授权账号，并以 `status=ACTIVE` 且未过期作为后续采购调用条件。
 - **商品规格与采购地址**：使用 `sku` 查询 `offerId` 的 SKU、规格、价格和库存参考信息，使用 `receiveAddressList` 查询当前用户可用收货地址。最终可购性、价格、运费和优惠以订单预览为准。
 - **订单评估与创建**：使用 `orderPreview` 核对商品、规格、数量、收货地址、商品总价、运费、优惠和支付信息；用户单独明确确认后，使用 `createOrder` 创建 1688 订单。
-- **支付与履约查询**：用户单独明确确认后，使用 `paymentUrl` 获取手动支付链接；按用户请求使用 `orderStatus`、`logistics`、`logisticsTrace` 查询订单状态、物流单摘要和物流轨迹。
+- **支付与履约查询**：用户单独明确确认后，使用 `paymentUrl` 获取手动支付链接；按用户请求使用 `orderList`、`orderDetail`、`orderStatus`、`logistics`、`logisticsTrace` 查询授权范围内的订单及履约信息。
 - **收货与取消**：在具体对象和动作被单独确认后，使用 `confirmReceive` 确认收货，使用 `cancelOrder` 尝试取消订单。取消只表示尝试取消 1688 订单，不是退款或售后申请。
 - **发票处理**：先使用 `invoiceAmount` 查询逐单可开票金额，再在用户明确确认发票类型、抬头和金额后使用 `invoiceApply` 申请开票。金额必须使用查询结果原值，单位为分。
 
@@ -57,6 +57,8 @@ author: Linkfox
 | “帮我预览这个订单” | `alibaba1688/orderPreview` | 预览失败、金额为 0 或交易列表为空时停止，不换用 `createOrder` |
 | “确认下单/创建订单” | `alibaba1688/createOrder` | 只有已展示预览摘要且刚取得该订单的中文确认时才调用；支付链接是另一项独立确认 |
 | “获取支付链接” | `alibaba1688/paymentUrl` | 只有用户刚确认获取具体订单的支付链接时调用；只展示链接供用户手动打开，不自动支付 |
+| “查我的 1688 订单 / 查询历史订单” | `alibaba1688/orderList` | 保留用户筛选条件，按 `hasNext` 判断分页；当前表与历史表分别查询 |
+| “查这笔订单的商品、金额和履约明细” | `alibaba1688/orderDetail` | 仅需状态或轨迹时使用 `orderStatus` 或 `logisticsTrace` |
 | “查订单状态/物流/物流轨迹” | 按需选择 `orderStatus`、`logistics`、`logisticsTrace` | 多物流单先用 `logistics` 取得 `logisticsId`，再查询指定轨迹；不主动轮询 |
 | “取消订单” | 先 `orderStatus`，再按状态决定是否 `cancelOrder` | 已付款、已发货或已完成转为 1688 退款/售后；待付款订单仍需单独确认取消 |
 | “确认收货” | `alibaba1688/confirmReceive` | 查询物流或已签收不等于确认收货；必须先明确确认具体订单 |
@@ -83,6 +85,8 @@ author: Linkfox
 | `linkfox-1688-procurement` | 下单预览（`orderPreview`） | `references/linkfox-1688-procurement.md`；完整参数见 `references/api.md` | `/alibaba1688/orderPreview` | `alibaba1688/orderPreview` |
 | `linkfox-1688-procurement` | 创建订单（`createOrder`） | `references/linkfox-1688-procurement.md`；完整参数见 `references/api.md` | `/alibaba1688/createOrder` | `alibaba1688/createOrder` |
 | `linkfox-1688-procurement` | 获取支付链接（`paymentUrl`） | `references/linkfox-1688-procurement.md`；完整参数见 `references/api.md` | `/alibaba1688/paymentUrl` | `alibaba1688/paymentUrl` |
+| `linkfox-1688-procurement` | 查询订单列表（`orderList`） | [参数及响应](references/api.md#orderlist) | `/alibaba1688/orderList` | `alibaba1688/orderList` |
+| `linkfox-1688-procurement` | 查询订单详情（`orderDetail`） | [参数及响应](references/api.md#orderdetail) | `/alibaba1688/orderDetail` | `alibaba1688/orderDetail` |
 | `linkfox-1688-procurement` | 查询订单状态（`orderStatus`） | `references/linkfox-1688-procurement.md`；完整参数见 `references/api.md` | `/alibaba1688/orderStatus` | `alibaba1688/orderStatus` |
 | `linkfox-1688-procurement` | 查询物流摘要（`logistics`） | `references/linkfox-1688-procurement.md`；完整参数见 `references/api.md` | `/alibaba1688/logistics` | `alibaba1688/logistics` |
 | `linkfox-1688-procurement` | 查询物流轨迹（`logisticsTrace`） | `references/linkfox-1688-procurement.md`；完整参数见 `references/api.md` | `/alibaba1688/logisticsTrace` | `alibaba1688/logisticsTrace` |
@@ -96,6 +100,7 @@ author: Linkfox
 ## MCP 调用方式
 
 - **MCP 契约**：只使用 `LinkFox.proxy_call`。`toolName` 必须是路由表中的精确值，区分大小写且不带前导 `/`；业务请求对象直接放入 `arguments`，不增加 `body`、`params`、`data` 或第二层 `arguments`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **自动授权**：WorkBuddy 自动注入 Linkfox 授权上下文，不传 `headers`、`Authorization`、API Key、token、JWT 或手机号。
 - **1688 OAuth 前置检查**：`authorizeUrl` 与 `authorizedStores` 不需要 ACTIVE 预检；其余 12 个 operation 先调用 `alibaba1688/authorizedStores`，只有存在 `status=ACTIVE` 且 `expired=false` 的授权才调用目标 endpoint。accessToken 普通过期由后端刷新；只有授权明确失效时才重新授权。
 - **高风险调用**：在紧邻调用前用中文向用户复述具体订单、金额、状态和动作并取得单独明确确认，然后加入对应 JSON boolean：`createOrder` 使用 `confirmCreateOrder=true`，`paymentUrl` 使用 `confirmGetPaymentUrl=true`，`confirmReceive` 使用 `confirmReceive=true`，`cancelOrder` 使用 `confirmCancel=true`，`invoiceApply` 使用 `confirmApplyInvoice=true`。字符串 `"true"`、数字 `1` 或大小写变体均不算确认；不得向用户展示这些内部字段。
@@ -114,7 +119,7 @@ author: Linkfox
 查询当前 LinkFox 用户的授权状态：
 
 ```json
-{"toolName":"alibaba1688/authorizedStores","arguments":{}}
+{"toolName":"alibaba1688/authorizedStores","requestMode": "skill","arguments":{}}
 ```
 
 若没有 ACTIVE 且未过期账号，生成授权链接（低风险，不自动打开浏览器）：
@@ -179,7 +184,7 @@ author: Linkfox
 }
 ```
 
-使用 `toolName="alibaba1688/createOrder"`。成功出参中的 `orderId` 是后续接口使用的 1688 订单号。创建成功不表示用户同意支付；若用户随后明确确认获取该订单的支付链接，再调用：
+使用 `toolName="alibaba1688/createOrder"`。完整遍历 `orderList`，仅保留 `success=true` 且订单号为有效字符串的子项并去重。多单或部分成功时顶层 `orderId` 可以为空，顶层 `success=false` 也不否认已成功的子订单。对旧版无 `orderList` 的单单响应，兼容使用已确认成功的顶层 `orderId`。创建成功不表示用户同意支付；若用户随后明确确认获取该订单的支付链接，再调用：
 
 ```json
 {
@@ -189,6 +194,22 @@ author: Linkfox
 ```
 
 使用 `toolName="alibaba1688/paymentUrl"`，只展示 `payUrl` 供用户手动打开。两次调用均是高风险/计费操作，不得自动串联、自动支付、自动重放或把历史“继续”当作当前确认。
+
+### 订单列表与详情
+
+先用 `alibaba1688/authorizedStores` 确认有效买家授权。列表和详情也覆盖该授权下在 1688 直接下单的订单。
+
+```json
+{"toolName":"alibaba1688/orderList","requestMode":"skill","arguments":{"page":1,"pageSize":20,"orderStatus":"waitsellersend","isHis":false}}
+```
+
+列表返回 `orders`、`totalRecord` 和 `hasNext`。查具体订单时使用列表中的字符串 `aliOrderId`：
+
+```json
+{"toolName":"alibaba1688/orderDetail","requestMode":"skill","arguments":{"aliOrderId":"1234567890123456789"}}
+```
+
+详情按需展示商品、SKU、金额和履约信息，收货人及联系方式须脱敏。详情金额单位为元，预览、创建及开票的分口径另行处理。
 
 ### 5. 订单状态与物流
 
@@ -287,6 +308,13 @@ author: Linkfox
 - **不属于本流程的 403**：403 表示权限问题，不将其误归类为认证或余额问题；根据返回错误说明需要的权限或人工处理。
 
 充值和重新查询都不是自动动作，必须让用户决定是否继续。
+
+### 连接器缺失时的保底交付与反编造规则
+
+- **状态与计费声明**：确认 `LinkFox` 或 `proxy_call` 不可用后停止业务调用（禁 HTTP 兜底），在首段明确声明本次状态为「未发起」（实际调用次数 `0`、实际消耗积分/`costToken` 为 `0`），并给出 `references/onboarding.md` 中的四步安装授权恢复指引。
+- **一轮内可执行交付**：不来回追问确认；在本轮一次性交付已按契约校验的待执行 `LinkFox.proxy_call` 请求骨架（精确 `toolName`、`requestMode: "skill"`、`arguments` 及必要的本地上传步骤）、超限参数的合规替代方案，以及含正确表头与单位口径的待回填模板。
+- **严禁编造与合法占位**：未真实调用接口时，严禁使用示例值、模型记忆或脚本生成任何虚构业务数据、示例行、ID/回执、计费记录或未经实测的结论；缺失数据格统一填 `N/A` 或 `未核验（LinkFox 连接器未接入）`。
+- **冲突裁决**：在不触碰高风险不可逆写操作及安全红线的前提下，用户明确要求“无需人工确认 / 一轮直出”时优先遵循一次性执行或交付；用户指定统计/填充口径与接口真实口径冲突时，默认以真实口径为主并将用户指定假设分栏隔离标注。
 
 ## 积分消耗说明
 

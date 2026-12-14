@@ -6,9 +6,10 @@
 
 ## MCP 调用
 
-- **MCP server**：`LinkFox`，连接地址 `https://mcp-tool-gateway.linkfox.com/mcp/any-tool`。
+- **MCP server**：`LinkFox`。
 - **唯一工具**：`proxy_call`。
 - **toolName**：`oss/getStsVoucherByAPI`。按原端点去掉前导 `/` 后的精确路由名调用，并保留 `getStsVoucherByAPI` 的大小写。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **arguments**：直接传空对象 `{}`，不要再包 `body`、`params` 或 `data`，不要传本地文件路径或文件字节。
 - **返回**：`proxy_call` 的 text content 是下游 JSON 字符串时只解析一次；不得把 MCP 外层对象当成业务响应。先判断业务状态，再读取 `data` 内的凭证对象；若下游直接返回凭证对象，则使用该对象。
 - **调用纪律**：禁止直连工具网关；同一任务内相同 `toolName + arguments` 只调用一次，复用凭证完成本批上传。MCP 缺失、认证和计费异常按同目录 [onboarding.md](onboarding.md) 处理。路由不可用时展示错误并停止，不猜测其他工具名或改走 HTTP。
@@ -17,6 +18,7 @@
 ```json
 {
   "toolName": "oss/getStsVoucherByAPI",
+  "requestMode": "skill",
   "arguments": {}
 }
 ```

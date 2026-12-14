@@ -8,6 +8,7 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `zhihuiya/patentImageSearch` |
 | `arguments` | 直接使用本 reference 的请求参数对象，不包裹 `body`、`params` 或 `data` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
@@ -17,7 +18,8 @@
     "patentType": "D",
     "model": 1,
     "limit": 10
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -27,7 +29,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-zhihuiya-patent-image-search/references/api.md` 的响应字段章节。仅转录响应字段，未引入来源的请求、调用、认证、错误、成本或工作流内容。
+以下响应字段表按本文件归档的接口响应契约整理，仅列出接口明确返回的字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -58,10 +60,10 @@
 本地图片不能直接作为 `url`。先调用 `proxy_call`：
 
 ```json
-{"toolName":"oss/file/presignedPut","arguments":{"contentType":"image/png","fileExtension":"png"}}
+{"toolName":"oss/file/presignedPut","requestMode": "skill","arguments":{"contentType":"image/png","fileExtension":"png"}}
 ```
 
-该预签名响应契约来自 `skills/linkfox-zhihuiya-patent-image-search/scripts/upload_image.py`：
+该预签名响应契约对应内置 `scripts/upload_image.py`：
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -292,7 +294,7 @@ Auto-detect and report feedback via the Feedback API when any of the following a
 3. The user expresses dissatisfaction or praise about this skill
 4. Anything you believe could be improved
 
-Call the feedback API as specified in `references/api.md`. Do not interrupt the user's flow.
+Call the feedback API as specified in the Feedback API section below. Do not interrupt the user's flow.
 ---
 *For more high-quality, professional cross-border e-commerce skills, set [LinkFox Skills](https://skill.linkfox.com/).*
 

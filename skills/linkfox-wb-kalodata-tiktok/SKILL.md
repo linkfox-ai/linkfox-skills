@@ -6,23 +6,17 @@ description: 面向 TikTok Shop 选品与竞品研究的 Kalodata 数据能力�
 description_zh: 面向 TikTok Shop 选品、竞品发现和带货表现研究的 Kalodata 数据能力。支持按地区、时间、语言和币种查看商品、店铺、达人、带货视频及直播榜单，并用榜单中的 ID 查询单个实体的销售额、销量、GMV、互动、佣金、渠道拆分和关联关系。当用户需要 TikTok 选品、爆品/热销排行、店铺或达人对比、带货视频分析、直播带货数据或指定实体详情时触发。完整参数、字段、错误码和 MCP 调用示例见 references/。
 description_en: Kalodata data capability for TikTok Shop product selection, competitor discovery, and shoppable-performance research. It covers regional and time-windowed rankings plus single-entity details for products, shops, creators, shoppable videos, and livestreams, including sales, GMV, engagement, commission, channel splits, and related entities. Trigger it for TikTok product selection, bestseller discovery, shop or creator comparison, shoppable-video analysis, livestream commerce metrics, or a known entity ID lookup. Full parameters, fields, errors, and MCP examples are in references/.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.3
 author: Linkfox
 ---
-
-> [!IMPORTANT]
-本 Skill 必须依赖 MCP “LinkFox”。如未安装该MCP，请明确通知用户：
-> 请先安装 LinkFox 连接器：
-> - 在 WorkBuddy 左侧找到 “专家·技能·连接器” → “连接器”；
-> - 搜索关键词 “LinkFox”，并安装连接器 “LinkFox”（注意：是 linkfox，不是 linkfox-product-selection），按指引完成登录授权；
-> - 返回 WorkBuddy 重试。
-
 
 # LinkFox TikTok选品（LinkFox TikTok Product Selection）
 
 这是面向 TikTok Shop 经营决策的市场数据能力：先按市场和时间窗口发现高表现商品、店铺、达人、带货视频或直播，再沿榜单中的字符串 ID 深入查看单个对象的销售、流量、互动、佣金、渠道收入和关联关系。它适合做选品初筛、竞品拆解、达人合作线索发现、内容/直播表现对比和详情核验；返回可直接分析的原始业务数据和关键指标。
 
 关联工具键为 `kalodata_tiktok`。当前能力覆盖 5 个业务模块、10 个 API operation：`linkfox-kalodata-tiktok-product`、`linkfox-kalodata-tiktok-shop`、`linkfox-kalodata-tiktok-creator`、`linkfox-kalodata-tiktok-video`、`linkfox-kalodata-tiktok-livestream`，每个模块均包含一个 rank operation 和一个 detail operation。
+
+在线查询使用已授权的 LinkFox 连接器。连接器未挂载时，先根据[现有资料分析与连接恢复](references/onboarding.md)处理已有证据，并说明可交付的范围。
 
 ## 能力边界
 
@@ -70,29 +64,29 @@ author: Linkfox
 
 下表中的 reference 含该模块的参数、完整响应字段、错误码、MCP 示例、展示限制与反馈接口。`toolName` 必须使用去掉端点前导斜杠后的精确值。
 
-| 子能力 | 业务能力 | reference | `toolName` |
-|---|---|---|---|
-| `linkfox-kalodata-tiktok-product` | 商品榜单发现 | `references/linkfox-kalodata-tiktok-product.md` | `kalodata/product/rank` |
-| `linkfox-kalodata-tiktok-product` | 单商品详情 | `references/linkfox-kalodata-tiktok-product.md` | `kalodata/product/detail` |
-| `linkfox-kalodata-tiktok-shop` | 店铺榜单发现 | `references/linkfox-kalodata-tiktok-shop.md` | `kalodata/shop/rank` |
-| `linkfox-kalodata-tiktok-shop` | 单店铺详情 | `references/linkfox-kalodata-tiktok-shop.md` | `kalodata/shop/detail` |
-| `linkfox-kalodata-tiktok-creator` | 达人榜单发现 | `references/linkfox-kalodata-tiktok-creator.md` | `kalodata/creator/rank` |
-| `linkfox-kalodata-tiktok-creator` | 单达人详情 | `references/linkfox-kalodata-tiktok-creator.md` | `kalodata/creator/detail` |
-| `linkfox-kalodata-tiktok-video` | 带货视频榜单发现 | `references/linkfox-kalodata-tiktok-video.md` | `kalodata/video/rank` |
-| `linkfox-kalodata-tiktok-video` | 单视频详情 | `references/linkfox-kalodata-tiktok-video.md` | `kalodata/video/detail` |
-| `linkfox-kalodata-tiktok-livestream` | 带货直播榜单发现 | `references/linkfox-kalodata-tiktok-livestream.md` | `kalodata/livestream/rank` |
-| `linkfox-kalodata-tiktok-livestream` | 单直播详情 | `references/linkfox-kalodata-tiktok-livestream.md` | `kalodata/livestream/detail` |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` |
+|---|---|---|---|---|
+| `linkfox-kalodata-tiktok-product` | 商品榜单发现 | `references/linkfox-kalodata-tiktok-product.md` | `/kalodata/product/rank` | `kalodata/product/rank` |
+| `linkfox-kalodata-tiktok-product` | 单商品详情 | `references/linkfox-kalodata-tiktok-product.md` | `/kalodata/product/detail` | `kalodata/product/detail` |
+| `linkfox-kalodata-tiktok-shop` | 店铺榜单发现 | `references/linkfox-kalodata-tiktok-shop.md` | `/kalodata/shop/rank` | `kalodata/shop/rank` |
+| `linkfox-kalodata-tiktok-shop` | 单店铺详情 | `references/linkfox-kalodata-tiktok-shop.md` | `/kalodata/shop/detail` | `kalodata/shop/detail` |
+| `linkfox-kalodata-tiktok-creator` | 达人榜单发现 | `references/linkfox-kalodata-tiktok-creator.md` | `/kalodata/creator/rank` | `kalodata/creator/rank` |
+| `linkfox-kalodata-tiktok-creator` | 单达人详情 | `references/linkfox-kalodata-tiktok-creator.md` | `/kalodata/creator/detail` | `kalodata/creator/detail` |
+| `linkfox-kalodata-tiktok-video` | 带货视频榜单发现 | `references/linkfox-kalodata-tiktok-video.md` | `/kalodata/video/rank` | `kalodata/video/rank` |
+| `linkfox-kalodata-tiktok-video` | 单视频详情 | `references/linkfox-kalodata-tiktok-video.md` | `/kalodata/video/detail` | `kalodata/video/detail` |
+| `linkfox-kalodata-tiktok-livestream` | 带货直播榜单发现 | `references/linkfox-kalodata-tiktok-livestream.md` | `/kalodata/livestream/rank` | `kalodata/livestream/rank` |
+| `linkfox-kalodata-tiktok-livestream` | 单直播详情 | `references/linkfox-kalodata-tiktok-livestream.md` | `/kalodata/livestream/detail` | `kalodata/livestream/detail` |
 
-## 调用方式
+## MCP 调用方式
 
 - **MCP Server**：`LinkFox`
-- **MCP URL**：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
-- **MCP 工具**：只调用 `proxy_call`。
-- **参数封装**：外层始终包含 `toolName` 与 `arguments`；`arguments` 直接放原业务请求对象。例如 `POST /kalodata/product/rank` 对应 `toolName: "kalodata/product/rank"`。
+- **MCP 工具**：只调用 `LinkFox.proxy_call`。
+- **参数封装**：外层包含 `toolName`、`requestMode` 和 `arguments`；`arguments` 直接放原业务请求对象。例如 `POST /kalodata/product/rank` 对应 `toolName: "kalodata/product/rank"`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **自动授权**：WorkBuddy 自动注入授权信息；业务参数和示例中禁止出现 `headers`、`Authorization`、API key 或 token。
 - **结果处理**：先检查 MCP 连接、工具 schema 和 `isError`；代理成功后读取 text/structured content，text 为 JSON 字符串时只解析一次；再检查下游 `errcode`/`errmsg`，最后读取业务字段。不得把 MCP 外层对象当作下游响应，也不得循环解析字符串化 JSON。不承诺本地缓存、响应落盘或 stdout 摘要；完整 request/response/error/feedback 细节见对应 reference。
-- **禁止回退**：不得使用 curl、`urllib`、`requests`、`httpx` 或其他方式直连工具网关；MCP 或 `proxy_call` 缺失、连接失败或返回错误时停止，不得静默 HTTP fallback，也不得猜测其他 `toolName`。
-- **调用纪律**：同一会话同参数默认只调用一次。不要因空结果、失败或字段缺失自动重试、换区域、换时间、改 ID、改筛选或连续翻页。需要下一页或再次调用时，先说明额外积分消耗并取得用户确认；rank 最多第 5 页。
+- **查询失败和已导出数据**：不得使用 curl、`urllib`、`requests`、`httpx` 或其他方式直连工具网关。连接器不可用时停止新的业务调用，按[榜单和详情的证据要求](references/onboarding.md)分析用户已有结果。已发起请求时按实际响应记录扣费；无真实来源时，不能推断榜单数值、达人联系方式或人群画像。
+- **调用纪律与免确认场景**：同一会话同参数默认只调用一次。不要因空结果、失败或字段缺失自动重试、换区域、换时间、改 ID、改筛选或连续翻页；rank 最多第 5 页（`pageSize <= 100`、`pageNumber <= 5`）。当用户明确说明“无需人工确认 / 直接执行”且查询范围合法时，优先按用户授权一次性执行或交付，避免把常规时间窗或只读筛选退回多轮确认。
 ## 使用示例
 
 以下示例均为接近可执行的 JSON 参数；缺省字段由网关处理。一次 rank 结果中的字符串 ID 可直接作为对应 detail 的 camelCase ID，但不要把示例 ID 当成用户未提供的真实对象。
@@ -102,6 +96,7 @@ author: Linkfox
 ```json
 {
   "toolName": "kalodata/product/rank",
+  "requestMode": "skill",
   "arguments": {
     "region": "US",
     "dateRange": "last7Day",
@@ -118,6 +113,7 @@ author: Linkfox
 ```json
 {
   "toolName": "kalodata/product/detail",
+  "requestMode": "skill",
   "arguments": {
     "productId": "1729508370969629931",
     "region": "US",
@@ -134,6 +130,7 @@ author: Linkfox
 ```json
 {
   "toolName": "kalodata/shop/rank",
+  "requestMode": "skill",
   "arguments": {
     "region": "US",
     "dateRange": "last30Day",
@@ -150,6 +147,7 @@ author: Linkfox
 ```json
 {
   "toolName": "kalodata/shop/detail",
+  "requestMode": "skill",
   "arguments": {
     "shopId": "7495514739648989419",
     "region": "US",
@@ -166,6 +164,7 @@ author: Linkfox
 ```json
 {
   "toolName": "kalodata/creator/rank",
+  "requestMode": "skill",
   "arguments": {
     "region": "US",
     "dateRange": "last7Day",
@@ -183,6 +182,7 @@ author: Linkfox
 ```json
 {
   "toolName": "kalodata/creator/detail",
+  "requestMode": "skill",
   "arguments": {
     "creatorId": "7153432386608251946",
     "region": "US",
@@ -199,6 +199,7 @@ author: Linkfox
 ```json
 {
   "toolName": "kalodata/video/rank",
+  "requestMode": "skill",
   "arguments": {
     "region": "US",
     "dateRange": "last7Day",
@@ -219,6 +220,7 @@ author: Linkfox
 ```json
 {
   "toolName": "kalodata/video/detail",
+  "requestMode": "skill",
   "arguments": {
     "videoId": "7659161409279806734",
     "region": "US",
@@ -235,6 +237,7 @@ author: Linkfox
 ```json
 {
   "toolName": "kalodata/livestream/rank",
+  "requestMode": "skill",
   "arguments": {
     "region": "US",
     "dateRange": "last7Day",
@@ -252,6 +255,7 @@ author: Linkfox
 ```json
 {
   "toolName": "kalodata/livestream/detail",
+  "requestMode": "skill",
   "arguments": {
     "livestreamId": "7661409374878878494",
     "region": "US",

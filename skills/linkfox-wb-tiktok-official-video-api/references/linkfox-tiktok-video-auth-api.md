@@ -6,6 +6,7 @@
 - 唯一工具：`proxy_call`
 - 精确 `toolName`：`tiktokVideo/authorizeUrl`、`tiktokVideo/authorizedAccounts`、`tiktokVideo/accountTokens`、`tiktokVideo/refreshToken`
 - `arguments` 直接使用各节请求对象；无参数时传 `{}`。不传 headers 或任何凭证。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 先检查 MCP/`isError`，再将 text JSON 解析一次并读取下游字段。相同 `toolName + arguments` 不重复调用；失败、空响应或非理想结果不自动重试，不作 HTTP fallback。
 
@@ -19,7 +20,7 @@
 | region | string | 否 | `global` | `global` 或 `us` |
 
 ```json
-{"toolName":"tiktokVideo/authorizeUrl","arguments":{"displayName":"My Channel","region":"global"}}
+{"toolName":"tiktokVideo/authorizeUrl","requestMode": "skill","arguments":{"displayName":"My Channel","region":"global"}}
 ```
 
 | 响应字段路径 | 类型 | 说明 |
@@ -33,7 +34,7 @@
 `toolName`：`tiktokVideo/authorizedAccounts`；请求参数：无。
 
 ```json
-{"toolName":"tiktokVideo/authorizedAccounts","arguments":{}}
+{"toolName":"tiktokVideo/authorizedAccounts","requestMode": "skill","arguments":{}}
 ```
 
 | 响应字段路径 | 类型 | 说明 |
@@ -56,7 +57,7 @@
 | openId | string | 是 | 创作者 open_id，最长 128 |
 
 ```json
-{"toolName":"tiktokVideo/accountTokens","arguments":{"openId":"<creator_open_id>"}}
+{"toolName":"tiktokVideo/accountTokens","requestMode": "skill","arguments":{"openId":"<creator_open_id>"}}
 ```
 
 | 响应字段路径 | 类型 | 说明 |
@@ -81,7 +82,7 @@
 | openId | string | 是 | 创作者 open_id |
 
 ```json
-{"toolName":"tiktokVideo/refreshToken","arguments":{"openId":"<creator_open_id>"}}
+{"toolName":"tiktokVideo/refreshToken","requestMode": "skill","arguments":{"openId":"<creator_open_id>"}}
 ```
 
 | 响应字段路径 | 类型 | 说明 |
@@ -105,4 +106,8 @@ MCP/认证/积分按 `onboarding.md` 分层。`1002` 为参数校验/登录上�
 
 ## 响应字段来源
 
-以上四组表仅据 `skills/linkfox-tiktok-video-auth/references/api.md` 的对应 Response 表与 JSON 示例恢复；示例补出的父数组、元素对象和 `total` 的说明标为来源未说明。
+以上四组表仅据 本文件归档的响应契约章节 的对应 Response 表与 JSON 示例恢复；示例补出的父数组、元素对象和 `total` 的说明标为来源未说明。
+
+## OAuth 回调边界
+
+授权后服务端通过 `tiktokVideo/oauth/tokenCallback` 接收回调，并根据 state 记录授权。浏览器跳转由平台处理。回调与跳转不作为 WorkBuddy 业务调用，用已授权账号接口核验结果。

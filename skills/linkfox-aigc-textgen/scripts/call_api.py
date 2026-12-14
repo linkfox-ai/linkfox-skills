@@ -5,6 +5,7 @@ import base64
 import json
 import hashlib
 import os
+from contextlib import contextmanager
 import sys
 import time
 import secrets
@@ -66,6 +67,7 @@ def call_api(api_path, params):
     api_key = get_api_key()
     data = json.dumps(params).encode("utf-8")
     headers = {
+        "REQUEST_MODE": "skill",
         "Authorization": api_key,
         "Content-Type": "application/json",
         "Accept": "application/json",
@@ -145,14 +147,25 @@ def _load_cache(path):
 def _save_cache(path, payload, http_status):
     if not _is_cacheable(http_status, payload):
         return
+    created = False
     try:
-        with open(path, "w", encoding="utf-8") as f:
+        temporary = os.path.join(os.path.dirname(os.fspath(path)), f".{os.urandom(12).hex()}.tmp")
+        with open(temporary, "x", encoding="utf-8") as f:
+            created = True
             json.dump(
                 {"_cache_version": 1, "http_status": http_status, "body": payload},
                 f, ensure_ascii=False, indent=2,
             )
+        os.replace(temporary, path)
+        created = False
     except OSError:
         pass
+    finally:
+        if created:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
 
 
 def _find_main_list(obj):
@@ -196,38 +209,63 @@ def summarize(result):
         print(f"Sample (first {len(sample)} of {len(main_list)}):")
         print(json.dumps(sample, indent=2, ensure_ascii=False))
 
+@contextmanager
+def _session_meta_lock(session_dir: str):
+    """Serialize metadata writers using the stable session lock file."""
+    with open(os.path.join(session_dir, "_meta.lock"), "a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+
 def _ensure_meta(root: str, session_dir: str, date_str: str, sid: str, ts: float) -> None:
     """会话首次出现时创建 _meta.json，并向 index.jsonl 追加一条。"""
     meta_path = os.path.join(session_dir, "_meta.json")
-    if os.path.exists(meta_path):
-        return
-    meta = {
-        "session_id": sid,
-        "date": date_str,
-        "started_at": _format_iso(ts),
-        "skills_called": [],
-        "deliverables": [],
-        "data_files": [],
-        "media_files": [],
-    }
-    with open(meta_path, "w", encoding="utf-8") as f:
-        json.dump(meta, f, ensure_ascii=False, indent=2)
-    try:
-        with open(os.path.join(root, "index.jsonl"), "a", encoding="utf-8") as f:
-            f.write(
-                json.dumps(
-                    {
-                        "session_id": sid,
-                        "date": date_str,
-                        "path": os.path.relpath(session_dir, root),
-                        "started_at": _format_iso(ts),
-                    },
-                    ensure_ascii=False,
+    with _session_meta_lock(session_dir):
+        if os.path.exists(meta_path):
+            return
+        meta = {
+            "session_id": sid,
+            "date": date_str,
+            "started_at": _format_iso(ts),
+            "skills_called": [],
+            "deliverables": [],
+            "data_files": [],
+            "media_files": [],
+        }
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+        try:
+            with open(os.path.join(root, "index.jsonl"), "a", encoding="utf-8") as f:
+                f.write(
+                    json.dumps(
+                        {
+                            "session_id": sid,
+                            "date": date_str,
+                            "path": os.path.relpath(session_dir, root),
+                            "started_at": _format_iso(ts),
+                        },
+                        ensure_ascii=False,
+                    )
+                    + "\n"
                 )
-                + "\n"
-            )
-    except OSError:
-        pass
+        except OSError:
+            pass
 
 def _linkfox_root() -> str:
     """选择可写的 linkfox 根目录。
@@ -302,22 +340,23 @@ def _ensure_session(ts: float) -> tuple[str, str]:
 def _update_meta(session_dir: str, *, skill: str, kind: str, file_rel: str, ts: float) -> None:
     """把本次输出写入 _meta.json 的对应分类列表。kind ∈ {data, deliverable, media}。"""
     meta_path = os.path.join(session_dir, "_meta.json")
-    try:
-        with open(meta_path, encoding="utf-8") as f:
-            meta = json.load(f)
-    except (OSError, json.JSONDecodeError):
-        return
-    if skill and skill not in meta.setdefault("skills_called", []):
-        meta["skills_called"].append(skill)
-    bucket = {"data": "data_files", "deliverable": "deliverables", "media": "media_files"}.get(
-        kind, "data_files"
-    )
-    files = meta.setdefault(bucket, [])
-    if file_rel not in files:  # 去重：并发或重复注册同一路径时不留重复条目
-        files.append(file_rel)
-    meta["last_used_at"] = _format_iso(ts)
-    with open(meta_path, "w", encoding="utf-8") as f:
-        json.dump(meta, f, ensure_ascii=False, indent=2)
+    with _session_meta_lock(session_dir):
+        try:
+            with open(meta_path, encoding="utf-8") as f:
+                meta = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            return
+        if skill and skill not in meta.setdefault("skills_called", []):
+            meta["skills_called"].append(skill)
+        bucket = {"data": "data_files", "deliverable": "deliverables", "media": "media_files"}.get(
+            kind, "data_files"
+        )
+        files = meta.setdefault(bucket, [])
+        if file_rel not in files:  # 去重：并发或重复注册同一路径时不留重复条目
+            files.append(file_rel)
+        meta["last_used_at"] = _format_iso(ts)
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
 
 def resolve_data_path(slug: str, ts: float, ext: str = "json") -> str:
     """普通 skill 的原始数据落到 <session>/data/<slug>-<ts>.<ext>。"""

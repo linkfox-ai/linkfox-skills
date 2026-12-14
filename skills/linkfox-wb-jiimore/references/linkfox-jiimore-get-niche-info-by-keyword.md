@@ -16,7 +16,7 @@
 - 默认突出 `nicheTitle`/`translationZh`、`nicheId`、`demand`、7 天搜索量、7 天销量、品牌数、TOP5 品牌点击份额，并在有 CPC 时展示 low/medium/high。
 - `total` 超过当前 `pageSize` 时标明分页；失败时依据 `errmsg` 说明原因，不自动换词或连续改筛选重试。
 
-## SKILL.md 归档
+## ../SKILL.md 归档
 
 ---
 name: linkfox-jiimore-get-niche-info-by-keyword
@@ -33,6 +33,7 @@ This skill guides you on how to query and analyze Amazon niche market data by ke
 - 唯一工具：`proxy_call`
 - 精确 `toolName`：`jiimore/getNicheInfoByKeyword`（区分大小写）
 - `arguments`：直接使用本 reference 的请求参数对象，不额外包裹 `body`、`params` 或 `data`，不传 headers、API Key、token、JWT 或手机号。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ```json
 {
@@ -42,7 +43,8 @@ This skill guides you on how to query and analyze Amazon niche market data by ke
     "countryCode": "US",
     "page": 1,
     "pageSize": 20
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -311,6 +313,7 @@ Call the Feedback API section in this reference. Do not interrupt the user's flo
 ```json
 {
   "toolName": "jiimore/getNicheInfoByKeyword",
+  "requestMode": "skill",
   "arguments": {
     "keyword": "wireless earbuds",
     "countryCode": "US",
@@ -511,8 +514,8 @@ POST Body（JSON）：
 | errcode | 含义 | 处理建议 |
 |---------|------|----------|
 | 200 | 成功 | 正常解析业务字段 |
-| 401 | 认证失败 | HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。|
-| 402 | 积分不足 | HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。|
+| 401 | 认证失败 | HTTP 401 或 authorized error：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。|
+| 402 | 积分不足 | HTTP 402：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。|
 | 其他非200值 | 业务异常 | 参考 `errmsg` 字段获取具体错误原因 |
 
 错误响应示例：

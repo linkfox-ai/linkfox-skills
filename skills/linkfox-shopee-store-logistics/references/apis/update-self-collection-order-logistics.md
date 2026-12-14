@@ -2,6 +2,10 @@
 
 [模块导航](../api.md)；对应脚本：`scripts/update_self_collection_order_logistics.py`。官方：[v2.logistics.update_self_collection_order_logistics](https://open.shopee.com/documents/v2/v2.logistics.update_self_collection_order_logistics?module=95&type=1)。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -103,7 +107,7 @@ POST runner 支持 `body_fields` 白名单提取；当前 46 项注册表均未�
 示意请求；业务参数须按实际前置查询及上游定义补齐，不能直接用于店铺写入。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \

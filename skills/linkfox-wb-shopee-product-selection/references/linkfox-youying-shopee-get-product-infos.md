@@ -11,10 +11,10 @@
 ## MCP 调用
 
 - MCP Server：`LinkFox`
-- Server URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
 - 唯一工具：`proxy_call`
 - `toolName`：`youying/shopee/getProductInfos`
 - `arguments`：直接使用下述请求参数对象，不增加包装层。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入授权信息；调用参数中不得添加认证字段或凭据。
 - 禁止 HTTP fallback。同一任务内相同 `toolName + arguments` 只调用一次；失败、空结果或不理想时不得自动改参数或重试。
 - 先检查 MCP 层，再检查代理层；代理结果中的 text 是 JSON 字符串时只解析一次，最后检查下游业务状态。
@@ -80,6 +80,7 @@
 ```json
 {
   "toolName": "youying/shopee/getProductInfos",
+  "requestMode": "skill",
   "arguments": {
     "station": "malaysia",
     "keyword": "Storage Box",
@@ -95,7 +96,7 @@
 
 ## 响应字段
 
-字段定义仅来自 `skills/linkfox-youying-shopee-get-product-infos/references/api.md` 的响应部分。
+字段定义仅以本节及本文件归档的响应契约为准。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

@@ -1,15 +1,24 @@
 # SIF 外观专利检测 接口说明
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
 
 - **请求基础地址**：`LINKFOX_TOOL_GATEWAY` 默认 `https://tool-gateway.linkfox.com`
 - **请求方式**：POST, HTTP 超时 150s
-- **请求头**
-  - Content-Type: application/json
-  - User-Agent: LinkFox-Skill/2.0
-  - Authorization: <api_key> (<api_key> 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取，未配置则按 SKILL.md 的 **## 解决认证和算力问题** 处理)
+- **请求头**（直接调用或编写批量脚本时，必须完整携带以下全部请求头；对应环境变量未设置时传空字符串 `""`）
+  - `REQUEST_MODE: skill`
+  - `Content-Type: application/json`
+  - `User-Agent: LinkFox-Skill/2.0`
+  - `Authorization: <api_key>`（`<api_key>` 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取，未配置则按 `SKILL.md` 的 **## 解决认证和算力问题** 处理）
+  - `SESSION_ID: <env SESSION_ID>`（从环境变量 `SESSION_ID` 透传，未设置传 `""`）
+  - `MESSAGE_ID: <env MESSAGE_ID>`（从环境变量 `MESSAGE_ID` 透传，未设置传 `""`）
+  - `MODE_ID: <env MODE_ID>`（从环境变量 `MODE_ID` 透传，未设置传 `""`）
+  - `APP_NAME: <env APP_NAME>`（从环境变量 `APP_NAME` 透传，未设置传 `""`）
 
 ### 响应码基本规则
 
@@ -22,10 +31,11 @@
 |---|---|---|---|
 | 图片相似检索 | `/ecDw/designSimilarSearch` | `ec_dw_design_similar_search.py` | 0 算力（￥0） |
 | 登记详情 | `/ecDw/designProfile` | `ec_dw_design_profile.py` | 0 算力（￥0） |
+| 支持法域查询 | `/ecDw/capabilityMetadata` | `ec_dw_capability_metadata.py` | 免费（0 算力） |
 
 两个入口均通过公共 `call_api.run` 发送一次请求；分别映射上游 `search_similar_design`、`get_design_profile`，客户端不接触上游签名或凭据。公开登记仅列相似检索，登记详情保留为按需调用的兼容能力。
 
-## 接口：外观相似检索
+## 接口：外观专利检测
 
 ### 调用规范
 
@@ -42,7 +52,8 @@ POST Body（JSON）：
 | `imageBase64` | string | 图片来源二选一 | — | 图片字节的纯 Base64，不含 `data:image/...;base64,` 前缀；16–20971520 字符，上限为 20 MiB Base64 文本，约对应 15 MiB 原图 |
 | `title` | string | 否 | — | 如提供则 1–4096 字符；只能辅助图片，不能代替图片 |
 | `topK` | integer | 否 | 20 | 1–200；候选上限不是用户计费单位，不能据此推算用户售价 |
-| `regions` | string[] | 否 | — | ISO-2 地区码，如 CN/US/EM；每项 2 个英文字母，最多 64 项，不重复。欧盟来源码 EU 在本参数用 EM |
+| `semanticRerank` | boolean | 否 | false | 设置 `true` 可按外观特征复核并调整候选顺序，可能需要更长时间。填 JSON 布尔值 |
+| `regions` | string[] | 否 | — | ISO-2 地区码数组；每项 2 个英文字母，最多 64 项，不重复；支持的法域见 [接口：支持法域查询](#接口支持法域查询) |
 | `jurisdictionCodes` | string[] | 否 | — | 来源归属码，如 USID/EMID；每项 2–8 个英文字母，最多 32 项，不重复。不是 ISO-2 码；同时给 regions 时取交集 |
 | `topLoc` | string[] | 否 | — | 洛迦诺主分类前缀，每项 2 位数字，如 `["09","22"]`；最多 32 项，不重复，不传字符串或数字标量 |
 | `locarnoClasses` | string[] | 否 | — | 洛迦诺分类，每项格式 NN-NN，如 22-06；最多 64 项，不重复 |
@@ -58,21 +69,6 @@ POST Body（JSON）：
 
 仅使用上述九个业务字段，不加入 query_mode、上游 URL、凭据或自定义请求头。签名、AccessKey/SecretKey 和 nonce 由后端托管；后端映射上游工具 search_similar_design。
 
-#### 国家与区域覆盖
-
-按 SIF 提供的数据来源口径，当前覆盖 42 个国家。H 表示海牙登记归属，L 表示本土或区域局来源，H+L 表示两套来源都有。括号内的两字母地区码用于 `regions`，H 和 L 用于说明数据来源。保护法域以结果中的 `protected_jurisdictions` 为准。
-
-- **亚洲（17）**：中国（CN，H）、日本（JP，H）、韩国（KR，H）、印度（IN，H）、印度尼西亚（ID，H）、泰国（TH，H）、越南（VN，H）、马来西亚（MY，H）、新加坡（SG，H）、菲律宾（PH，H）、斯里兰卡（LK，H）、柬埔寨（KH，H）、老挝（LA，H）、蒙古（MN，H）、约旦（JO，H）、以色列（IL，H）、文莱（BN，H）
-- **欧洲（14）**：英国（GB，L）、德国（DE，H）、法国（FR，H）、西班牙（ES，H）、意大利（IT，H）、瑞士（CH，H）、挪威（NO，H）、保加利亚（BG，H）、克罗地亚（HR，H）、摩尔多瓦（MD，H）、北马其顿（MK，H）、阿尔巴尼亚（AL，H）、乌克兰（UA，H）、格鲁吉亚（GE，H）
-- **美洲（4）**：美国（US，H+L）、加拿大（CA，H+L）、秘鲁（PE，H）、哥斯达黎加（CR，H）
-- **大洋洲（2）**：新西兰（NZ，H）、澳大利亚（AU，L）
-- **非洲（5）**：突尼斯（TN，H）、肯尼亚（KE，H）、埃及（EG，H）、博茨瓦纳（BW，H）、莫桑比克（MZ，H）
-
-欧盟的区域标签单列，不计入 42 个国家。
-
-- **EU**：欧盟，EUIPO 本地来源。
-- **EM**：海牙欧盟区域。按欧盟筛选时，`regions` 使用 `EM`。
-
 #### 脚本选项与运行约定
 
 | 参数 / 选项 | 类型 | 必填 | 默认值 | 说明 |
@@ -86,9 +82,22 @@ POST Body（JSON）：
 - 透传 SESSION_ID、MESSAGE_ID、MODE_ID、APP_NAME；HTTP 头建议 ASCII，不含控制字符，不能按 Latin-1 编码时在请求前返回清晰错误，只提示头名，不回显密钥。JSON 参数正常支持 UTF-8 中文。
 - 每次至多一个请求，不自动重试、不跟随重定向，不自动更换图片或条件。入口调用公共 call_api.run；响应兼容、缓存和输出策略由业务包装维护，公共调用器缓存始终禁用，其输出重定向至内存，避免重复缓存或结果副本。
 - 成功响应仅由业务脚本缓存管理：按网关、端点、API Key 指纹及完整参数隔离 24 小时；HTTP/业务失败不缓存。缓存读取前仍需配置当前 Key，但命中不联网验证 Key 是否仍有效；不保存原始 Key 或额外请求正文。图片检索另按 v3 响应契约隔离，不读取旧版检索缓存。
+- 外观检索传 `semanticRerank: true` 时跳过缓存读写，按实际返回顺序展示结果。响应无法确认实际执行时，只说明已请求智能重排。
 - 请求前准备最终 session/data 并独占预留唯一文件。SESSION_ID 控制字符、路径字符、Windows 保留名、尾部点或空白均在请求前拒绝。当前工作目录不可写即报错，不回退家目录或临时目录。输出路径与大小策略见 [SKILL.md](../SKILL.md#输出策略)。
 
 ### 响应结构
+
+本节的字段路径按网关原响应书写，缓存和 `--inline` 均沿用该结构。成功且有候选的检索文件按以下规则映射为 Agent 单表：
+
+| 网关响应 | 检索文件 |
+| --- | --- |
+| `data.data.candidates` | 根级 `data` 行数组，保留候选和字段值的原顺序 |
+| 候选的 `title` | 行的 `designTitle`，对应列的 `field` 同步改名，显示名为「标题」 |
+| `data.code`、`data.message`、`data.request_id`、`data.usage` | `dataMeta.code`、`dataMeta.message`、`dataMeta.request_id`、`dataMeta.usage` |
+| `data.data.total` 及业务对象中随候选返回的其他元数据 | `dataMeta.total` 等，保留字段名和值 |
+| 原根级网关字段，如 `errcode`、`errmsg`、`upstreamRequestId`、`costToken`、`costCredit` | 原根级路径 |
+
+列定义使用网关提供的 `columns`，缺省时按候选中出现的已知字段生成。缺失值沿用来源语义。遇到会覆盖原字段的重名时，文件保存原响应供核对。
 
 外层 `data` 是上游完整 envelope，`data.data` 才是业务对象。后端使用动态 Map 原样透传字段和数组顺序；公共 HTTP 序列化可能省略对象中值为 null 的字段，缺省与 null 均展示为“来源未提供”。成功需同时满足 HTTP 2xx、网关状态符合公共响应规则、上游 `data.code=OK` 且无业务失败标记，不能只看 HTTP 200 或进程退出码。不因缺少已删除诊断字段而判失败。
 
@@ -142,11 +151,14 @@ POST Body（JSON）：
 | `tro_cases` | array | 当前 TRO 语料关联记录，元素结构按实际返回；空数组不是“确认无TRO” |
 | `protected_jurisdictions` | string[]/null | HAGUE 为指定保护国，普通登记为归属法域；null 为未知，不能由 regions 补齐 |
 
+#### 洛迦诺分类明细（`data.data.candidates[].locarno_details[]`）
+
 | `locarno_details[]` 子字段 | 类型 | 说明 |
 |---|---|---|
 | `code` | string | 分类原始代码，如 06.01 |
 | `parent_code` | string | 主分类代码，如 06 |
-| `label_zh`, `label_en` | string/null | 来源中英文文案；当前部分 EUIPO 点号格式可能未命中文案，null 按“来源未提供”展示，不自行猜名称 |
+| `label_zh` | string/null | 来源中文文案，未匹配到时为 null |
+| `label_en` | string/null | 来源英文文案，未匹配到时为 null |
 
 | `applicant_addresses[]` 子字段（本次实测） | 类型 | 说明 |
 |---|---|---|
@@ -247,7 +259,7 @@ XML `ToolErrorResponse` 也保留实际 `requestId` 及其他返回字段，不�
 ### curl 示例
 
 ```bash
-curl --request POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/ecDw/designSimilarSearch" \
+curl -H 'REQUEST_MODE: skill' --request POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/ecDw/designSimilarSearch" \
   --header "Authorization: ${LINKFOX_AGENT_API_KEY:-${LINKFOXAGENT_API_KEY}}" \
   --header 'Content-Type: application/json' \
   --header 'User-Agent: LinkFox-Skill/2.0' \
@@ -260,7 +272,7 @@ curl --request POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/e
 
 这是 Bash 的协议示例，`request.json` 按 [SKILL.md](../SKILL.md#使用示例) 示例从真实本地图生成，不使用占位图片地址。curl 本身不提供缓存、自动落盘和费用头合并；正式工作流优先直接入口脚本：`python scripts/ec_dw_design_similar_search.py --params-file request.json [--inline]`。不要再用 curl 重复已由脚本完成的请求。
 
-## 接口：外观登记详情
+## 接口：外观专利详情
 
 `POST /ecDw/designProfile`。使用检索返回或用户提供的外观登记标识查询详情，无需先发起新的图片检索；不提供独立的通用专利公开号查询或专利全文检索。
 
@@ -365,6 +377,58 @@ python scripts/ec_dw_design_profile.py '{"designRegistrationIds":["DSR:wipo_hagu
 | `coverage_level` | string | 来源覆盖等级，如 detail_ready/search_ready/metadata_partial/identifier_only/insufficient_data |
 
 详情不返回图片地址、封面、对象存储定位或侵权结论；不能由 `has_readable_image` / `image_count` 构造下载链接。详情没有检索生成的模态分数或相似度。主号码返回多条时保留全部，不擅自认定首条为唯一结果。`404 / DATA_DESIGN_NOT_FOUND` 只表示来源未找到对应登记，不能推断不存在相关权利。
+
+## 接口：支持法域查询
+
+### 调用规范
+
+- 基本规则参考 `公共规则`；请求地址为 `${LINKFOX_TOOL_GATEWAY}/ecDw/capabilityMetadata`。
+- 每次查询为实时请求（免费 0 算力，不走本地缓存）。
+
+### 请求参数
+
+| 参数 | 类型 | 约束 |
+|---|---|---|
+| `capabilityCode` | string | 必填；2–64 位小写字母、数字或下划线，以小写字母开头；外观专利相似检索传 `search_similar_design` |
+
+```bash
+python scripts/ec_dw_capability_metadata.py --inline
+```
+
+### 响应结构
+
+成功需满足公共 HTTP/`errcode` 规则，且 `data.regions` 为数组：
+
+```json
+{
+  "errcode": 200,
+  "errmsg": "ok",
+  "upstreamRequestId": "req_example_metadata",
+  "costToken": 0,
+  "originalCostToken": 0,
+  "data": {
+    "capabilityCode": "search_similar_design",
+    "regions": [
+      {
+        "value": "<法域代码>",
+        "label": "<法域名称>",
+        "description": "<法域说明>",
+        "aliases": []
+      }
+    ]
+  }
+}
+```
+
+| 路径 | 类型 | 说明 |
+|---|---|---|
+| `data.capabilityCode` | string | 本次查询的能力编码 |
+| `data.regions` | object[] | 当前支持的法域列表 |
+| `data.regions[].value` | string | 两位英文字母法域代码，可用于 `designSimilarSearch` 的 `regions` 入参 |
+| `data.regions[].label` | string | 法域中文名称 |
+| `data.regions[].description` | string | 法域范围说明 |
+| `data.regions[].aliases` | string[] | 兼容的法域代码列表（可能为空数组） |
+| `upstreamRequestId`, `costToken`, `originalCostToken` | string / integer | 上游请求追踪标识与费用（免费均为 `0`） |
 
 ## Feedback
 

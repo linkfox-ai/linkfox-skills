@@ -7,6 +7,10 @@ description: 基于产品信息检测和搜索相似的实用新型/发明专利
 
 This skill guides you on how to search for similar utility (invention) patents based on a product's title, description, and target selling region. It helps cross-border e-commerce sellers identify potential patent infringement risks before listing products.
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## Core Concepts
 
 **Utility patent** (also called invention patent) protects new and useful inventions or functional improvements. Unlike design patents that protect appearance, utility patents protect how a product works, its structure, or its composition. Infringing on a utility patent can lead to product removal, lawsuits, or TRO orders.
@@ -45,11 +49,13 @@ Patents flagged with either indicator require extra caution.
 | 唯一工具 | `proxy_call` |
 | `toolName` | `ruiguan/utilityPatentDetection` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-ruiguan-utility-patent-detection/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "ruiguan/utilityPatentDetection",
+  "requestMode": "skill",
   "arguments": {
     "productTitle": "便携式USB-C 65W氮化镓快充充电器",
     "productDescription": "一款紧凑型65W氮化镓USB-C快充充电器，配备可折叠插脚，支持PD3.0和QC4.0协议，双USB-C端口和一个USB-A端口，适用于笔记本电脑、手机和平板电脑。",
@@ -64,9 +70,13 @@ Patents flagged with either indicator require extra caution.
 - 同一任务内相同 `toolName + arguments` 不重复调用；收费调用失败、空结果或结果不理想时不自动重试。
 - 先检查 MCP/schema/`isError`，再读取 text/structured content；text JSON 只解析一次，随后检查下游 `errcode`/`errorCode`/`code`/`errmsg`/`msg`，最后读取业务字段。
 
+## 使用成本
+
+106 算力/次。 以实际返回的费用为准。累计检测将超过 5 次时，先说明已有消耗与预计新增消耗并确认用户意图。已有明确覆盖次数和费用的授权时沿用。上传如需计费，按实际返回区分。
+
 ## 解决认证和积分问题
 
-- MCP 缺失、MCP 连接 401、下游 401/402/403 或积分不足按 `references/onboarding.md` 分层处理。
+- MCP 缺失、MCP 连接 401、下游 401/402/403 或积分不足按 [认证与积分说明](onboarding.md) 分层处理。
 - 不要求用户填写 Authorization 或 API Key；不自动选套餐、下单、支付或轮询。
 ## Usage Examples
 
@@ -148,7 +158,7 @@ Auto-detect and report feedback via the Feedback API when any of the following a
 3. The user expresses dissatisfaction or praise about this skill
 4. Anything you believe could be improved
 
-Call the feedback API as specified in `references/api.md`. Do not interrupt the user's flow.
+Call the feedback API as specified in the Feedback API section below. Do not interrupt the user's flow.
 
 ---
 *For more high-quality, professional cross-border e-commerce skills, set [LinkFox Skills](https://skill.linkfox.com/).*
@@ -245,6 +255,7 @@ POST Body（JSON）：
 ```json
 {
   "toolName": "ruiguan/utilityPatentDetection",
+  "requestMode": "skill",
   "arguments": {
     "productTitle": "便携式USB-C 65W氮化镓快充充电器",
     "productDescription": "一款紧凑型65W氮化镓USB-C快充充电器，配备可折叠插脚，支持PD3.0和QC4.0协议，双USB-C端口和一个USB-A端口，适用于笔记本电脑、手机和平板电脑。",

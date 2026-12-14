@@ -22,8 +22,8 @@ XML_ERROR_FIELDS = {
 CODE_FIELDS = ("errcode", "errorCode", "code")
 ID_FIELDS = ("requestId", "request_id", "traceId", "RequestId", "TraceId")
 DIAGNOSTIC_FIELDS = (
-    "success", *ID_FIELDS, "clientRequestId", "status", "error", "httpStatus", *CODE_FIELDS,
-    "upstreamCode", "upstreamRequestId", "nextBeforeId",
+    "success", *ID_FIELDS, "status", "error", "httpStatus", *CODE_FIELDS,
+    "upstreamCode", "upstreamRequestId",
 )
 SECRET_KEYS = {
     "authorization", "accesstoken", "refreshtoken", "token", "appsecret",
@@ -55,6 +55,7 @@ def configure_stdout():
 def gateway_request(path, params, key, *, method="POST", base=None, timeout=150):
     base = base or get_api_base()
     headers = {
+        "REQUEST_MODE": "skill",
         "Authorization": key,
         "Accept": "application/json",
         "Content-Type": "application/json",
@@ -279,7 +280,7 @@ def diagnostics(result):
 
 
 def run(api_path, slug, argv=None, *, prepare, interpret, private_fields=frozenset(),
-        transient=None, error_diagnostics=None, private_output=False, failure_context=None):
+        transient=None, error_diagnostics=None, private_output=False):
     configure_stdout()
     parser = argparse.ArgumentParser()
     parser.add_argument("params", help="JSON object")
@@ -317,7 +318,6 @@ def run(api_path, slug, argv=None, *, prepare, interpret, private_fields=frozens
         return 2
 
     with output:
-        recovery = failure_context(params) if failure_context else {}
         payload = {}
         try:
             status, raw = gateway_request(api_path, params, key)
@@ -331,8 +331,6 @@ def run(api_path, slug, argv=None, *, prepare, interpret, private_fields=frozens
                     result.update(error_diagnostics(payload.get("errmsg")))
         except (HTTPException, OSError, ValueError):
             success, result = False, {"error": "GATEWAY_REQUEST_FAILED"}
-        if not success and recovery:
-            result = {**recovery, **result}
         temporary = transient(result) if transient and success else None
         safe = sanitize(result, payload, key, private_fields)
         if temporary:
@@ -350,9 +348,6 @@ def run(api_path, slug, argv=None, *, prepare, interpret, private_fields=frozens
             output.flush()
         except OSError:
             print("无法保存 LinkFox 响应", file=sys.stderr)
-            if recovery:
-                print(json.dumps({**diagnostics(safe), "success": False, "error": "OUTPUT_SAVE_FAILED"},
-                                 ensure_ascii=False))
             return 1
 
     try:

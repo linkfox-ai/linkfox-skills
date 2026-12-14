@@ -13,6 +13,7 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `spApi/developerProxy` |
 | `arguments` | 直接使用本 reference 对应的网关请求对象 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
@@ -23,7 +24,8 @@
     "path": "aplus/2020-11-01/contentDocuments",
     "method": "GET",
     "queryString": "<按本 reference 的参数规则编码；无查询参数时省略>"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -31,7 +33,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-amazon-store-aplus-content/references/api.md`。仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
+本文件归档的响应契约：仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -81,6 +83,12 @@ description: 亚马逊店铺 A+ Content（增强品牌内容）管理。用于�
 
 ---
 
+## 高级 A+、品牌故事和媒体
+
+创建或更新前按 [高级 A+ 与品牌故事模块](aplus-modules.md) 校验文档类型、模块搭配、媒体与裁剪参数。商品级 A+ 分标准和高级模块。品牌故事使用独立的 `BrandStory` 文档，并保留恰好一个背景卡。申请新的素材上传目的地时使用 [Uploads](linkfox-amazon-store-uploads.md#高级-a-和品牌故事素材上传)，上传成功后才引用 ID。
+
+涉及视频时，先注册缩略图媒体、注册视频及缩略图配对，再按原媒体 ID 回读，核对媒体与配对状态。`AVAILABLE` 方可作为可展示素材。媒体注册、创建或更新文档前维持原有授权、确认与回读规则。
+
 ## Current Capabilities
 
 | 能力 | Path 要点 | 脚本 |
@@ -96,7 +104,7 @@ description: 亚马逊店铺 A+ Content（增强品牌内容）管理。用于�
 | 提交审核 | `.../approvalSubmissions` **POST** | `post_content_document_approval_submission` 操作 |
 | 暂停展示 | `.../suspendSubmissions` **POST** | `post_content_document_suspend_submission` 操作 |
 
-**注意**：`postContentDocumentAsinRelations` 为 **全量替换** `asinSet`；从集合中移除 ASIN 会导致该 ASIN 上内容被 **suspend**（以 Amazon 行为为准）。详见 **`references/api.md`**。
+**注意**：`postContentDocumentAsinRelations` 为 **全量替换** `asinSet`；从集合中移除 ASIN 会导致该 ASIN 上内容被 **suspend**（以 Amazon 行为为准）。详见 本文归档的 API 章节。
 
 ---
 
@@ -183,7 +191,7 @@ description: 亚马逊店铺 A+ Content（增强品牌内容）管理。用于�
 
 不消耗积分。
 
-**Feedback：** 见 `references/api.md`，`skillName`：`linkfox-amazon-store-aplus-content`。
+**Feedback：** 见 本文归档的 API 章节，`skillName`：`linkfox-amazon-store-aplus-content`。
 
 ---
 *更多跨境 skill：[LinkFox Skills](https://skill.linkfox.com/)*

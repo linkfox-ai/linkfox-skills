@@ -3,12 +3,14 @@
 
 import json
 import os
+import re
 import secrets
 import sys
 import tempfile
 import time
 import io
 from contextlib import redirect_stdout
+from http.client import HTTPException
 from unittest.mock import patch
 
 import call_api as shared_api
@@ -32,6 +34,7 @@ ENDPOINTS = {
     "paymentUrl": "/alibaba1688/paymentUrl",
     "orderList": "/alibaba1688/orderList",
     "orderDetail": "/alibaba1688/orderDetail",
+    "orderInquirySubmit": "/alibaba1688/orderInquirySubmit",
     "orderStatus": "/alibaba1688/orderStatus",
     "logistics": "/alibaba1688/logistics",
     "logisticsTrace": "/alibaba1688/logisticsTrace",
@@ -47,6 +50,7 @@ CONFIRM_FIELDS = {
     "confirmReceive": "confirmReceive",
     "cancelOrder": "confirmCancel",
     "invoiceApply": "confirmApplyInvoice",
+    "orderInquirySubmit": "confirmSend",
 }
 
 ORDER_FLOW_OPERATIONS = {"orderPreview", "createOrder"}
@@ -162,6 +166,20 @@ def normalize_params(operation, params):
         if (not isinstance(order_id, str) or not order_id.isascii() or not order_id.isdigit()
                 or order_id.startswith("0") or len(order_id) > 19 or int(order_id) > 9223372036854775807):
             _reject_query_parameter(operation, "aliOrderId", "aliOrderId must be a positive 1688 order ID string within the signed 64-bit range.")
+
+    elif operation == "orderInquirySubmit":
+        order_ids = params.get("orderIdList")
+        if not isinstance(order_ids, list) or not 1 <= len(order_ids) <= 10:
+            _reject_query_parameter(operation, "orderIdList", "Provide 1 to 10 1688 order ID strings.")
+        if any(not isinstance(order_id, str) or not re.fullmatch(r"[1-9][0-9]{0,18}", order_id)
+               or int(order_id) > 9223372036854775807 for order_id in order_ids):
+            _reject_query_parameter(operation, "orderIdList", "Each order ID must be a positive integer string within the signed 64-bit range.")
+        if len(set(order_ids)) != len(order_ids):
+            _reject_query_parameter(operation, "orderIdList", "Do not repeat order IDs within one inquiry.")
+        question = params.get("question")
+        if not isinstance(question, str) or not question.strip():
+            _reject_query_parameter(operation, "question", "Provide a non-empty inquiry question as a string.")
+        return {"orderIdList": order_ids, "question": question, "confirmSend": params.get("confirmSend")}
 
     if operation == "createOrder":
         use_red_envelope = params.get("useRedEnvelope")
@@ -341,6 +359,11 @@ def call_gateway(operation, params):
     auth_error = _require_1688_authorization(operation)
     if auth_error:
         return auth_error
+    if operation == "orderInquirySubmit":
+        try:
+            return _call_gateway_raw(operation, params)
+        except (TimeoutError, ConnectionError, HTTPException):
+            return {"status": "UNKNOWN", "message": "未收到询盘回执，请先在旺旺核实发送状态，再决定是否重新提交"}
     return _call_gateway_raw(operation, params)
 
 

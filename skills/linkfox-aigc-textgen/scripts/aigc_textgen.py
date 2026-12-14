@@ -31,6 +31,7 @@ import math
 import sys
 import time
 from _runtime import run_json, response_failed, retryable, session_id
+from text_model_catalog import load_models
 
 
 CREATE_PATH = "/aigc/textGenAsync"
@@ -395,6 +396,17 @@ def _warn_billing(result):
 
 def main():
     raw_argv = sys.argv[1:]
+    if "--list-models" in raw_argv and not {"--help", "-h"}.intersection(raw_argv):
+        if any(arg not in ("--list-models", "--inline", "--no-cache") for arg in raw_argv):
+            print("--list-models 只查询目录，不能与生成或任务查询参数混用", file=sys.stderr)
+            sys.exit(1)
+        try:
+            models = load_models()
+        except RuntimeError as exc:
+            print(str(exc), file=sys.stderr)
+            sys.exit(1)
+        print(json.dumps({"source": "remote", "models": models}, ensure_ascii=False, indent=2))
+        return
     if "--help" in raw_argv or "-h" in raw_argv:
         argv, poll_timeout = raw_argv, None
     else:
@@ -406,6 +418,7 @@ def main():
     if "--help" in argv or "-h" in argv:
         print("用法：aigc_textgen.py '<JSON>' [--inline] [--content-only] [--no-cache]\n"
               "      aigc_textgen.py --stdin [--inline] [--content-only]\n"
+              "      aigc_textgen.py --list-models [--inline]\n"
               "仅查询已有任务：JSON 传 taskId 和可选 memberId；--poll-timeout正数秒控制客户端等待；始终禁用响应缓存。")
         return
     inline = "--inline" in argv

@@ -12,6 +12,7 @@
 - **唯一工具**：`proxy_call`
 - **toolName**：图片搜索为 `alibaba1688/imageSearch`；本地图片上传前置预签名为 `oss/file/presignedPut`。两者都是原 endpoint 去掉前导 `/` 后的精确值，区分大小写。
 - **arguments**：直接传下方请求参数对象，不添加 `body`、`params`、`data`、`headers`、Authorization、API key 或 token；WorkBuddy 自动注入授权。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **返回解析**：先检查 MCP/`isError`，代理成功后读取 text 或 structured content；text 为 JSON 时只解析一次，再按响应字段处理下游状态。
 - **调用纪律**：禁止 HTTP 直连或 MCP 缺失时回退；同一任务内相同 `toolName + arguments` 只调用一次。失败、空结果或结果不理想时不得自动重试或改参数探测。
 ### 请求参数
@@ -20,8 +21,8 @@
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `imageUrl` | string | 条件必填 | — | 可公开访问的图片 URL，最多1000字符，仅 png/jpg/jpeg |
-| `imageBase64` | string | 条件必填 | — | 纯 Base64 内容，不含 `data:image/jpeg;base64,` 前缀，仅 png/jpg/jpeg |
+| `imageUrl` | string | 条件必填 | — | 可公开访问的图片 URL，最多 1000 字符，实际响应需为 PNG／JPEG。WebP 先本地转换 |
+| `imageBase64` | string | 条件必填 | — | 纯 Base64 内容，不含 `data:image/jpeg;base64,` 前缀，仅 PNG／JPEG，WebP 先本地转换 |
 | `imageId` | string | 条件必填 | — | 1688 图片 ID，分页时可加速 |
 | `page` | int | 否 | 1 | 页码，从1开始 |
 | `pageSize` | int | 否 | 20 | 每页1–50条 |
@@ -102,6 +103,12 @@
 4. 结果表至少包含图片、标题、offerId、批发价、代发价、月销量、起批量、复购率、卖家身份和链接；显示 `total`、当前页/总页数，有下一页时提示用户主动请求。
 5. 未支持的 filter/sort 不要尝试替代方案；缺失字段标为未知，不能推断为无或0。
 
+### 图片准备
+
+`imageId` 非空时沿用 ID，不重新下载、转换或上传。否则检查实际图片字节。JPEG、PNG 保持原样，WebP 通过本地 `scripts/prepare_image.py` 转为 JPEG。透明区域转 JPEG 时使用白色背景；须有支持 WebP 的 Pillow（源指引版本 `>=10.4,<13`）。公开 WebP URL 可先下载到本次任务目录，经检测和转换后按预签名流程重新上传。不能访问公开链接或转换失败时，停止并说明原因，避免消耗本次业务查找费用。
+
+路径输入使用 `python scripts/prepare_image.py <path> --output <准备后的.jpg>`。若输入是纯 Base64，则用 `python scripts/prepare_image.py --base64` 和 UTF-8 标准输入；将返回值 `imageBase64` 放在原业务对象。两种模式的 helper 只处理本地数据。
+
 ### 本地图片上传
 
 先确认用户同意上传，根据扩展名确定 `contentType`，再调用预签名 endpoint：
@@ -109,6 +116,7 @@
 ```json
 {
   "toolName": "oss/file/presignedPut",
+  "requestMode": "skill",
   "arguments": {
     "contentType": "image/png",
     "fileExtension": "png"
@@ -131,6 +139,7 @@ helper 只向预签名 OSS URL 执行 PUT，输出去掉 query 的公开 `url`�
 ```json
 {
   "toolName": "alibaba1688/imageSearch",
+  "requestMode": "skill",
   "arguments": {
     "imageUrl": "https://example.com/product.jpg",
     "page": 1,

@@ -13,6 +13,7 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `spApi/developerProxy` |
 | `arguments` | 直接使用本 reference 对应的网关请求对象 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
@@ -23,7 +24,8 @@
     "path": "inbound/fba/2024-03-20/inboundPlans",
     "method": "GET",
     "queryString": "<按本 reference 的参数规则编码；无查询参数时省略>"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -31,7 +33,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-amazon-store-fulfillment-inbound/references/api.md`。仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
+本文件归档的响应契约：仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -53,7 +55,7 @@ description: 亚马逊 FBA 入仓与 Fulfillment Inbound 全流程管理。用�
 ## Prerequisites（必须先读）
 
 2. 通过 auth Skill 选定店铺，取得 `sellerId` 与 `region`。`region` 仅允许 `NA`、`EU`、`FE`。
-4. 先读与任务匹配的分组文档；完整契约入口见 `references/api.md`（见本文对应归档章节）。
+4. 先读与任务匹配的分组文档；完整契约入口见 本文归档的 API 章节（见本文对应归档章节）。
 
 ## 调用方式
 
@@ -108,7 +110,7 @@ description: 亚马逊 FBA 入仓与 Fulfillment Inbound 全流程管理。用�
 
 ## 执行规则
 
-1. 先确认当前工作流阶段及已有 ID；ID 的来源和跨版本映射见 `references/identifiers.md`（见本文对应归档章节）。已有 plan/shipment 时优先只读恢复，不重复创建。
+1. 先确认当前工作流阶段及已有 ID；ID 的来源和跨版本映射见 本文归档的 identifiers 章节（见本文对应归档章节）。已有 plan/shipment 时优先只读恢复，不重复创建。
 2. 写操作前确认用户意图和目标店铺。以下 8 个确定性提交操作必须在执行前向用户展示关键选择并取得明确确认：`cancelInboundPlan`、`confirmPackingOption`、`confirmPlacementOption`、`confirmShipmentContentUpdatePreview`、`confirmDeliveryWindowOptions`、`cancelSelfShipAppointment`、`scheduleSelfShipAppointment`、`confirmTransportationOptions`。
 3. `confirmTransportationOptions` 可能接受运输费用；确认前展示每个 shipment 的 option、费用、币种、时效与 expiration。不得替用户默认选择收费项。
 4. 19 个异步发起 operation 返回 `operationId` 后，只调用 `amazon_store_fulfillment_inbound__get_inbound_operation_status` 操作 查询。`IN_PROGRESS` 时停止并告知稍后再查；`FAILED` 时展示 `operationProblems`，不得进入下游写步骤；仅 `SUCCESS` 可继续。
@@ -116,7 +118,7 @@ description: 亚马逊 FBA 入仓与 Fulfillment Inbound 全流程管理。用�
 6. `updateInboundPlanName`、`updateShipmentName` 的 204 空 body 是成功，不当作解析失败。
 7. `getLabels` / `getBillOfLading` 必须使用 `getShipment` 返回的 `shipmentConfirmationId`；脚本同时接受该别名。下载 URL 可能很快过期，应在取得后立即下载，不要长期保存 URL。
 
-完整标准路径、Pack Later、India、自有承运人和 shipment content update 流程见 `references/workflows.md`（见本文对应归档章节）。市场限制见 `references/marketplace-constraints.md`（见本文对应归档章节）。
+完整标准路径、Pack Later、India、自有承运人和 shipment content update 流程见 本文归档的 workflows 章节（见本文对应归档章节）。市场限制见 本文归档的 marketplace-constraints 章节（见本文对应归档章节）。
 
 ## 输出与错误处理
 
@@ -128,10 +130,10 @@ description: 亚马逊 FBA 入仓与 Fulfillment Inbound 全流程管理。用�
 
 ## 参考路由
 
-- 字段、响应、分页、错误语义：读 `references/api.md`（见本文对应归档章节）。
-- 业务流程选择：读 `references/workflows.md`（见本文对应归档章节）。
-- ID 产生和 v2024/v0 映射：读 `references/identifiers.md`（见本文对应归档章节）。
-- 国家/市场差异：读 `references/marketplace-constraints.md`（见本文对应归档章节）。
+- 字段、响应、分页、错误语义：读 本文归档的 API 章节（见本文对应归档章节）。
+- 业务流程选择：读 本文归档的 workflows 章节（见本文对应归档章节）。
+- ID 产生和 v2024/v0 映射：读 本文归档的 identifiers 章节（见本文对应归档章节）。
+- 国家/市场差异：读 本文归档的 marketplace-constraints 章节（见本文对应归档章节）。
 - 某个 operation 的 method/path/body/script：只读对应的 `references/apis/*.md` 分组文档。
 
 问题反馈使用 `skillName: linkfox-amazon-store-fulfillment-inbound`，并附脱敏后的 operation、关联 ID 与 `developerProxy` 响应。

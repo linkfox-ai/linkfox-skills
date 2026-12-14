@@ -13,6 +13,7 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `spApi/developerProxy` |
 | `arguments` | 直接使用本 reference 对应的网关请求对象 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
@@ -23,7 +24,8 @@
     "path": "feeds/2021-06-30/documents",
     "method": "POST",
     "body": "<按本 reference 构造的 JSON 字符串；无请求体时省略>"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -31,7 +33,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-amazon-store-feeds/references/api.md`。仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
+本文件归档的响应契约：仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -122,7 +124,7 @@ description: 亚马逊店铺 Feed 批量数据提交与处理状态管理。用�
 
 - 本 skill **不**代替 Amazon 侧 feed 文件 schema 校验；`feedType`、TSV/XML 格式以官方为准。
 - 下载 **getFeedDocument** 返回的 **url** 内容需另行 HTTP GET（与 upload 类似，不经 developerProxy）。
-- 详见 **`references/api.md`**。
+- 详见 本文归档的 API 章节。
 
 ## Amazon SP-API 接口保护与重试指引
 

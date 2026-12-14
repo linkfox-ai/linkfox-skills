@@ -2,16 +2,17 @@
 
 ## 功能与边界
 
-通过亚马逊前台商品页按 ASIN 获取当前结构化详情，适用于 Listing 提取、竞品对比、价格/评分核对、图片和变体查看、Prime/库存/配送检查，以及按需读取经常一起购买、相关商品和作者评论。一次最多 40 个 ASIN，以逗号分隔；详情查询按成功返回商品数计费，适合查询已经确定的 ASIN，不适合大规模探索。
+通过亚马逊前台商品页按 ASIN 获取当前结构化详情，适用于 Listing 提取、竞品对比、价格/评分核对、图片和变体查看、Prime/库存/配送检查，以及按需读取经常一起购买、相关商品和作者评论。一次最多 5 个 ASIN，以逗号分隔；详情查询按成功返回商品数计费，适合查询已经确定的 ASIN，不适合大规模探索。
 
 不提供历史价格、销量预测、广告数据、库存管理、FBA 费用分析、ABA 关键词分析、Listing 改写或超出原始评论文本的独立情感数据。默认站点为 `amazon.com`。
 
 ## MCP 调用
 
-- **MCP server**：`LinkFox`，连接地址 `https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
+- **MCP server**：`LinkFox`
 - **唯一工具**：`proxy_call`
 - **toolName**：`amazon/product/detail`。这是精确路由名，不加前导 `/`，不改写大小写或分隔符。
 - **arguments**：直接传入下方【请求参数】定义的对象，不要再包 `body`、`params` 或 `data`。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **返回**：`proxy_call` 的 text content 是下游 JSON 字符串时只解析一次，再按【响应字段】读取；不得把 MCP 外层对象当成业务响应。
 - **调用纪律**：禁止直连工具网关；同一任务内相同 `toolName + arguments` 只调用一次。MCP 缺失、认证和计费异常按 `onboarding.md` 处理。
 
@@ -19,7 +20,7 @@
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---:|---|---|
-| `asins` | string | 是 | — | 逗号分隔的 ASIN，最多 40 个，格式 `^[A-Z0-9]+(,[A-Z0-9]+){0,39}$` |
+| `asins` | string | 是 | — | 逗号分隔的 ASIN，最多 5 个，格式 `^[A-Z0-9]+(,[A-Z0-9]+){0,4}$` |
 | `amazonDomain` | string | 否 | `amazon.com` | 站点域名，见下表 |
 | `language` | string | 否 | — | 如 `en_US`、`de_DE`、`fr_FR`、`ja_JP`、`it_IT`、`es_ES`、`pt_BR`、`en_GB`、`zh_CN` |
 | `deliveryZip` | string | 否 | — | 配送邮编，如 `10001`、`10115`、`EC1A 1BB` |
@@ -198,6 +199,7 @@
 ```json
 {
   "toolName": "amazon/product/detail",
+  "requestMode": "skill",
   "arguments": {
     "asins": "B072MQ5BRX",
     "amazonDomain": "amazon.de",

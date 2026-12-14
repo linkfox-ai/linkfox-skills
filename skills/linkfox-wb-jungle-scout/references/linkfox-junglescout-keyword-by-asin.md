@@ -8,11 +8,12 @@
 
 ## MCP 调用
 
-- 响应字段来源：`skills/linkfox-junglescout-keyword-by-asin/references/api.md`。仅从该文件核对并恢复下方响应字段。
+- 响应字段来源：本文件下方的响应字段章节。仅从该章节核对响应字段。
 - MCP server：`LinkFox`
 - 唯一工具：`proxy_call`
 - `toolName`：`tool-jungle-scout/keywords/by-asin`
 - `arguments`：直接使用本 reference 请求参数对象，不包裹 `body`、`params` 或 `data`。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入 Authorization；禁止传入 headers、Key、token、JWT、手机号或其他凭证。
 - 先检查 MCP schema 与 `isError`；代理成功后读取 text/structured content，text 为 JSON 字符串时只解析一次，再检查下游 `errcode` / `errorCode` / `code` 与消息字段。
 - MCP 缺失或失败时停止，不得 HTTP fallback。收费调用失败、空结果或不理想时不得自动重试；同一任务相同 `toolName + arguments` 只调用一次。
@@ -101,6 +102,7 @@
 ```json
 {
   "toolName": "tool-jungle-scout/keywords/by-asin",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "us",
     "asins": [
@@ -113,7 +115,7 @@
 
 ## 错误与展示
 
-正常响应 HTTP 200 时仍需检查业务 `errcode`/`errorCode`。`200` 解析 `keywordInfoList`；`401` 或 `authorized error` 转到 `references/onboarding.md`；`402` 或余额不足转到 onboarding；其他值读取 `errmsg`，检查 ASIN 数量/格式、站点代码、范围和排序字段。错误示例：`{"errcode":401,"errmsg":"authorized error"}`。
+正常响应 HTTP 200 时仍需检查业务 `errcode`/`errorCode`。`200` 解析 `keywordInfoList`；`401` 或 `authorized error` 转到 [认证与积分处理](onboarding.md)；`402` 或余额不足转到 onboarding；其他值读取 `errmsg`，检查 ASIN 数量/格式、站点代码、范围和排序字段。错误示例：`{"errcode":401,"errmsg":"authorized error"}`。
 
 业务成功需检查 `errcode` / `errorCode` / `code`，不得只依据代理层成功判断。
 

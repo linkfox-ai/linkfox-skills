@@ -1,5 +1,9 @@
 # linkfox-mercado-product-selection 子能力归档
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## 功能说明
 
 通过 `LinkFox.proxy_call` 查询 Mercado Libre 商品、官链/目录、关键词、类目、趋势、店铺、评论、站点汇率及套餐用量。原 endpoint 为 `/mercado/productSelection`，精确 MCP `toolName` 为 `mercado/productSelection`。
@@ -21,6 +25,7 @@
 - 唯一工具：`proxy_call`
 - 精确 `toolName`：`mercado/productSelection`
 - `arguments`：原请求体 `{"toolName":"<operation>","arguments":{...}}`。内层 `toolName` 才是 operation，业务参数放在内层 `arguments`；不得扁平化或额外包裹。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入授权；禁止传 `headers`、Authorization、API Key、token、JWT、手机号或上游凭证。
 - text JSON 只解析一次，并区分 MCP/代理错误与下游 `errcode`/`code`。MCP 不可用时禁止 HTTP fallback。
 - 同一任务内相同 MCP `toolName + arguments` 不得重复调用；追加收费调用前说明消耗并取得用户同意。
@@ -28,6 +33,7 @@
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {
     "toolName": "categorySearch",
     "arguments": {
@@ -49,7 +55,7 @@
 
 ## 响应字段
 
-响应字段来源：`skills/linkfox-mercado-product-selection/references/api.md`。来源未定义 `data` 内动态文本或 JSON 的统一子字段，不得臆造。
+响应字段来源：本文件归档的响应字段章节。来源未定义 `data` 内动态文本或 JSON 的统一子字段，不得臆造。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -85,3 +91,7 @@
 3. 业务空结果不是系统故障，也不得作为自动追加调用的理由。
 4. 反馈只上报脱敏的意图、行为和问题；Feedback API 固定 `skillName` 为 `linkfox-mercado-product-selection`。
 5. 旧脚本的 24 小时缓存、自动落盘、会话元数据和 stdout 摘要已移除，MCP 不提供这些本地行为。
+
+## 路由边界
+
+当前业务契约统一使用 `mercado/productSelection` 和其 24 个 operation。登记表中旧路由 `lingdong/call` 当前没有该源能力的可执行契约，勿用它代替现有业务端点。

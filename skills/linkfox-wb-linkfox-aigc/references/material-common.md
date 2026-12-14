@@ -4,8 +4,10 @@
 
 ## MCP 请求结构
 
+外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ```json
-{"toolName":"aigc/imageEdit","arguments":{"requestId":"<unique-request-id>","title":"商品修图","params":{"imageUrl":"<uploaded-viewUrl>","prompt":"将背景改为白色","provider":"GPT_2_5_IMAGE","outputNum":1}}}
+{"toolName":"aigc/imageEdit","requestMode": "skill","arguments":{"requestId":"<unique-request-id>","title":"商品修图","params":{"imageUrl":"<uploaded-viewUrl>","prompt":"将背景改为白色","provider":"GPT_2_5_IMAGE","outputNum":1}}}
 ```
 
 | 外层字段 | 类型 | 必填 | 说明 |
@@ -20,10 +22,10 @@
 
 ## 查询与交付
 
-创建成功读取 `taskId`；可能同时返回 `costToken=0`，不表示免费。不消费下游文档中的 `data.id`、数字状态或 `count`，WorkBuddy 使用统一网关契约：
+创建成功读取 `taskId`；可能同时返回 `costToken=0`，不表示免费。媒体任务的网关使用 `taskId` 和字符串状态；下游数字状态和 `count` 无法代替网关字段。
 
 ```json
-{"toolName":"aigc/taskQuery","arguments":{"taskId":"<returned-taskId>"}}
+{"toolName":"aigc/taskQuery","requestMode": "skill","arguments":{"taskId":"<returned-taskId>"}}
 ```
 
 查询支持可选 `memberId`，仅在已有真实任务上下文明确要求时沿用，不用它指定创建归属。不传 `format` 或虚构查询选项。
@@ -37,11 +39,11 @@
 | `resultList[].url` | 生成媒体URL |
 | `resultList[].type` | 素材类别，按实际值分类 |
 | `errorMsg` | 任务级错误 |
-| `costToken` | 若返回则保留实际计费字段及原单位，缺失为未知 |
+| `costToken` / `costCredit` | 保留终态实际暴露的网关用量或费用及原单位，缺失为未知 |
 
 当前契约不保证单项 `status/errorCode/errorMsg`、宽高、格式、文件大小或完整 `extendField`。不要用下游文档中的扩展字段补造结果，也不能仅凭任务成功断言所有计划图片均已返回。
 
-创建后可查一次；处理中的任务保留编号，建议至少等待10秒后由用户明确继续查询。失败、空结果或连接中断不自动重建任务。下载失败只补下载。错误分层按 [onboarding.md](onboarding.md)。
+等待、错误分层、费用与下载恢复统一见 [任务查询与交付](task-lifecycle.md)。按实际返回分类并核对各类型交付数量。
 
 ## 套图条件
 

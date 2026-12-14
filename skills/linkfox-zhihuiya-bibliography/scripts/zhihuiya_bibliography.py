@@ -19,6 +19,7 @@ SLUG = "linkfox-zhihuiya-bibliography"
 def _request_with_status(api_path, params):
     """保留 HTTP 状态与错误正文，供著录查询的认证和业务判断使用。"""
     headers = {
+        "REQUEST_MODE": "skill",
         "Authorization": call_api.get_api_key(),
         "Content-Type": "application/json",
         "User-Agent": "LinkFox-Skill/2.0",

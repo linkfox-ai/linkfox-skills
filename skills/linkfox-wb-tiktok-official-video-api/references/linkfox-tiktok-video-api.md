@@ -6,6 +6,7 @@
 - 唯一工具：`proxy_call`
 - 本 reference 所有可调用操作的精确 `toolName`：`tiktokVideo/developerProxy`
 - 原代理请求体直接作为 `arguments`：`openId`、`path`、`method`、可选 `region`/`queryString`/`contentType`/`body`。不传 headers 或任何 token。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 先检查 MCP schema/`isError`；再读取代理包络，`body` 为 JSON 字符串时只解析一次，最后检查 TikTok `code`/`message`。相同 `toolName + arguments` 不重复调用；失败、空响应或结果不理想不自动重试，不作 HTTP fallback。
 
@@ -38,7 +39,7 @@
 上游 `GET affiliate_creator/202508/profiles`；精确 `toolName`：`tiktokVideo/developerProxy`。无业务 Query/Path 参数，仅传已授权 `openId`。
 
 ```json
-{"toolName":"tiktokVideo/developerProxy","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202508/profiles","method":"GET","region":"global"}}
+{"toolName":"tiktokVideo/developerProxy","requestMode": "skill","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202508/profiles","method":"GET","region":"global"}}
 ```
 
 | TikTok body 响应字段路径 | 类型 | 说明 |
@@ -62,7 +63,7 @@
 | page_token | 否 | string | 来源未说明 | 上一页游标；首页不传 |
 
 ```json
-{"toolName":"tiktokVideo/developerProxy","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202509/shop_products","method":"GET","region":"global","queryString":"title_keyword=apple&sort_field=PRICE&sort_order=DESC&page_size=20"}}
+{"toolName":"tiktokVideo/developerProxy","requestMode": "skill","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202509/shop_products","method":"GET","region":"global","queryString":"title_keyword=apple&sort_field=PRICE&sort_order=DESC&page_size=20"}}
 ```
 
 | TikTok body 响应字段路径 | 类型 | 说明 |
@@ -84,7 +85,7 @@
 | origin | 是 | string | `SHOWCASE` | `SHOWCASE` 或 `LIVE` |
 
 ```json
-{"toolName":"tiktokVideo/developerProxy","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202405/showcases/products","method":"GET","region":"global","queryString":"page_size=20&origin=SHOWCASE"}}
+{"toolName":"tiktokVideo/developerProxy","requestMode": "skill","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202405/showcases/products","method":"GET","region":"global","queryString":"page_size=20&origin=SHOWCASE"}}
 ```
 
 | TikTok body 响应字段路径 | 类型 | 说明 |
@@ -94,14 +95,22 @@
 | request_id | string | 请求日志 ID |
 | data | object | 橱窗/直播袋商品列表与分页信息；内部字段来源未说明 |
 
-## 4. 小文件上传（当前阻塞）
+## 4. 普通视频文件上传
 
-上游 `POST affiliate_creator/202505/videos/video_files` 为 `multipart/form-data`，字段 `data` 是 binary。精确代理 endpoint 映射仍为 `tiktokVideo/developerProxy`，但 `proxy_call` 的 JSON `arguments` 无法承载该 multipart 文件，因此禁止调用或声称上传成功。
+上游 `POST affiliate_creator/202505/videos/video_files` 为 `multipart/form-data`，字段 `data` 是 binary。当前源专用入口为 `tiktokVideo/uploadShoppableVideoFile`。专用入口接收 JSON，在服务端解码并转换为 TikTok multipart。它当前未出现在连接器的已知映射中，只有实际声明该能力、且能承载请求大小时才调用。已有 `file_id` 可继续后续操作。
+
+| 业务参数 | 必填 | 说明 |
+|---|---|---|
+| `openId` | 是 | 实际已授权达人标识 |
+| `region` | 否 | 同条授权记录地区，默认 global |
+| `fileBase64` | 是 | 本地视频的纯 Base64，不传路径 |
+| `fileName` | 是 | 实际视频文件名 |
+| `contentType` | 是 | 视频文件 MIME 类型 |
 
 | 文件约束 | 说明 |
 |---|---|
 | 格式 | MP4、MOV、MKV、WMV、WEBM、AVI、3GP、FLV、MPEG |
-| 最大大小 | 100 MB；>10MB 使用大文件分片方案 |
+| 最大大小 | LinkFox 普通专用入口最多 10 MiB。更大的文件走分片方案。上游 100 MB 限制不能作为此入口上限 |
 | 宽高比 | 9:16 ~ 16:9 |
 | 推荐 | 分辨率 ≥720p，时长 >30秒 |
 
@@ -112,12 +121,12 @@
 | request_id | string | 请求日志 ID |
 | data | object | 返回信息 |
 | data.video_file | object | 视频文件信息 |
-| data.video_file.id | string | 已上传视频文件 id，后续作为 `file_id` |
+| data.video_file.id / fileId | string | 已上传视频素材 ID，后续用作 `file_id`，视实际响应路径读取 |
 | data.video_file.md5 | string | 上传文件的 MD5 校验值 |
 
 ## 5. 大文件上传
 
-见 `linkfox-tiktok-video-large-file-upload.md`。初始化和绑定均映射到 `tiktokVideo/developerProxy`，但 `open/` 路径当前未放行；分片 PUT 是对返回的文件网关 URL 的本地操作。
+见[大文件上传](linkfox-tiktok-video-large-file-upload.md)。源契约的初始化路径为 `open/202512/file/init`，分片经 `tiktokVideo/uploadLargeFileChunk`。最终分片返回 `resource_id`。仅在连接器暴露相应能力时调用。
 
 ## 6. 发布可购物视频
 
@@ -137,7 +146,7 @@
 | product_link_info.title | 是 | string | 锚点标题，建议 <30 字符 |
 
 ```json
-{"toolName":"tiktokVideo/developerProxy","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202607/videos","method":"POST","contentType":"application/json","body":"{\"video_info\":{\"file_id\":\"<file_id>\",\"title\":\"Demo\",\"is_ai_generated\":false},\"product_link_info\":{\"product_id\":\"<product_id>\",\"title\":\"Anchor\"}}"}}
+{"toolName":"tiktokVideo/developerProxy","requestMode": "skill","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202607/videos","method":"POST","contentType":"application/json","body":"{\"video_info\":{\"file_id\":\"<file_id>\",\"title\":\"Demo\",\"is_ai_generated\":false},\"product_link_info\":{\"product_id\":\"<product_id>\",\"title\":\"Anchor\"}}"}}
 ```
 
 | TikTok body 响应字段路径 | 类型 | 说明 |
@@ -155,7 +164,7 @@
 上游动态路径 `GET affiliate_creator/202509/videos/{video_id}/status`；精确 `toolName`：`tiktokVideo/developerProxy`。`video_id` 必填 string，来自发布响应。
 
 ```json
-{"toolName":"tiktokVideo/developerProxy","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202509/videos/<video_id>/status","method":"GET"}}
+{"toolName":"tiktokVideo/developerProxy","requestMode": "skill","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202509/videos/<video_id>/status","method":"GET"}}
 ```
 
 | TikTok body 响应字段路径 | 类型 | 说明 |
@@ -182,7 +191,7 @@
 | product_link_info.title | 是 | string | 锚点标题，建议 <30 字符 |
 
 ```json
-{"toolName":"tiktokVideo/developerProxy","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202511/videos/precheck_task","method":"POST","contentType":"application/json","body":"{\"video_info\":{\"file_id\":\"<file_id>\"},\"product_link_info\":{\"product_id\":\"<product_id>\",\"title\":\"Anchor\"}}"}}
+{"toolName":"tiktokVideo/developerProxy","requestMode": "skill","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202511/videos/precheck_task","method":"POST","contentType":"application/json","body":"{\"video_info\":{\"file_id\":\"<file_id>\"},\"product_link_info\":{\"product_id\":\"<product_id>\",\"title\":\"Anchor\"}}"}}
 ```
 
 | TikTok body 响应字段路径 | 类型 | 说明 |
@@ -199,7 +208,7 @@
 上游动态路径 `GET affiliate_creator/202511/videos/precheck_tasks/{task_id}`；精确 `toolName`：`tiktokVideo/developerProxy`。`task_id` 必填 string。
 
 ```json
-{"toolName":"tiktokVideo/developerProxy","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202511/videos/precheck_tasks/<task_id>","method":"GET"}}
+{"toolName":"tiktokVideo/developerProxy","requestMode": "skill","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202511/videos/precheck_tasks/<task_id>","method":"GET"}}
 ```
 
 | TikTok body 响应字段路径 | 类型 | 说明 |
@@ -218,7 +227,7 @@
 
 ## 错误、轮询与成本
 
-`1002` 表示参数/登录上下文/白名单配置错误；`1003` 表示上游服务或网络异常；`1005` 表示 path 不在 `affiliate_creator`/`video`/`creator` 白名单。业务错误按 TikTok `code`/`message` 原样报告。每次列表翻页、预检、发布和状态查询都可能计费；不自动翻页、轮询或重试。`PROCESSING` 时保存 ID 并报告，下一次查询需用户明确要求。
+`1002` 表示参数/登录上下文/白名单配置错误；`1003` 表示上游服务或网络异常；`1005` 表示 path 不在当前部署允许的前缀白名单。业务错误按 TikTok `code`/`message` 原样报告。每次列表翻页、预检、发布和状态查询都可能计费；不自动翻页、轮询或重试。`PROCESSING` 时保存 ID 并报告，下一次查询需用户明确要求。
 
 ## Feedback API（不迁移到 MCP）
 
@@ -226,4 +235,4 @@
 
 ## 响应字段来源
 
-全部表仅据 `skills/linkfox-tiktok-video/references/api.md` 的 `developerProxy 出参`、各节 `上游响应` 表及紧邻 JSON 示例核对。达人档案和两类商品的 `data` 内部字段在来源中未说明；其余父对象/数组及所有已列嵌套字段均已展开。
+全部表仅据 本文件归档的响应契约章节 的 `developerProxy 出参`、各节 `上游响应` 表及紧邻 JSON 示例核对。达人档案和两类商品的 `data` 内部字段在来源中未说明；其余父对象/数组及所有已列嵌套字段均已展开。

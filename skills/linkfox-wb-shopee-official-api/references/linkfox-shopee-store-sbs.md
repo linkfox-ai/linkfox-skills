@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -105,6 +106,7 @@ SBS 模块索引：[v2.sbs.get_bound_whs_info](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/sbs/get_bound_whs_info",
     "method": "GET",
@@ -120,7 +122,7 @@ SBS 模块索引：[v2.sbs.get_bound_whs_info](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-sbs/references/apis/get-bound-whs-info.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -166,6 +168,7 @@ SBS 模块索引：[v2.sbs.get_bound_whs_info](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/sbs/get_current_inventory",
     "method": "GET",
@@ -181,7 +184,7 @@ SBS 模块索引：[v2.sbs.get_bound_whs_info](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-sbs/references/apis/get-current-inventory.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -227,6 +230,7 @@ SBS 模块索引：[v2.sbs.get_bound_whs_info](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/sbs/get_expiry_report",
     "method": "GET",
@@ -242,7 +246,7 @@ SBS 模块索引：[v2.sbs.get_bound_whs_info](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-sbs/references/apis/get-expiry-report.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -288,6 +292,7 @@ SBS 模块索引：[v2.sbs.get_bound_whs_info](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/sbs/get_stock_aging",
     "method": "GET",
@@ -303,7 +308,7 @@ SBS 模块索引：[v2.sbs.get_bound_whs_info](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-sbs/references/apis/get-stock-aging.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -349,6 +354,7 @@ SBS 模块索引：[v2.sbs.get_bound_whs_info](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/sbs/get_stock_movement",
     "method": "GET",
@@ -364,7 +370,7 @@ SBS 模块索引：[v2.sbs.get_bound_whs_info](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-sbs/references/apis/get-stock-movement.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

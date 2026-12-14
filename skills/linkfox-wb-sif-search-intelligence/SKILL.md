@@ -6,7 +6,7 @@ description: 面向亚马逊商品与关键词的 SIF 搜索情报分析能力�
 description_zh: 面向亚马逊选品、竞品研究和运营诊断的统一 SIF 搜索情报分析能力。当用户需要评估关键词竞争度与供需关系、拆解关键词下竞品 ASIN 的自然/广告/推荐流量、分析一个或多个 ASIN 的全渠道曝光结构，或反查 ASIN 的流量关键词、排名、搜索量、点击集中度与点击购买转化时触发。支持 US、UK、DE、CA、JP、FR、ES、IT、MX、AU、AE、BR、SA 站点；完整参数、响应字段及 MCP 契约见 references/。
 description_en: Unified SIF search-intelligence analysis for Amazon product research, competitor research, and operations diagnosis through Linkfox MCP. Supports keyword competition, traffic-source breakdowns, ASIN exposure structure, and reverse-ASIN keyword analysis across 13 marketplaces. Full parameters, response fields, and MCP contracts are in references/.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.3
 author: Linkfox
 ---
 
@@ -95,6 +95,7 @@ author: Linkfox
 ## MCP 调用方式
 
 - 只使用 `LinkFox.proxy_call`；`toolName` 必须是路由表中的精确值，区分大小写且不带前导 `/`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - 对应 reference 的原请求对象直接放入 `arguments`，不增加 `body`、`params`、`data` 或第二层 `arguments`。
 - WorkBuddy 自动注入授权上下文；禁止在参数中传 `headers`、`Authorization`、API Key、token、JWT 或手机号。
 - text JSON 只解析一次。先检查 MCP 连接、工具、schema 和 `isError`，再检查下游 `code`/`errcode` 与 `msg`/`errmsg`。

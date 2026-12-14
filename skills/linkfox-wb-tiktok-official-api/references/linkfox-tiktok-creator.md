@@ -11,7 +11,8 @@ description: TikTok 达人（Creator/affiliate creator）数据与可购物视�
 | 唯一工具 | `proxy_call` |
 | `toolName` | `tiktokShop/developerProxy` |
 | `arguments` | 直接使用本 reference 的请求对象；不得额外包裹 `body`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-tiktok-creator/SKILL.md`；只按其响应契约核对字段表 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应契约章节；只按本文件响应契约核对字段表 |
 
 - `toolName` 精确匹配且区分大小写；MCP 缺失时停止，禁止 HTTP fallback。
 - WorkBuddy 自动注入 MCP Authorization；不得传 LinkFox `headers`、API Key、`token`、JWT 或手机号。

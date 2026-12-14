@@ -121,6 +121,7 @@ def _get_flow(proxy_url: str, api_key: str, flow_id: str) -> dict[str, Any]:
         url,
         method="GET",
         headers={
+            "REQUEST_MODE": "skill",
             "Authorization": api_key,
             "User-Agent": "LinkFox-Workflow-Agent/1.0",
         },

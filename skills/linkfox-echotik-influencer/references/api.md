@@ -1,10 +1,22 @@
 # EchoTik TikTok Influencer Profiles and Trends API 参考
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 调用规范
 
 - 请求：`POST ${LINKFOX_TOOL_GATEWAY}/echotik/<端点>`，JSON Body。缺省网关为 `https://tool-gateway.linkfox.com`。
 - 认证：Header `Authorization: <api_key>`，Key 优先读取 `LINKFOX_AGENT_API_KEY`，回退 `LINKFOXAGENT_API_KEY`。
-- 请求头：`Content-Type: application/json`、`User-Agent: LinkFox-Skill/2.0`，透传环境变量 `SESSION_ID`、`MESSAGE_ID`、`MODE_ID`、`APP_NAME`。
+- **请求头**（直接调用或编写批量脚本时，必须完整携带以下全部请求头；对应环境变量未设置时传空字符串 `""`）
+  - `REQUEST_MODE: skill`
+  - `Content-Type: application/json`
+  - `User-Agent: LinkFox-Skill/2.0`
+  - `Authorization: <api_key>`（`<api_key>` 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取，未配置则按 `SKILL.md` 的 **## 解决认证和算力问题** 处理）
+  - `SESSION_ID: <env SESSION_ID>`（从环境变量 `SESSION_ID` 透传，未设置传 `""`）
+  - `MESSAGE_ID: <env MESSAGE_ID>`（从环境变量 `MESSAGE_ID` 透传，未设置传 `""`）
+  - `MODE_ID: <env MODE_ID>`（从环境变量 `MODE_ID` 透传，未设置传 `""`）
+  - `APP_NAME: <env APP_NAME>`（从环境变量 `APP_NAME` 透传，未设置传 `""`）
 - Python 3.9+，入口脚本只依赖标准库，HTTP超时150秒。
 - 请求头配置不得含CR/LF，且须能由HTTP客户端编码；非法Key或透传头在缓存、落盘和网络请求前退出1，仅指出字段名，不回显值。
 - 每次成功查询预计消耗5算力，实际费用以 `X-Cost-Token`、`X-Cost-Credit` 为准，脚本将其回填为 `costToken`、`costCredit`。空结果和失败不返回正常计费成本；每次只查询一页或一个最多10人的批次。
@@ -148,7 +160,7 @@
 ## curl 示例
 
 ```bash
-curl --request POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/echotik/influencer/detail" \
+curl -H 'REQUEST_MODE: skill' --request POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/echotik/influencer/detail" \
   --max-time 150 \
   --header "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   --header "Content-Type: application/json" \

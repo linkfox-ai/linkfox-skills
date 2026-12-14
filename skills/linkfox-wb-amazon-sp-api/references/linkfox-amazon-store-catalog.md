@@ -13,6 +13,7 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `spApi/developerProxy` |
 | `arguments` | 直接使用本 reference 对应的网关请求对象 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
@@ -23,7 +24,8 @@
     "path": "catalog/2022-04-01/items",
     "method": "GET",
     "queryString": "<按本 reference 的参数规则编码；无查询参数时省略>"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -31,7 +33,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-amazon-store-catalog/references/api.md`。仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
+本文件归档的响应契约：仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -111,7 +113,7 @@ description: 亚马逊商品目录（Catalog Items）查询。用于按 ASIN 获
 ## Important Limitations
 
 - 本 skill 读的是 **Amazon 商品目录（Catalog）**，不是卖家订单；订单见 **`linkfox-amazon-store-orders`**。
-- `includedData`、返回字段以 Amazon schema 为准，详见 **`references/api.md`**。
+- `includedData`、返回字段以 Amazon schema 为准，详见 本文归档的 API 章节。
 
 ## Amazon SP-API 接口保护与重试指引
 

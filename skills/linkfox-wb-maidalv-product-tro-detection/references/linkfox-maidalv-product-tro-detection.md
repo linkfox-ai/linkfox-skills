@@ -1,6 +1,6 @@
 # 卖大律产品侵权 TRO 风险检测能力归档
 
-本 reference 归档 `linkfox-maidalv-product-tro-detection` 的能力说明、参数、响应、错误码、MCP 调用、两阶段本地图片上传与反馈接口。检测 endpoint 为 `/maidalv/checkApiFlash`，预签名 endpoint 为 `/oss/file/presignedPut`。
+本 reference 归档 `linkfox-maidalv-product-tro-detection` 的能力说明、参数、响应、错误码、MCP 调用、两阶段本地图片上传与反馈接口。普通检测 endpoint 为 `/maidalv/checkApiFlash`，POD 检测为 `/maidalv/checkLite`，预签名 endpoint 为 `/oss/file/presignedPut`。
 
 ## 能力说明
 
@@ -12,7 +12,7 @@ TRO 是品牌方常用于针对商标/版权/专利侵权卖家的临时禁令�
 
 ## 响应结构
 
-响应字段来源：`skills/linkfox-maidalv-product-tro-detection/references/api.md`。
+响应字段来源：本文件归档的响应字段章节。
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -76,7 +76,7 @@ TRO 是品牌方常用于针对商标/版权/专利侵权卖家的临时禁令�
 
 ### 图片预签名响应
 
-字段来源：`skills/linkfox-maidalv-product-tro-detection/scripts/upload_image.py`。该来源脚本明确检查或读取以下字段，没有定义其他响应字段或嵌套层级。
+字段来源：内置 `scripts/upload_image.py` 预签名上传契约。该来源脚本明确检查或读取以下字段，没有定义其他响应字段或嵌套层级。
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -103,6 +103,8 @@ TRO 是品牌方常用于针对商标/版权/专利侵权卖家的临时禁令�
 
 ## MCP 调用
 
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ### 风险检测
 
 - MCP server：`LinkFox`
@@ -120,9 +122,65 @@ TRO 是品牌方常用于针对商标/版权/专利侵权卖家的临时禁令�
   "arguments": {
     "mainProductImage": "https://example.com/product.jpg",
     "language": "zh"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
+
+### POD 印花或图案检测
+
+用户明确要求 POD、印花或图案检测时，调用 `LinkFox.proxy_call` 的精确 `toolName` `maidalv/checkLite`。只传以下支持的业务字段，外层 `requestMode` 固定为 `skill`。同步返回，无需轮询。默认普通产品检测继续走 Flash。
+
+#### POD 请求参数
+
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| mainProductImage | string | 是 | 无 | POD 印花、图案主图；公开 HTTP(S) URL、`data:image/...;base64,...` 或纯 Base64。图片仅支持 JPEG、PNG、WEBP、GIF，原始图像不超过 10 MB。 |
+| description | string | 否 | 无 | 用户提供的产品、印花或图案说明，不自动扩写；网关校验最大 1000 字符。 |
+| language | string | 否 | zh | 返回文本语言，仅支持 `zh` 或 `en`；不表示生成法律报告。 |
+
+本端点不接收 `referenceImages`、`otherProductImages`、`ipImages`、`referenceText` 或 `ipKeywords`。优先使用公开图片 URL。原图只支持 JPEG、PNG、WebP、GIF，最大 10 MiB。Base64 仅在用户明确要求时由程序读取原图编码。
+
+本地图片获准公开后，按下方预签名流程申请 URL，再运行 `python scripts/upload_image.py "<local_image_path>" --pod`，通过标准输入提供签名 URL。逐张处理，只将成功项的公开 URL 用于检测。POD 校验不接受 HEIC。
+
+#### POD 响应
+
+网关响应为下列平铺结构；后端已从上游 `result` 中提取候选，不应再读取 `result.results`。`costToken` 是否保留在正文以网关实际返回为准。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| errcode | integer / string / null | 网关状态，按公共规则判断。 |
+| errmsg | string | 网关状态说明。 |
+| checkId | string | 本次检测标识；有标识不单独代表检测成功。 |
+| status | string | 上游外层任务状态；本同步接口正常完成为 `completed`。 |
+| resultStatus | string | 上游结果状态；正常为 `success`。 |
+| checkMode | string | 正常为 `lite`。 |
+| results | array | 候选 IP 列表，可以为空；不是已确认侵权列表。 |
+| total | integer | 候选数量，等于 `results.length`。 |
+| type | string | 展示类型元数据。 |
+| columns | array | 展示列元数据，其长度不是候选数量。 |
+| costToken | integer | 本次消耗，按实际返回展示；可能由网关移入响应头。 |
+
+#### results[*] 候选 IP 字段
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| ipType | string | IP 类型，按实际响应展示，例如 `Trademark`、`Copyright`、`Patent`。 |
+| text | string | 商标文字、版权或专利标题。 |
+| ipOwner | string | 权利人。 |
+| regNo | string | 注册号；可能是字符串化 JSON 数组，保持原值。 |
+| ipAssetUrls | string[] | IP 证据图片 URL。 |
+| normalizedScore | number | 0–1 的标准化相关性或相似度，越高表示检索候选越相关；不是侵权概率或 0–10 风险评分。 |
+| plaintiffId | integer | 可用时返回的 TRO 原告 ID。 |
+| plaintiffName | string | 可用时返回的 TRO 原告名称。 |
+| caseId | integer | 可用时返回的案件 ID。 |
+| numberOfCases | integer | 可用时返回的案件数量。 |
+| lastCaseDocket | string | 可用时返回的最近法院案号。 |
+| lastCaseDateFiled | string | 可用时返回的最近立案日期。 |
+
+TRO 字段按实际情况缺失或为 null，不补造记录。本接口不返回 `riskLevel`、`riskScore`、`report` 或 `nonResults`；不自动生成法律结论。
+
+仅在 MCP/业务成功且 `status=completed`、`resultStatus=success`、`checkMode=lite` 与 `results` 数组同时满足时按检测完成处理。`results=[]` 是有效的无匹配结果。POD 检测消耗 57 算力 / 次，以实际扣除为准。失败或结果不确定时保留可取得的脱敏诊断，等待用户决定是否继续，费用或上游凭据异常按来源处理。401/402 按 [授权与积分](onboarding.md) 分流，上游配额问题交平台处理。
 
 ### 本地图片两阶段上传
 
@@ -140,7 +198,8 @@ TRO 是品牌方常用于针对商标/版权/专利侵权卖家的临时禁令�
   "arguments": {
     "contentType": "image/png",
     "fileExtension": "png"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -170,6 +229,7 @@ TRO 是品牌方常用于针对商标/版权/专利侵权卖家的临时禁令�
 ```json
 {
   "toolName": "maidalv/checkApiFlash",
+  "requestMode": "skill",
   "arguments": {
     "mainProductImage": "https://m.media-amazon.com/images/I/71jKJgFpg8L._AC_SL1500_.jpg",
     "language": "zh"
@@ -182,6 +242,7 @@ TRO 是品牌方常用于针对商标/版权/专利侵权卖家的临时禁令�
 ```json
 {
   "toolName": "maidalv/checkApiFlash",
+  "requestMode": "skill",
   "arguments": {
     "mainProductImage": "https://example.com/product.jpg",
     "referenceImages": ["https://example.com/ref1.jpg"],

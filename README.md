@@ -97,6 +97,12 @@ Get your API key and configure the environment before using any skill.
 | Skill | Description |
 | --- | --- |
 | `linkfox-ebay-search` | Search eBay listings by keyword with price and seller data |
+| `linkfox-ebay-store-analytics` | Query eBay seller standards profiles, traffic reports, customer service metrics, read-only feed tasks, and production read-only GraphQL data |
+| `linkfox-ebay-store-auth` | Manage eBay seller store authorization, store selection, profile sync, token verification, disconnection, and account business policies |
+| `linkfox-ebay-store-customer-care` | Manage eBay buyer messages and store feedback responses, with reserved endpoints for Post-Order and payment dispute evidence once upstream routing is enabled |
+| `linkfox-ebay-store-listings` | Manage eBay seller inventory items, offers, listings, categories, item aspects, return metadata, and image or video uploads |
+| `linkfox-ebay-store-marketing` | Manage eBay Promoted Listings campaigns, ad reports, store promotions, and buyer negotiation offers |
+| `linkfox-ebay-store-orders` | Query eBay seller orders, shipping fulfillments, tracking uploads, and order refunds |
 
 ### Walmart
 
@@ -207,6 +213,7 @@ Get your API key and configure the environment before using any skill.
 | `linkfox-sif-compliance-detection` | SIF design patent detection: find visually similar design registrations from product images or inspect registration details by ID or primary identifier, including holders, designers, status, dates and classification; results do not establish infringement |
 | `linkfox-sif-keyword-overview` | Get keyword search volume, competition, and CPC overview |
 | `linkfox-sif-keyword-summary` | Sif Keyword Summary |
+| `linkfox-sif-text-trademark-detection` | Sif Text Trademark Detection |
 
 ### Sorftime
 
@@ -314,7 +321,9 @@ Get your API key and configure the environment before using any skill.
 | `linkfox-lingxing-erp` | Lingxing Erp |
 | `linkfox-maidalv-product-tro-detection` | Detect product TRO (Temporary Restraining Order) and trademark/patent/copyright infringement risk from a product image, returning risk level, infringement items, TRO plaintiff info, and an AI legal report |
 | `linkfox-mercado-product-selection` | Query Mercado Libre (Mexico, Brazil, Argentina, Chile, Colombia) product, catalog, keyword, category, trend, seller, review, exchange-rate, and plan-usage data via 24 tools through the LinkFox gateway |
+| `linkfox-pango-social-media-data` | Pango Social Media Data |
 | `linkfox-product-title-analyze` | Analyze and optimize Amazon product listing titles |
+| `linkfox-reefapi-product` | Reefapi Product |
 | `linkfox-seerfar-ozon-category-search` | List an Ozon category's products by categoryId with category aggregates (total sales, total revenue, average price, rating, seasonality) and per-product sales, price, rating, reviews, brand, seller, and fulfillment via Seerfar |
 | `linkfox-seerfar-ozon-keyword-back-search` | Reverse-lookup Ozon (and Wildberries) search keywords by a product SKU list (organic and ad terms), filtered by search volume, growth, competition, natural/ad rank, exposure, and conversion metrics via Seerfar |
 | `linkfox-seerfar-ozon-keyword-mining` | Mine Ozon (and Wildberries) keywords around a seed term, filtered by search volume, growth, competition, price, relevancy, and conversion metrics via Seerfar |
@@ -385,12 +394,14 @@ Get your API key and configure the environment before using any skill.
 | `linkfox-temu-returns-refunds-us` | Temu Returns Refunds Us |
 | `linkfox-temu-store-query` | Temu Store Query |
 | `linkfox-temu-tax-eu` | Temu Tax Eu |
+| `linkfox-tiktok-ads-auth` | Tiktok Ads Auth |
+| `linkfox-tiktok-ads-manager` | Tiktok Ads Manager |
+| `linkfox-tiktok-ads-report` | Tiktok Ads Report |
 | `linkfox-tiktok-shop-product-detail` | Retrieve one public TikTok Shop product with pricing, sales, SKU inventory, media, seller, reviews, shipping, and promotion data |
 | `linkfox-tsearch-search` | Tsearch Search |
 | `linkfox-wallysmarter-product-detail` | Walmart product detail with historical pricing and sales trends via WallySmarter |
 | `linkfox-wb-1688-procurement` | Wb 1688 Procurement |
 | `linkfox-wb-1688-sourcing` | Wb 1688 Sourcing |
-| `linkfox-wb-aigc` | Wb Aigc |
 | `linkfox-wb-amazon-ads` | Wb Amazon Ads |
 | `linkfox-wb-amazon-business-insight` | Wb Amazon Business Insight |
 | `linkfox-wb-amazon-front-data` | Wb Amazon Front Data |
@@ -416,16 +427,13 @@ Get your API key and configure the environment before using any skill.
 | `linkfox-wb-shopee-official-api` | Wb Shopee Official Api |
 | `linkfox-wb-shopee-product-selection` | Wb Shopee Product Selection |
 | `linkfox-wb-shopify-data` | Wb Shopify Data |
-| `linkfox-wb-sif-compliance-detection` | Wb Sif Compliance Detection |
 | `linkfox-wb-sif-search-intelligence` | Wb Sif Search Intelligence |
-| `linkfox-wb-smart-table` | Wb Smart Table |
 | `linkfox-wb-sorftime` | Wb Sorftime |
 | `linkfox-wb-sorftime-walmart` | Wb Sorftime Walmart |
 | `linkfox-wb-temu-data` | Wb Temu Data |
 | `linkfox-wb-tiktok-official-api` | Wb Tiktok Official Api |
 | `linkfox-wb-tiktok-official-video-api` | Wb Tiktok Official Video Api |
 | `linkfox-wb-walmart-product-selection` | Wb Walmart Product Selection |
-| `linkfox-wb-workflow` | Wb Workflow |
 | `linkfox-workflow` | Workflow |
 
 

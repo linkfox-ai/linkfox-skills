@@ -21,10 +21,13 @@
 
 ## MCP 调用规范
 
+一般按 Sorftime 内部请求次数 × 6 估算算力，实际次数由服务决定。 若 MCP 未返回 `costCredit` 或 `costToken`，按未提供处理，不将 `requestConsumed` 当作实际扣费。
+
 - MCP server：`LinkFox`
 - 唯一工具：`proxy_call`
 - 原 endpoint：`/sorftime/amazon/productQuery`
 - 精确 `toolName`：`sorftime/amazon/productQuery`，区分大小写且不带前导 `/`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - `arguments`：直接使用本 reference 的请求参数对象，不额外包裹 `body`、`params`、`data` 或另一层 `arguments`。
 - WorkBuddy 自动注入授权上下文；禁止传 `headers`、Authorization、API Key、token、JWT、手机号或其他凭证。
 - 先检查 MCP 连接、工具、schema 和 `isError`，再读取 text/structured content；text JSON 只解析一次。之后检查下游 `errcode`/`errmsg`、`code`/`msg`，最后读取结果与成本字段。
@@ -77,6 +80,7 @@
 ```json
 {
   "toolName": "sorftime/amazon/productQuery",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "us",
     "queryMode": 2,
@@ -93,7 +97,7 @@
 
 ## 响应结构
 
-响应字段来源：`skills/linkfox-sorftime-amazon-product-query/references/api.md`。
+响应字段来源：本文件归档的响应字段章节。
 
 ### 顶层字段
 
@@ -198,25 +202,25 @@
 **单条件：ASIN 相似产品**
 
 ```json
-{"toolName":"sorftime/amazon/productQuery","arguments":{"marketplace":"us","queryMode":1,"queryType":1,"queryValue":"B0CVM8TXHP"}}
+{"toolName":"sorftime/amazon/productQuery","requestMode": "skill","arguments":{"marketplace":"us","queryMode":1,"queryType":1,"queryValue":"B0CVM8TXHP"}}
 ```
 
 **单条件：类目浏览**
 
 ```json
-{"toolName":"sorftime/amazon/productQuery","arguments":{"marketplace":"us","queryMode":1,"queryType":2,"queryValue":"3743561"}}
+{"toolName":"sorftime/amazon/productQuery","requestMode": "skill","arguments":{"marketplace":"us","queryMode":1,"queryType":2,"queryValue":"3743561"}}
 ```
 
 **历史快照**
 
 ```json
-{"toolName":"sorftime/amazon/productQuery","arguments":{"marketplace":"us","queryMode":1,"queryType":2,"queryValue":"3743561","queryMonth":"2024-11"}}
+{"toolName":"sorftime/amazon/productQuery","requestMode": "skill","arguments":{"marketplace":"us","queryMode":1,"queryType":2,"queryValue":"3743561","queryMonth":"2024-11"}}
 ```
 
 **多条件：新品、高销量、FBA**
 
 ```json
-{"toolName":"sorftime/amazon/productQuery","arguments":{"marketplace":"us","queryMode":2,"queryValue":"[{\"QueryType\":11,\"Content\":\"2024-06-01,\"},{\"QueryType\":9,\"Content\":\"300,\"},{\"QueryType\":15,\"Content\":\"FBA\"}]"}}
+{"toolName":"sorftime/amazon/productQuery","requestMode": "skill","arguments":{"marketplace":"us","queryMode":2,"queryValue":"[{\"QueryType\":11,\"Content\":\"2024-06-01,\"},{\"QueryType\":9,\"Content\":\"300,\"},{\"QueryType\":15,\"Content\":\"FBA\"}]"}}
 ```
 
 每个示例只表示一次调用。不同月份、页码或筛选条件都是新的收费请求，不得自动追加。

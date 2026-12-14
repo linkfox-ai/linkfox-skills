@@ -29,6 +29,8 @@ description: 1688采购全流程技能。用于1688授权链接、授权店铺�
 | `alibaba1688/orderPreview` | 中 | 是 | 预览商品、运费、优惠和地址 |
 | `alibaba1688/createOrder` | 高 | 是 | 创建订单 |
 | `alibaba1688/paymentUrl` | 高 | 是 | 获取手动支付链接 |
+| `alibaba1688/orderList` | 低 | 是 | 分页查询授权范围订单，可单独查历史表 |
+| `alibaba1688/orderDetail` | 低 | 是 | 按字符串订单号查商品、金额和履约详情 |
 | `alibaba1688/orderStatus` | 低 | 是 | 查询订单状态 |
 | `alibaba1688/logistics` | 低 | 是 | 查询物流摘要 |
 | `alibaba1688/logisticsTrace` | 低 | 是 | 查询物流轨迹 |
@@ -39,11 +41,12 @@ description: 1688采购全流程技能。用于1688授权链接、授权店铺�
 
 ## MCP Call Contract
 
-`toolName` 必须使用上表精确值，区分大小写且没有前导 `/`。原请求对象直接放在 `arguments`，不要增加 `body`、`params`、`data` 或另一层 `arguments`。
+`toolName` 必须使用上表精确值，区分大小写且没有前导 `/`。外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。原请求对象直接放在 `arguments`，不要增加 `body`、`params`、`data` 或另一层 `arguments`。
 
 ```json
 {
   "toolName": "alibaba1688/sku",
+  "requestMode": "skill",
   "arguments": {"offerId":"1234567890123456789"}
 }
 ```
@@ -72,9 +75,9 @@ text JSON 只解析一次。先处理 MCP 连接、工具、schema 和 `isError`
 2. 无有效授权时调用 `alibaba1688/authorizeUrl`，让用户手动完成 OAuth，再复查授权状态。
 3. 按需调用 `sku` 与 `receiveAddressList`，再调用 `orderPreview`。
 4. 展示商品、规格、数量、单价、运费、地址、订单总额和警告。预览失败、金额为 0 或关键列表为空时停止。
-5. 单独确认后调用 `createOrder`；成功不表示用户同意获取支付链接。
+5. 单独确认后调用 `createOrder`，检查每个 `orderList` 子项并保留所有确认成功的字符串订单号。部分成功时停止，获取支付链接须另行确认。
 6. 再次单独确认后调用 `paymentUrl`，只把链接交给用户手动打开，不自动支付。
-7. 按用户请求调用订单状态、物流摘要和物流轨迹；不主动轮询。
+7. 根据用户请求选择订单列表、详情、状态、物流摘要或物流轨迹。列表与详情包含当前授权允许查询的 1688 直接下单订单。
 8. 取消前先查状态，确认收货前核对具体订单；两项分别确认，均不自动重试。
 9. 开票先调用 `invoiceAmount`，将逐单 `amount` 以分为单位原样传递；确认发票信息后才调用 `invoiceApply`。
 

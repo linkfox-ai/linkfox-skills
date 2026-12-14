@@ -2,11 +2,11 @@
 name: linkfox-wb-echotik-tiktok
 display_name: LinkFox EchoTik TikTok选品
 display_name_en: LinkFox EchoTik TikTok Product Selection
-description: 面向 TikTok Shop 的商品、店铺与带货视频数据选品分析能力，支持发现、筛选、对比和追踪重点对象。
-description_zh: 面向 TikTok Shop 选品与竞品研究，按市场、销量、GMV、价格、佣金、店铺、达人带货视频和时间榜单发现机会，并对已知商品、店铺或视频做批量详情对比、关联内容分析和视频地址解析。覆盖 16 个 TikTok Shop 市场；需要发现对象时使用搜索/榜单，需要已知 ID 或 URL 时使用详情查询。触发词包括 TikTok 选品、商品搜索、爆品/新品排行、店铺分析、带货视频、视频排行、商品或视频详情、TikTok 视频下载、EchoTik 数据等。完整参数与 MCP 调用见 references/。
+description: 面向 TikTok Shop 的商品、店铺、类目、达人与带货视频数据选品分析能力，支持发现、筛选、对比和追踪重点对象。
+description_zh: 面向 TikTok Shop 选品与竞品研究，按市场、销量、GMV、价格、佣金、店铺、达人带货视频和时间榜单发现机会，并对已知商品、店铺或视频做批量详情对比、关联内容分析和视频地址解析。覆盖 16 个 TikTok Shop 市场；需要发现对象时使用搜索/榜单，需要已知 ID 或 URL 时使用详情查询。触发词包括 TikTok 选品、商品搜索、爆品/新品排行、店铺分析、带货视频、视频排行、商品或视频详情、类目趋势、达人画像、TikTok 视频下载、EchoTik 数据等。完整参数与 MCP 调用见 references/。
 description_en: TikTok Shop product-selection and competitive-research capability for discovering and comparing products, stores, and shoppable videos by marketplace, sales, GMV, price, commission, creator activity, and time-based rankings. It also retrieves batch details for known product/store/video IDs or URLs, analyzes product-linked videos, and resolves playable or downloadable TikTok video addresses. Covers 16 TikTok Shop markets; use search and ranking operations for discovery and detail operations for known IDs or URLs. Triggered by TikTok product research, product/store/video rankings, shoppable-video analysis, product or video detail lookup, TikTok video download, and EchoTik data requests. Full parameters and MCP calls are in references/.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.4
 author: Linkfox
 ---
 
@@ -22,7 +22,7 @@ author: Linkfox
 
 面向 TikTok Shop 选品、竞品拆解与带货内容研究：先按市场和指标发现商品、新品、店铺或视频，再用已知 ID/URL 获取详情并进行可核验的横向对比。结果包括销量、GMV、价格、评分、佣金、达人/视频/直播覆盖，以及视频播放与转化指标；必要时还可解析指定 TikTok 视频的播放、封面和下载地址。
 
-本能力覆盖 11 个子能力、11 个 API operation，支持 US、ID、TH、PH、MY、VN、GB、MX、SG、SA、BR、ES、JP、DE、IT、FR 共 16 个市场。每个子能力的完整参数、响应字段、错误码和特殊规则归档在对应 `references/<子能力标识>.md`；`scripts/response_io.py` 只负责可选的本地响应保存与读取。
+本能力覆盖 13 个子能力、18 个 API operation，支持 US、ID、TH、PH、MY、VN、GB、MX、SG、SA、BR、ES、JP、DE、IT、FR 共 16 个市场。每个子能力的完整参数、响应字段、错误码和特殊规则归档在对应 `references/<子能力标识>.md`；`scripts/response_io.py` 只负责可选的本地响应保存与读取。
 
 ## 能力边界
 
@@ -36,6 +36,8 @@ author: Linkfox
 - **商品关联视频分析**：使用 `linkfox-echotik-product-video` 根据 `productId` 查看关联带货视频，比较播放、互动、销量和 GMV，并支持达人和时间范围过滤。
 - **已知视频详情与素材地址**：使用 `linkfox-echotik-batch-video-detail` 按视频 ID/URL 批量获取表现详情；使用 `linkfox-echotik-get-video-download-url` 将一个 TikTok 视频链接解析为无水印/含水印下载地址、播放地址和封面地址。
 - **数据交付与审计**：MCP 不会自动提供旧脚本的响应落盘、摘要或 24 小时缓存。需要长期复核时，将单次解析后的业务 JSON 交给 `scripts/response_io.py save` 保存，再用 `read` 按字段读取。
+
+- **类目与达人洞察**：按语言浏览一至三级类目，查询一级类目大盘和按日趋势。已知账号可取批量达人画像或按单个达人 ID 查历史趋势。
 
 ### 边界与限制
 
@@ -65,40 +67,47 @@ author: Linkfox
 
 选择时先判断用户是否提供了“已知对象”：没有 ID/URL 时优先发现型接口；有商品/店铺/视频 ID 或 URL 时优先详情型接口。再根据是否需要自由筛选、固定日期榜单、单店/单品范围和输出成本选择；多个 operation 都能满足时，向用户说明差异、默认推荐最贴合者，并让用户决定是否继续产生额外调用。
 
+- 查类目层级、一级类目大盘或销量/GMV 趋势时，精确选择对应 `echotik/category/*` 操作。查已知达人用 `echotik/influencer/detail`，需要一个达人的近 180 天内趋势时用 `echotik/influencer/trend`。
+
 ## 业务需求路由速查
 
-| 子能力 | reference | 原 endpoint | 精确 `toolName` | 本地辅助 |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` |
 |---|---|---|---|---|
-| `linkfox-echotik-list-new-product-rank` | `references/linkfox-echotik-list-new-product-rank.md` | `/echotik/listNewProductRank` | `echotik/listNewProductRank` | `response_io.py` |
-| `linkfox-echotik-list-product` | `references/linkfox-echotik-list-product.md` | `/echotik/listProduct` | `echotik/listProduct` | `response_io.py` |
-| `linkfox-echotik-list-seller` | `references/linkfox-echotik-list-seller.md` | `/echotik/listSeller` | `echotik/listSeller` | `response_io.py` |
-| `linkfox-echotik-list-seller-product` | `references/linkfox-echotik-list-seller-product.md` | `/echotik/listSellerProduct` | `echotik/listSellerProduct` | `response_io.py` |
-| `linkfox-echotik-seller-detail` | `references/linkfox-echotik-seller-detail.md` | `/echotik/sellerDetail` | `echotik/sellerDetail` | `response_io.py` |
-| `linkfox-echotik-list-video` | `references/linkfox-echotik-list-video.md` | `/echotik/listVideo` | `echotik/listVideo` | `response_io.py` |
-| `linkfox-echotik-list-video-rank` | `references/linkfox-echotik-list-video-rank.md` | `/echotik/listVideoRank` | `echotik/listVideoRank` | `response_io.py` |
-| `linkfox-echotik-batch-video-detail` | `references/linkfox-echotik-batch-video-detail.md` | `/echotik/batchVideoDetail` | `echotik/batchVideoDetail` | `response_io.py` |
-| `linkfox-echotik-product-video` | `references/linkfox-echotik-product-video.md` | `/echotik/listProductVideo` | `echotik/listProductVideo` | `response_io.py` |
-| `linkfox-echotik-batch-product-detail` | `references/linkfox-echotik-batch-product-detail.md` | `/echotik/batchProductDetail` | `echotik/batchProductDetail` | `response_io.py` |
-| `linkfox-echotik-get-video-download-url` | `references/linkfox-echotik-get-video-download-url.md` | `/echotik/getVideoDownloadUrl` | `echotik/getVideoDownloadUrl` | `response_io.py` |
+| `linkfox-echotik-list-new-product-rank` | 指定日期新品榜 | `references/linkfox-echotik-list-new-product-rank.md` | `/echotik/listNewProductRank` | `echotik/listNewProductRank` |
+| `linkfox-echotik-list-product` | 商品检索 | `references/linkfox-echotik-list-product.md` | `/echotik/listProduct` | `echotik/listProduct` |
+| `linkfox-echotik-list-seller` | 店铺检索 | `references/linkfox-echotik-list-seller.md` | `/echotik/listSeller` | `echotik/listSeller` |
+| `linkfox-echotik-list-seller-product` | 店铺商品盘点 | `references/linkfox-echotik-list-seller-product.md` | `/echotik/listSellerProduct` | `echotik/listSellerProduct` |
+| `linkfox-echotik-seller-detail` | 单店经营画像 | `references/linkfox-echotik-seller-detail.md` | `/echotik/sellerDetail` | `echotik/sellerDetail` |
+| `linkfox-echotik-list-video` | 视频筛选 | `references/linkfox-echotik-list-video.md` | `/echotik/listVideo` | `echotik/listVideo` |
+| `linkfox-echotik-list-video-rank` | 视频榜单 | `references/linkfox-echotik-list-video-rank.md` | `/echotik/listVideoRank` | `echotik/listVideoRank` |
+| `linkfox-echotik-batch-video-detail` | 批量视频详情 | `references/linkfox-echotik-batch-video-detail.md` | `/echotik/batchVideoDetail` | `echotik/batchVideoDetail` |
+| `linkfox-echotik-product-video` | 商品关联视频 | `references/linkfox-echotik-product-video.md` | `/echotik/listProductVideo` | `echotik/listProductVideo` |
+| `linkfox-echotik-batch-product-detail` | 批量商品详情 | `references/linkfox-echotik-batch-product-detail.md` | `/echotik/batchProductDetail` | `echotik/batchProductDetail` |
+| `linkfox-echotik-get-video-download-url` | 获取视频播放与下载地址 | `references/linkfox-echotik-get-video-download-url.md` | `/echotik/getVideoDownloadUrl` | `echotik/getVideoDownloadUrl` |
+| `linkfox-echotik-category` | 一级类目目录 | [参数和响应](references/linkfox-echotik-category.md) | `/echotik/category/l1` | `echotik/category/l1` |
+| `linkfox-echotik-category` | 二级类目目录 | [参数和响应](references/linkfox-echotik-category.md) | `/echotik/category/l2` | `echotik/category/l2` |
+| `linkfox-echotik-category` | 三级类目目录 | [参数和响应](references/linkfox-echotik-category.md) | `/echotik/category/l3` | `echotik/category/l3` |
+| `linkfox-echotik-category` | 一级类目大盘 | [参数和响应](references/linkfox-echotik-category.md) | `/echotik/category/detail` | `echotik/category/detail` |
+| `linkfox-echotik-category` | 类目销量与 GMV 趋势 | [参数和响应](references/linkfox-echotik-category.md) | `/echotik/category/trend` | `echotik/category/trend` |
+| `linkfox-echotik-influencer` | 批量达人画像 | [参数和响应](references/linkfox-echotik-influencer.md) | `/echotik/influencer/detail` | `echotik/influencer/detail` |
+| `linkfox-echotik-influencer` | 单个达人历史趋势 | [参数和响应](references/linkfox-echotik-influencer.md) | `/echotik/influencer/trend` | `echotik/influencer/trend` |
 
-## MCP 调用
+## MCP 调用方式
 
-- MCP server：`LinkFox`
+- MCP server：`LinkFox`，调用 `LinkFox.proxy_call`。
 - 唯一工具：`proxy_call`
 - 调用参数：`toolName` 使用上表 endpoint 去掉前导 `/` 的精确值；`arguments` 直接使用对应 reference 的请求参数对象。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - `toolName` 区分大小写；禁止额外包裹 `body`、`params`、`data` 或另一层 `arguments`。
 - WorkBuddy 自动注入 Authorization；禁止传入 headers、API Key、token、JWT、手机号或其他凭证。
 - 禁止通过旧脚本、`urllib`、`requests`、`httpx` 或其他方式直连工具网关；MCP 缺失时不得 HTTP fallback。
 - 同一任务相同 `toolName + arguments` 只调用一次。收费调用失败、空结果或结果不理想时不得自动换参数、翻页或重试。
 - 先检查 MCP schema 与 `isError`；代理成功后读取 text/structured content，text 为 JSON 字符串时只解析一次，再检查下游 `errcode` / `errorCode` / `code` 与 `errmsg` / `msg`。
-- MCP 不提供旧脚本的 24 小时缓存、自动响应落盘或 stdout 摘要。需要保存时使用 `response_io.py save`，但仍以同一任务调用记录防止重复收费。
+- MCP 不提供旧脚本的 24 小时缓存、自动响应落盘或 stdout 摘要。需要保存时使用 `scripts/response_io.py save`，但仍以同一任务调用记录防止重复收费。
 - 完整参数、响应、成本和展示限制见对应 reference；`pageNum` 从 1 开始，`pageSize` 规则以具体 operation 为准。
 
 配置：
 
-```json
-{"mcpServers":{"LinkFox":{"type":"streamableHttp","url":"https://mcp-tool-gateway.linkfox.com/mcp/any-tool"}}}
-```
 
 ## 使用示例
 
@@ -239,6 +248,20 @@ author: Linkfox
 
 调用 `echotik/getVideoDownloadUrl`。优先展示 `noWatermarkDownloadUrl`，其次是 `downloadUrl`；两者均缺失时只能提供 `playUrl` 预览，并展示 `coverUrl`/`dynamicCoverUrl`。地址可能过期，应提示及时使用；不要把视频地址解析当成视频发现或视频表现分析。
 
+### 类目与达人
+
+从对应 [类目参考](references/linkfox-echotik-category.md) 或 [达人参考](references/linkfox-echotik-influencer.md) 选择端点。示例分别列一级类目和按账号取达人画像：
+
+```json
+{"toolName":"echotik/category/l1","requestMode":"skill","arguments":{"language":"zh-CN"}}
+```
+
+```json
+{"toolName":"echotik/influencer/detail","requestMode":"skill","arguments":{"uniqueIds":["example_creator"]}}
+```
+
+类目趋势与达人趋势按用户时段读取单页，展示日期、地区及真实返回的指标。达人详情只接受一种 ID 类型，每次最多 10 个；金额或计数缺失时不补零。
+
 ## 展示规则
 
 1. **先说明查询上下文**：展示 operation 对应的市场、日期/榜单周期、筛选条件、当前页与 `total`；市场未指定时，适用接口可使用 US，`region` 必填接口不能省略。
@@ -255,6 +278,33 @@ author: Linkfox
 ## 解决认证和积分问题
 
 发生异常时读取 `references/onboarding.md`：MCP 缺失时停止并提示配置；MCP 连接 401 按 WorkBuddy 自动授权链路异常处理；代理成功后的下游 401、402、403 与其他业务错误分别处理。不得要求或接收用户手工提供 Authorization、API Key、token、JWT 或手机号，不得自动购买套餐、支付或轮询订单。
+
+### 核对当前连接和已有材料
+
+本轮需要在线数据时，先检查当前会话可用的工具。支持工具发现的会话先按 LinkFox 和 proxy_call 查找；会话已提供工具时直接按对应 reference 调用。仅凭资源列表为空无法判断工具是否可用。如果会话提供连接引导，优先使用该引导，连接成功后从原任务尚未完成的步骤继续。用户跳过授权或工具确实不可用时，指出停在哪一步，并给出 [LinkFox 连接说明](references/onboarding.md)。
+
+将实际返回、用户提供的已有材料和待执行操作分别标明来源。对于超时或没有回执的调用，说明结果待核实。费用按回执中的 costToken 或实际账单填写；回执缺失就标明费用未知。用户已提供可读的文件或截图时，当轮提取可核实内容；没有真实记录时说明缺哪份材料以及从哪里取得。不要把示例、空表或待发请求记为已取得的数据。
+
+### 从真实商品命中接续到 90 天详情和带货视频
+
+1. 通过[商品搜索](references/linkfox-echotik-list-product.md)的 echotik/listProduct 使用用户指定的市场、关键词、日期、销量和排序条件。按用户要求取候选，保留真实 productId 字符串和标题。若用户已给出 ID 或相应导出，可从对应步骤继续。
+2. 用[商品批量详情](references/linkfox-echotik-batch-product-detail.md)的 echotik/batchProductDetail 查询这些 ID，以 productId 对齐。90 天销量与 GMV 分别读取 totalSale90dCnt、totalSaleGmv90dAmt，金额单位以该数据源为准。缺 90 天指标时保留其他已取得字段并注明观察窗口，不用累计量或月销量换算。
+3. 对用户指定的商品，用[商品关联视频](references/linkfox-echotik-product-video.md)的 echotik/listProductVideo 读取视频，以 productId 关联，以 videoId 去重，采用返回的 officialUrl、发布日期和表现指标。只有数据中存在对应字段时，才比较视频与商品的销售表现。分页和可能增加费用的后续操作遵守原调用限制。
+4. 若连接器中途不可用，先交付已经取得的商品或视频。检查当前附件中的 EchoTik 商品清单、详情及商品关联视频导出；若用户提供了可读取的 EchoTik 报表页面，在现有访问权限内核对该页可见数据。按上述字段筛选和关联，标出文件或页面、市场、窗口和缺失项。只有商品链接时可交付该链接及页面上可核对的商品信息；公开页未展示的 90 天 GMV、销量或归因不能推算。若无任何实据，请用户恢复 LinkFox 或提供具体缺少的那份导出，保留已有 ID，不让用户重做已完成的查询。
+
+### 多项请求的取数范围与交付
+
+开始前核对本会话能否访问 LinkFox.proxy_call，并清点用户已给出的榜单、商品详情和历史导出。逐项区分需要重新查询的内容以及已有文件足以核对的内容。一次请求既含在线榜单又含本地文件时，即使其中一项缺数据，也要先处理证据齐全的部分。
+
+- **指定市场的商品前三名与趋势**。已有搜索操作使用 region、关键词、productSortField=5（近30天销量）及降序取数；单项和批量详情用真实 productId。只有排序、市场和商品范围均满足时才能称“榜单前三”。只有部分导出就写“该导出中的前三”，标明覆盖条数。7、30、90天销量用 totalSale7dCnt、totalSale30dCnt、totalSale90dCnt，对应 GMV 用 totalSaleGmv7dAmt、totalSaleGmv30dAmt、totalSaleGmv90dAmt。只在窗口截至同日、同口径且字段齐全时，可按用户要求比较各窗口日均，或用(30天累计−7天累计)/23比较此前23天的日均；预测需标注区间、假设及缺失项。多个嵌套窗口不能相加，也不能当作独立月份。
+- **英国带货视频榜**。按[视频榜单](references/linkfox-echotik-list-video-rank.md)的 echotik/listVideoRank，region=GB；用户按视频销量排名时使用 videoRankField=2，日期和日/周/月榜按所问周期。不要用某个商品关联视频清单代替全站榜单。已有相同站点、日期、榜种和排序的真实榜单导出时，按榜内次序交付实际视频、对应指标和来源；只有公开视频链接时只核对可见事实。
+- **美国新品榜第一页与导出批次重叠**。从[新品榜](references/linkfox-echotik-list-new-product-rank.md)获取给定日期、region=US、pageNum=1 的实际结果，或使用同条件的已有榜单。该端点返回的 asin 表示 TikTok 商品 ID，其他商品端点常返回 productId。先确认市场及快照范围、把 ID 作为文本保存，再对比，禁止截短或用标题猜测匹配。需要对齐本地 CSV 时按下节执行。
+
+### 对实际导出计算重叠
+
+在技能根目录执行 `python scripts/compare_product_exports.py "<新品榜第一页.csv>" "<第一批商品.csv>" "<第二批商品.csv>"`。需要时用 `--rank-column` 和 `--export-column` 指定已经核实的商品 ID 列。原始 JSON 可按包内 response_io.py 的 read 功能提取真实商品行并导出 CSV。输入文件均用 UTF-8，保留完整 ID。工具返回每批行数、去重数量、按原榜次序排列的交集、榜单未命中项和仅在导出集合中的数量。交付时附榜单日期、市场、页面及文件来源。
+
+只有两批商品文件、缺指定榜单时，可在两批均含同口径 ID 的前提下，用第一批作为对照文件并选择对应列，实际算出两批自身的交集，标题明确写“两个导出批次的重叠”。指定新品榜与导出的重叠另列为待核对，不能写成零。Excel 科学计数法、空 ID 或列语义不确定时，先标出问题行，向用户要保留完整 ID 的原始数据。
 
 ## 积分消耗说明
 

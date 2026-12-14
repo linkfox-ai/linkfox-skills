@@ -2,6 +2,10 @@
 
 配置域名与生成网关独立。普通场景使用动态完整目录；能力用于介绍、选择，生成前不执行通用能力校验，已提供的请求值不强制改写。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -118,7 +122,7 @@
 ### curl 示例
 
 ```bash
-curl -sS --max-time 5 "${LINKFOX_AI_API_URL:-https://ai-api.linkfox.com}/image/video/model/config/list?bizType=88" \
+curl -H 'REQUEST_MODE: skill' -sS --max-time 5 "${LINKFOX_AI_API_URL:-https://ai-api.linkfox.com}/image/video/model/config/list?bizType=88" \
   -H "Referer: https://wiki.linkfox.com/" \
   -H "User-Agent: LinkFox-Skill/2.0"
 ```

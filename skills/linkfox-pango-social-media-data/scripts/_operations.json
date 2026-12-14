@@ -1,0 +1,304 @@
+{
+  "facebook/comments": {
+    "path": "/pangolinfo/social/facebook/comments",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "cursor": {"type": ["string", "null"]},
+      "sort": {"type": "string", "enum": ["top", "new"]},
+      "commentId": {"type": "string", "minLength": 1, "pattern": "\\S"}
+    }
+  },
+  "facebook/home": {
+    "path": "/pangolinfo/social/facebook/home",
+    "options": {
+      "includeTransparency": {"type": "boolean"}
+    }
+  },
+  "facebook/post": {
+    "path": "/pangolinfo/social/facebook/post",
+    "options": {}
+  },
+  "facebook/search": {
+    "path": "/pangolinfo/social/facebook/search",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "cursor": {"type": ["string", "null"]},
+      "sort": {"type": "string", "enum": ["relevance", "recent"]},
+      "timeRange": {"type": "string", "enum": ["all", "day", "week", "month"]}
+    }
+  },
+  "facebook/stats": {
+    "path": "/pangolinfo/social/facebook/stats",
+    "options": {}
+  },
+  "instagram/comments": {
+    "path": "/pangolinfo/social/instagram/comments",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "cursor": {"type": ["string", "null"]}
+    }
+  },
+  "instagram/home": {
+    "path": "/pangolinfo/social/instagram/home",
+    "options": {}
+  },
+  "instagram/post": {
+    "path": "/pangolinfo/social/instagram/post",
+    "options": {}
+  },
+  "instagram/search": {
+    "path": "/pangolinfo/social/instagram/search",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "cursor": {"type": ["string", "null"]}
+    }
+  },
+  "instagram/stats": {
+    "path": "/pangolinfo/social/instagram/stats",
+    "options": {}
+  },
+  "instagram/works": {
+    "path": "/pangolinfo/social/instagram/works",
+    "options": {
+      "cursor": {"type": ["string", "null"]}
+    }
+  },
+  "naver-cafe/posts": {
+    "path": "/pangolinfo/social/naver-cafe/posts",
+    "fields": {
+      "country": {"type": "string", "pattern": "^[Kk][Rr]$"},
+      "keyword": {"type": "string", "minLength": 1, "maxLength": 100},
+      "page": {"type": "integer", "minimum": 1, "maximum": 1020},
+      "pageSize": {"type": "integer", "minimum": 1, "maximum": 30},
+      "includeComments": {"type": "boolean"},
+      "commentPage": {"type": "integer", "minimum": 1, "maximum": 20},
+      "commentPageSize": {"type": "integer", "enum": [20, 100]},
+      "commentPages": {"type": "integer", "minimum": 1, "maximum": 20},
+      "includeNative": {"type": "boolean"},
+      "refresh": {"type": "boolean"},
+      "allowStale": {"type": "boolean"}
+    },
+    "required": ["country", "keyword"]
+  },
+  "pinterest/comments": {
+    "path": "/pangolinfo/social/pinterest/comments",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "cursor": {"type": ["string", "null"]}
+    }
+  },
+  "pinterest/home": {
+    "path": "/pangolinfo/social/pinterest/home",
+    "options": {}
+  },
+  "pinterest/post": {
+    "path": "/pangolinfo/social/pinterest/post",
+    "options": {}
+  },
+  "pinterest/stats": {
+    "path": "/pangolinfo/social/pinterest/stats",
+    "options": {}
+  },
+  "reddit/comments": {
+    "path": "/pangolinfo/social/reddit/comments",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "cursor": {"type": ["string", "null"]},
+      "sort": {"type": "string"},
+      "commentId": {"type": "string", "minLength": 1, "pattern": "\\S"}
+    }
+  },
+  "reddit/community": {
+    "path": "/pangolinfo/social/reddit/community",
+    "options": {
+      "sort": {"type": "string", "enum": ["hot", "new", "top", "rising", "controversial"]},
+      "t": {"type": "string", "enum": ["hour", "day", "week", "month", "year", "all"]},
+      "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+      "after": {"type": ["string", "null"]},
+      "includeCommunity": {"type": "boolean"}
+    }
+  },
+  "reddit/home": {
+    "path": "/pangolinfo/social/reddit/home",
+    "options": {
+      "tab": {"type": "string", "enum": ["submitted", "comments", "overview"]}
+    }
+  },
+  "reddit/post": {
+    "path": "/pangolinfo/social/reddit/post",
+    "options": {
+      "includeCommunity": {"type": "boolean"}
+    }
+  },
+  "reddit/search": {
+    "path": "/pangolinfo/social/reddit/search",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "subreddit": {"type": "string"},
+      "sort": {"type": "string"},
+      "t": {"type": "string"},
+      "includeOver18": {"type": "boolean"},
+      "after": {"type": ["string", "null"]},
+      "since": {"anyOf": [{"type": "string"}, {"type": "number"}]},
+      "until": {"anyOf": [{"type": "string"}, {"type": "number"}]}
+    }
+  },
+  "reddit/stats": {
+    "path": "/pangolinfo/social/reddit/stats",
+    "options": {}
+  },
+  "reddit/works": {
+    "path": "/pangolinfo/social/reddit/works",
+    "options": {
+      "tab": {"type": "string", "enum": ["submitted", "comments", "overview"]},
+      "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+      "after": {"type": ["string", "null"]}
+    }
+  },
+  "threads/home": {
+    "path": "/pangolinfo/social/threads/home",
+    "options": {}
+  },
+  "threads/post": {
+    "path": "/pangolinfo/social/threads/post",
+    "options": {}
+  },
+  "threads/stats": {
+    "path": "/pangolinfo/social/threads/stats",
+    "options": {}
+  },
+  "tiktok/comments": {
+    "path": "/pangolinfo/social/tiktok/comments",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "cursor": {"type": "string"},
+      "commentId": {"type": "string", "minLength": 1, "pattern": "\\S"}
+    }
+  },
+  "tiktok/home": {
+    "path": "/pangolinfo/social/tiktok/home",
+    "options": {}
+  },
+  "tiktok/post": {
+    "path": "/pangolinfo/social/tiktok/post",
+    "options": {}
+  },
+  "tiktok/search": {
+    "path": "/pangolinfo/social/tiktok/search",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "type": {"type": "string", "enum": ["video", "user"]},
+      "cursor": {"type": "string"}
+    }
+  },
+  "tiktok/stats": {
+    "path": "/pangolinfo/social/tiktok/stats",
+    "options": {}
+  },
+  "tiktok/transcript": {
+    "path": "/pangolinfo/social/tiktok/transcript",
+    "options": {
+      "lang": {"type": "string"}
+    }
+  },
+  "tiktok/works": {
+    "path": "/pangolinfo/social/tiktok/works",
+    "options": {
+      "secUid": {"type": "string"},
+      "cursor": {"type": "string"}
+    }
+  },
+  "trustpilot/comments": {
+    "path": "/pangolinfo/social/trustpilot/comments",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "cursor": {"type": ["string", "null"]},
+      "sort": {"type": "string"},
+      "languages": {"type": "string"},
+      "stars": {"type": "integer", "minimum": 1, "maximum": 5},
+      "date": {"type": "string", "enum": ["last30days", "last3months", "last6months", "last12months"]},
+      "topics": {"oneOf": [{"type": "array", "items": {"type": "string"}, "maxItems": 10}, {"type": "string"}]}
+    }
+  },
+  "trustpilot/post": {
+    "path": "/pangolinfo/social/trustpilot/post",
+    "options": {
+      "includeTopics": {"type": "boolean"}
+    }
+  },
+  "trustpilot/search": {
+    "path": "/pangolinfo/social/trustpilot/search",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "cursor": {"type": ["string", "null"]},
+      "semantic": {"type": "boolean"}
+    }
+  },
+  "x/home": {
+    "path": "/pangolinfo/social/x/home",
+    "options": {}
+  },
+  "x/post": {
+    "path": "/pangolinfo/social/x/post",
+    "options": {}
+  },
+  "x/stats": {
+    "path": "/pangolinfo/social/x/stats",
+    "options": {}
+  },
+  "x/works": {
+    "path": "/pangolinfo/social/x/works",
+    "options": {
+      "cursor": {"type": "string"}
+    }
+  },
+  "youtube/comments": {
+    "path": "/pangolinfo/social/youtube/comments",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "cursor": {"type": ["string", "null"]},
+      "sort": {"type": "string", "enum": ["top", "new"]},
+      "commentId": {"type": "string", "minLength": 1, "pattern": "\\S"}
+    }
+  },
+  "youtube/home": {
+    "path": "/pangolinfo/social/youtube/home",
+    "options": {
+      "tab": {"type": "string", "enum": ["videos", "shorts", "streams", "playlists", "featured", "home"]},
+      "includeAbout": {"type": "boolean"},
+      "includeFeatured": {"type": "boolean"}
+    }
+  },
+  "youtube/post": {
+    "path": "/pangolinfo/social/youtube/post",
+    "options": {
+      "includeFormats": {"type": "boolean"}
+    }
+  },
+  "youtube/search": {
+    "path": "/pangolinfo/social/youtube/search",
+    "options": {
+      "maxPages": {"type": "integer", "minimum": 1, "maximum": 5},
+      "type": {"type": "string", "enum": ["video", "channel"]},
+      "params": {"type": "string"},
+      "cursor": {"type": ["string", "null"]}
+    }
+  },
+  "youtube/stats": {
+    "path": "/pangolinfo/social/youtube/stats",
+    "options": {}
+  },
+  "youtube/transcript": {
+    "path": "/pangolinfo/social/youtube/transcript",
+    "options": {
+      "lang": {"type": "string"}
+    }
+  },
+  "youtube/works": {
+    "path": "/pangolinfo/social/youtube/works",
+    "options": {
+      "tab": {"type": "string", "enum": ["videos", "shorts", "streams", "playlists", "featured", "home"]},
+      "cursor": {"type": ["string", "null"]}
+    }
+  }
+}

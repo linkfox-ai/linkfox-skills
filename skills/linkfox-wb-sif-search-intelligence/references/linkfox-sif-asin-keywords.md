@@ -81,7 +81,7 @@ Default marketplace is **US**. Use US when the user does not specify a marketpla
 - **MCP Server**：`LinkFox`
 - **唯一工具**：`proxy_call`
 - **精确 toolName**：`sif/asinKeywords`
-- **响应字段来源**：`skills/linkfox-sif-asin-keywords/references/api.md`；只从该文件的响应章节核对字段。
+- **响应字段来源**：本文件下方的「API 参考（完整归档）→ 响应结构」章节；只从该响应章节核对字段。
 - **arguments**：直接使用本 reference 的请求参数对象，不包裹 `body`、`params` 或 `data`。
 - **自动授权**：WorkBuddy 自动注入授权上下文；禁止传 `headers`、`Authorization`、API Key、token、JWT 或手机号。
 - **响应处理**：text JSON 只解析一次；先处理 MCP/代理错误，再处理下游 `code`/`errcode` 与消息字段。
@@ -89,7 +89,7 @@ Default marketplace is **US**. Use US when the user does not specify a marketpla
 - **本地能力变化**：旧脚本的 24 小时缓存、自动落盘、会话索引和 stdout 摘要不属于 MCP 能力，迁移后不再承诺。
 
 ```json
-{"toolName":"sif/asinKeywords","arguments":{"asin":"B0XXXXXXXX","country":"US"}}
+{"toolName":"sif/asinKeywords","requestMode": "skill","arguments":{"asin":"B0XXXXXXXX","country":"US"}}
 ```
 
 ## 解决认证和积分问题
@@ -279,6 +279,7 @@ Call the feedback API as specified in `linkfox-sif-asin-keywords.md`. Do not int
 - **MCP Server**：`LinkFox`
 - **唯一工具**：`proxy_call`
 - **精确 toolName**：`sif/asinKeywords`
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **arguments**：下方请求参数对象直接作为 `arguments`，不传认证字段，不额外包裹。
 - **解析与失败**：text JSON 只解析一次；区分 MCP/代理错误与下游业务错误；禁止 HTTP fallback 和自动重复计费调用。
 
@@ -357,8 +358,8 @@ POST Body（JSON）：
 | errcode | 含义 | 处理建议 |
 |---------|------|----------|
 | 200 | 成功 | 正常解析业务字段 |
-| 401 | 认证失败 | HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。|
-| 402 | 积分不足 | HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。|
+| 401 | 认证失败 | HTTP 401 或 authorized error：按[主文档中的认证和积分说明](../SKILL.md#解决认证和积分问题)处理。|
+| 402 | 积分不足 | HTTP 402：按[主文档中的认证和积分说明](../SKILL.md#解决认证和积分问题)处理。|
 | 其他非200值 | 业务异常 | 参考 `errmsg` 字段获取具体错误原因 |
 
 错误响应示例：
@@ -373,7 +374,7 @@ POST Body（JSON）：
 ## MCP 示例
 
 ```json
-{"toolName":"sif/asinKeywords","arguments":{"asin":"B0XXXXXXXX","country":"US","keyword":"charger","conditions":"nfPosition,isPurchaseKw","pageSize":50}}
+{"toolName":"sif/asinKeywords","requestMode": "skill","arguments":{"asin":"B0XXXXXXXX","country":"US","keyword":"charger","conditions":"nfPosition,isPurchaseKw","pageSize":50}}
 ```
 
 ## Feedback API

@@ -8,8 +8,10 @@ WorkBuddy 自动注入 Authorization；禁止传 `headers`、API Key、token、J
 
 请求：`region`（NA/EU/FE，必填）、`sellerName`（非空，必填）。
 
+外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ```json
-{"toolName":"spApi/authorizeUrl","arguments":{"region":"NA","sellerName":"My Store"}}
+{"toolName":"spApi/authorizeUrl","requestMode": "skill","arguments":{"region":"NA","sellerName":"My Store"}}
 ```
 
 | 字段路径 | 类型 | 说明 |
@@ -19,7 +21,7 @@ WorkBuddy 自动注入 Authorization；禁止传 `headers`、API Key、token、J
 ### `spApi/authorizedStores`
 
 ```json
-{"toolName":"spApi/authorizedStores","arguments":{}}
+{"toolName":"spApi/authorizedStores","requestMode": "skill","arguments":{}}
 ```
 
 | 字段路径 | 类型 | 说明 |
@@ -35,7 +37,7 @@ WorkBuddy 自动注入 Authorization；禁止传 `headers`、API Key、token、J
 请求：`sellerId` 必填，`region` 可选。
 
 ```json
-{"toolName":"spApi/refreshToken","arguments":{"sellerId":"A1234567890","region":"NA"}}
+{"toolName":"spApi/refreshToken","requestMode": "skill","arguments":{"sellerId":"A1234567890","region":"NA"}}
 ```
 
 | 字段路径 | 类型 | 说明 |
@@ -49,7 +51,7 @@ WorkBuddy 自动注入 Authorization；禁止传 `headers`、API Key、token、J
 请求：`sellerId`、`region` 均必填。只检查授权状态，不返回或提供下游 raw token。
 
 ```json
-{"toolName":"spApi/storeTokens","arguments":{"sellerId":"A1234567890","region":"NA"}}
+{"toolName":"spApi/storeTokens","requestMode": "skill","arguments":{"sellerId":"A1234567890","region":"NA"}}
 ```
 
 | 字段路径 | 类型 | 说明 |
@@ -66,7 +68,7 @@ WorkBuddy 自动注入 Authorization；禁止传 `headers`、API Key、token、J
 这是高风险写操作。调用前确认 `sellerId + region`；只解除 LinkFox 本地绑定，Amazon Seller Central 侧需卖家手动 Disable authorization。
 
 ```json
-{"toolName":"spApi/cancelAuthorization","arguments":{"sellerId":"A1234567890","region":"NA"}}
+{"toolName":"spApi/cancelAuthorization","requestMode": "skill","arguments":{"sellerId":"A1234567890","region":"NA"}}
 ```
 
 | 字段路径 | 类型 | 说明 |
@@ -81,7 +83,7 @@ WorkBuddy 自动注入 Authorization；禁止传 `headers`、API Key、token、J
 | `remainingBindings` | number | 剩余绑定数；为 0 时本地主记录标记 REVOKED |
 | `message` | string | 状态消息 |
 
-响应字段来源：`skills/linkfox-amazon-store-auth/references/api.md`。以上覆盖五个成功响应 JSON 的父数组和全部嵌套字段。错误响应字段为 `errcode`（number）与 `errmsg`（string）；来源未说明的可空性不补猜。
+响应字段本文件归档的响应契约：以上覆盖五个成功响应 JSON 的父数组和全部嵌套字段。错误响应字段为 `errcode`（number）与 `errmsg`（string）；来源未说明的可空性不补猜。
 
 ## 错误与成本
 

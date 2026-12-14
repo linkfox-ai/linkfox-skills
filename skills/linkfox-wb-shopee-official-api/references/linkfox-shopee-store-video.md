@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -122,6 +123,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/delete_video",
     "method": "POST",
@@ -137,7 +139,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/delete-video.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -183,6 +185,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/edit_video_info",
     "method": "POST",
@@ -198,7 +201,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/edit-video-info.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -244,6 +247,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_cover_list",
     "method": "GET",
@@ -259,7 +263,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-cover-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -305,6 +309,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_metric_trend",
     "method": "GET",
@@ -320,7 +325,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-metric-trend.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -366,6 +371,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_overview_performance",
     "method": "GET",
@@ -381,7 +387,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-overview-performance.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -427,6 +433,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_prodcut_performance_list",
     "method": "GET",
@@ -442,7 +449,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-prodcut-performance-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -488,6 +495,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_user_demographics",
     "method": "GET",
@@ -503,7 +511,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-user-demographics.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -549,6 +557,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_video_detail",
     "method": "GET",
@@ -564,7 +573,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-video-detail.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -610,6 +619,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_video_detail_audience_distribution",
     "method": "GET",
@@ -625,7 +635,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-video-detail-audience-distribution.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -671,6 +681,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_video_detail_metric_trend",
     "method": "GET",
@@ -686,7 +697,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-video-detail-metric-trend.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -732,6 +743,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_video_detail_performance",
     "method": "GET",
@@ -747,7 +759,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-video-detail-performance.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -793,6 +805,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_video_detail_product_performance",
     "method": "GET",
@@ -808,7 +821,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-video-detail-product-performance.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -854,6 +867,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_video_list",
     "method": "GET",
@@ -869,7 +883,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-video-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -915,6 +929,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/get_video_performance_list",
     "method": "GET",
@@ -930,7 +945,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/get-video-performance-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -976,6 +991,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/video/post_video",
     "method": "POST",
@@ -991,7 +1007,7 @@ Video 模块索引：[v2.video.get_cover_list](https://open.shopee.com/documents
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-video/references/apis/post-video.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

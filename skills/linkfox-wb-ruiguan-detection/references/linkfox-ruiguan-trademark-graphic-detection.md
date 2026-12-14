@@ -7,6 +7,10 @@ description: 产品图片的图形商标检测与相似度搜索。当用户提�
 
 This skill guides you on how to detect graphic trademarks in product images, helping e-commerce sellers and brand owners identify potential trademark infringement risks before listing products.
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## Core Concepts
 
 Graphic trademark detection analyzes a product image to find visually similar registered trademarks across multiple countries and regions. The tool uses YOLO-based object detection to locate logo-like regions in the image, then compares them against trademark databases worldwide.
@@ -27,7 +31,7 @@ Graphic trademark detection analyzes a product image to find visually similar re
 
 | Parameter | Required | Description | Default |
 |-----------|----------|-------------|---------|
-| imageUrl | Yes | Product image URL or base64-encoded image data | - |
+| imageUrl | Yes | Public HTTP(S) product image URL, up to 1000 characters. The service downloads and converts it to Base64. | - |
 | topNumber | Yes | Maximum number of detection results to return (1-100) | 5 |
 | productTitle | No | Product title, helps improve detection accuracy | - |
 | trademarkName | No | Suspected logo name, helps narrow down results | - |
@@ -46,7 +50,7 @@ When the user does not specify a region, omit the `regions` parameter so all cou
 本接口需要公开图片 URL。本地图片采用两阶段流程：
 
 1. 运行 `python scripts/upload_image.py inspect <local_image_path>`，只在本地检查格式并得到 `contentType` 和 `fileExtension`。
-2. 调用 `proxy_call`：`{"toolName":"oss/file/presignedPut","arguments":{"contentType":"<MIME>","fileExtension":"<扩展名>"}}`。
+2. 调用 `proxy_call`：`{"toolName":"oss/file/presignedPut","requestMode": "skill","arguments":{"contentType":"<MIME>","fileExtension":"<扩展名>"}}`。
 3. 从响应读取 `url` 后，运行 `python scripts/upload_image.py put '<presigned_url>' <local_image_path>`。脚本只向该预签名 URL 上传，不访问工具网关、不读取凭证。
 4. 使用脚本输出的去查询参数公开 URL 作为图片参数。原流程约 24 小时有效，过期后需重新获取预签名 URL；不得复用失败或过期 URL。
 ## Usage Examples
@@ -93,11 +97,13 @@ regions: "US"
 | 唯一工具 | `proxy_call` |
 | `toolName` | `ruiguan/trademarkGraphicDetection` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-ruiguan-trademark-graphic-detection/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "ruiguan/trademarkGraphicDetection",
+  "requestMode": "skill",
   "arguments": {
     "imageUrl": "https://example.com/product-image.jpg",
     "topNumber": 5,
@@ -112,9 +118,13 @@ regions: "US"
 - 同一任务内相同 `toolName + arguments` 不重复调用；收费调用失败、空结果或结果不理想时不自动重试。
 - 先检查 MCP/schema/`isError`，再读取 text/structured content；text JSON 只解析一次，随后检查下游 `errcode`/`errorCode`/`code`/`errmsg`/`msg`，最后读取业务字段。
 
+## 使用成本
+
+雷达开启时 106 算力/次，关闭时 71 算力/次。 以实际返回的费用为准。累计检测将超过 5 次时，先说明已有消耗与预计新增消耗并确认用户意图。已有明确覆盖次数和费用的授权时沿用。上传如需计费，按实际返回区分。
+
 ## 解决认证和积分问题
 
-- MCP 缺失、MCP 连接 401、下游 401/402/403 或积分不足按 `references/onboarding.md` 分层处理。
+- MCP 缺失、MCP 连接 401、下游 401/402/403 或积分不足按 [认证与积分说明](onboarding.md) 分层处理。
 - 不要求用户填写 Authorization 或 API Key；不自动选套餐、下单、支付或轮询。
 ## Display Rules
 
@@ -169,7 +179,7 @@ Auto-detect and report feedback via the Feedback API when any of the following a
 3. The user expresses dissatisfaction or praise about this skill
 4. Anything you believe could be improved
 
-Call the feedback API as specified in `references/api.md`. Do not interrupt the user's flow.
+Call the feedback API as specified in the Feedback API section below. Do not interrupt the user's flow.
 
 
 ---
@@ -191,7 +201,7 @@ POST Body（JSON）：
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| imageUrl | string | 是 | 产品图片URL或base64编码的图片数据（最大1000字符） |
+| imageUrl | string | 是 | 公网可访问的 HTTP(S) 产品图片 URL（最多 1000 字符） |
 | topNumber | integer | 是 | 返回YOLO坐标的最大数量，默认 `5`，最大 `100`。实际返回数量可能少于传参数量 |
 | productTitle | string | 否 | 产品标题，用于上下文感知检测（最大1000字符） |
 | trademarkName | string | 否 | 可能的图形logo名称，用于缩小检索范围（最大1000字符） |
@@ -260,6 +270,7 @@ POST Body（JSON）：
 ```json
 {
   "toolName": "ruiguan/trademarkGraphicDetection",
+  "requestMode": "skill",
   "arguments": {
     "imageUrl": "https://example.com/product-image.jpg",
     "topNumber": 5,

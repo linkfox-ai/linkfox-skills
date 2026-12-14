@@ -13,6 +13,7 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `spApi/developerProxy` |
 | `arguments` | 直接使用本 reference 对应的网关请求对象 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
@@ -23,7 +24,8 @@
     "path": "externalFulfillment/inventory/2024-09-11/inventories",
     "method": "POST",
     "body": "<按本 reference 构造的 JSON 字符串；无请求体时省略>"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -31,7 +33,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-amazon-store-external-fulfillment/references/api.md`。仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
+本文件归档的响应契约：仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -144,7 +146,7 @@ description: 亚马逊 External Fulfillment 外部履约管理。用于 Seller F
 - **写库存为绝对值发布**，非增量；只同步有变化的 SKU；SKU 特殊字符需 URL 编码（脚本已处理简化入参）。
 - 与 **`linkfox-amazon-store-orders`**（普通 Orders）、**`linkfox-amazon-store-feeds`**（Feed 改库存）、**`linkfox-amazon-store-report`**（库存报告）边界不同，勿混用。
 - Seller Flex 上 `retrieveShippingOptions` 常返回空；Easy Ship 全球多数站点可能不支持 `generateInvoice`（印度除外）。
-- 返回结构以 Amazon schema 为准；详见 **`references/api.md`**。
+- 返回结构以 Amazon schema 为准；详见 本文归档的 API 章节。
 
 ## Amazon SP-API 接口保护与重试指引
 
@@ -166,7 +168,7 @@ description: 亚马逊 External Fulfillment 外部履约管理。用于 Seller F
 
 不消耗积分（以网关实际计费为准；若网关计费则按积分规则处理）。
 
-**Feedback：** 见 `references/api.md`，`skillName`：`linkfox-amazon-store-external-fulfillment`。
+**Feedback：** 见 本文归档的 API 章节，`skillName`：`linkfox-amazon-store-external-fulfillment`。
 
 ---
 *更多跨境 skill：[LinkFox Skills](https://skill.linkfox.com/)*

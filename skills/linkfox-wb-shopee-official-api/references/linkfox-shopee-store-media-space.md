@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -119,6 +120,7 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/media_space/cancel_video_upload",
     "method": "POST",
@@ -134,7 +136,7 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-media-space/references/apis/cancel-video-upload.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -180,6 +182,7 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/media_space/complete_video_upload",
     "method": "POST",
@@ -195,7 +198,7 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-media-space/references/apis/complete-video-upload.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -241,6 +244,7 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/media_space/get_video_upload_result",
     "method": "GET",
@@ -256,7 +260,7 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-media-space/references/apis/get-video-upload-result.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -302,6 +306,7 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/media_space/init_video_upload",
     "method": "POST",
@@ -317,7 +322,7 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-media-space/references/apis/init-video-upload.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -363,6 +368,7 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/media_space/upload_image",
     "method": "POST",
@@ -378,7 +384,7 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-media-space/references/apis/upload-image.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -424,6 +430,7 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/media_space/upload_video_part",
     "method": "POST",
@@ -439,10 +446,14 @@ MediaSpace 模块索引：[v2.media_space.init_video_upload](https://open.shopee
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-media-space/references/apis/upload-video-part.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
 | `developerProxy.httpStatus` | 来源未说明 | 来源要求先检查该状态，但未定义响应对象结构或类型 |
 | `errcode` | 来源未说明 | 来源要求检查该业务错误字段，但未说明精确嵌套位置与类型 |
 | `response` | 来源未说明 | Shopee operation 原始业务结果；内部结构来源未说明 |
+
+## 文件上传的渠道边界
+
+媒体空间文件上传的专用路径为 `shopee/uploadMediaSpaceImage`。它使用 multipart 业务体。当前连接器只接收 JSON，未暴露等效文件上传路由时停在此步。不得把本机路径或 Base64 塞进普通 `developerProxy` 替代。

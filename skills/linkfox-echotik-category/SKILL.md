@@ -5,6 +5,8 @@ description: 查询 EchoTik TikTok 商品一至三级类目字典、一级类目
 
 # EchoTik TikTok Category Intelligence
 
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 Use only the endpoint needed for the current request. These are public market analytics from EchoTik's collected dataset; record the query date and preserve the reported time window.
 
 ## Endpoints

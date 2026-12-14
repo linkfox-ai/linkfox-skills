@@ -77,6 +77,7 @@ def call_api(api_path, params):
     api_key = get_api_key()
     data = json.dumps(params).encode("utf-8")
     headers = {
+        "REQUEST_MODE": "skill",
         "Authorization": api_key,
         "Content-Type": "application/json",
         "User-Agent": "LinkFox-Skill/2.0",
@@ -179,14 +180,25 @@ def _load_cache(path):
 def _save_cache(path, payload, http_status):
     if not _is_cacheable(http_status, payload):
         return
+    created = False
     try:
-        with open(path, "w", encoding="utf-8") as f:
+        temporary = os.path.join(os.path.dirname(os.fspath(path)), f".{os.urandom(12).hex()}.tmp")
+        with open(temporary, "x", encoding="utf-8") as f:
+            created = True
             json.dump(
                 {"_cache_version": 1, "http_status": http_status, "body": payload},
                 f, ensure_ascii=False, indent=2,
             )
+        os.replace(temporary, path)
+        created = False
     except OSError:
         pass
+    finally:
+        if created:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
 
 
 def _find_main_list(obj):

@@ -7,6 +7,10 @@ description: Seerfar Ozon 商品报表搜索：按销量、销售额、销量/�
 
 This skill searches the Seerfar Ozon product database and filters products by rich performance metrics — monthly sales, revenue, growth, cart/order conversion, price, rating, reviews, brand, seller, fulfillment model, listing age, gross margin, and more. Each returned row is a full product-report record, making this the starting point for Ozon product selection (选品), competitor product analysis, best-seller mining, and price/conversion-band screening.
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## Core Concepts
 
 **Unit of data is the product, not the keyword**: this endpoint returns product-level rows (one per SKU), each enriched with full report metrics. You discover *which products* match your criteria — unlike the market-keyword endpoint, which returns search terms.
@@ -63,11 +67,13 @@ All range filters are `{min, max}` objects; supply either or both bounds. Only `
 | 唯一工具 | `proxy_call` |
 | `toolName` | `seerfar/ozon/productReportSearch` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-seerfar-ozon-product-report-search/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "seerfar/ozon/productReportSearch",
+  "requestMode": "skill",
   "arguments": {
     "page": {
       "page": 1,
@@ -90,7 +96,7 @@ All range filters are `{min, max}` objects; supply either or both bounds. Only `
 
 ## 解决认证和积分问题
 
-- MCP 或 `proxy_call` 缺失、MCP 连接 401、下游 401/402/403 及积分不足均按 `references/onboarding.md` 分层处理。
+- MCP 或 `proxy_call` 缺失、MCP 连接 401、下游 401/402/403 及积分不足均按 `onboarding.md` 分层处理。
 - 不要求用户填写 Authorization 或 API Key；不自动选套餐、下单、支付或轮询。
 ## 响应结构
 
@@ -304,7 +310,7 @@ Auto-detect and report feedback via the Feedback API when any of the following a
 3. The user expresses dissatisfaction or praise about this skill
 4. Anything you believe could be improved
 
-Call the feedback API as specified in `references/linkfox-seerfar-ozon-product-report-search-api.md`. Do not interrupt the user's flow.
+Call the feedback API as specified in `linkfox-seerfar-ozon-product-report-search-api.md`. Do not interrupt the user's flow.
 
 ---
 *For more high-quality, professional cross-border e-commerce skills, set [LinkFox Skills](https://skill.linkfox.com/).*

@@ -2,6 +2,10 @@
 
 获取 STS 使用本文件定义；模型选择与任务链路见 [api.md](api.md)。本地素材上传前明确告知文件将获得公开可访问 URL，只有用户确认内容可以公开后才执行。“上传这个文件”本身不等于确认可以公开；禁止敏感或私密内容。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -95,7 +99,7 @@
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/oss/getStsVoucherByAPI" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/oss/getStsVoucherByAPI" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \

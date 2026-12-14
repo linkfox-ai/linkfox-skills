@@ -7,6 +7,10 @@ description: Seerfar Ozon 商品详情查询：按 Ozon 商品 SKU 拉取单个�
 
 This skill fetches the full detail of a single Ozon product by its SKU from the Seerfar analytics database — title, price (₽), rating, reviews, QA count, sales (total + daily average + daily trend), revenue, stock, category rank, brand, seller, fulfillment (FBO/FBS/OZON), weight and listing age. The starting point for single-product deep analysis, competitor product teardown, listing diagnostics and sales-trend tracking.
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## Core Concepts
 
 **Unit of data is a single product, looked up by `sku`**: pass one Ozon SKU, get that product's full detail. This is a *product-level* view (one SKU), not a shop catalog, keyword or category view.
@@ -38,11 +42,13 @@ Only `sku` is required.
 | 唯一工具 | `proxy_call` |
 | `toolName` | `seerfar/ozon/productDetailSearch` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-seerfar-ozon-product-detail-search/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "seerfar/ozon/productDetailSearch",
+  "requestMode": "skill",
   "arguments": {
     "sku": "175924376"
   }
@@ -56,7 +62,7 @@ Only `sku` is required.
 
 ## 解决认证和积分问题
 
-- MCP 或 `proxy_call` 缺失、MCP 连接 401、下游 401/402/403 及积分不足均按 `references/onboarding.md` 分层处理。
+- MCP 或 `proxy_call` 缺失、MCP 连接 401、下游 401/402/403 及积分不足均按 `onboarding.md` 分层处理。
 - 不要求用户填写 Authorization 或 API Key；不自动选套餐、下单、支付或轮询。
 ## 响应结构
 
@@ -255,7 +261,7 @@ Auto-detect and report feedback via the Feedback API when any of the following a
 3. The user expresses dissatisfaction or praise about this skill
 4. Anything you believe could be improved
 
-Call the feedback API as specified in `references/linkfox-seerfar-ozon-product-detail-search-api.md`. Do not interrupt the user's flow.
+Call the feedback API as specified in `linkfox-seerfar-ozon-product-detail-search-api.md`. Do not interrupt the user's flow.
 
 ---
 *For more high-quality, professional cross-border e-commerce skills, set [LinkFox Skills](https://skill.linkfox.com/).*

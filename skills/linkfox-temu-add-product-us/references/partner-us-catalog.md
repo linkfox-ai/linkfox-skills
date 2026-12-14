@@ -6,6 +6,10 @@
 
 ---
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## A. Add Products — Recommended V2（4 个）
 
 菜单路径：**Product > Add Products > Recommended V2 Interfaces**

@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -82,7 +83,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 - 先看 **`developerProxy.httpStatus`**，再读 `*Response` 解析字段
 - GET：业务参数作为请求 JSON 顶层字段（调用方编码为 `queryString`）
-- POST：传 `body` 对象，或按 api.md 传顶层 body 字段
+- POST：传 `body` 对象，或按本文件各 Operation 的「请求参数」传顶层 body 字段
 - `upload_invoice_doc` 官方为 **multipart**；若网关不支持，需在文档中说明限制
 - 分页：`get_order_list` 用 `cursor`/`next_cursor`；`search_package_list` 用 `pagination.cursor`
 
@@ -161,6 +162,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/cancel_order",
     "method": "POST",
@@ -176,7 +178,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/cancel-order.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -238,6 +240,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/download_fbs_invoices",
     "method": "POST",
@@ -253,7 +256,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/download-fbs-invoices.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -312,6 +315,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/download_invoice_doc",
     "method": "GET",
@@ -327,7 +331,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/download-invoice-doc.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -387,6 +391,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/generate_fbs_invoices",
     "method": "POST",
@@ -402,7 +407,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/generate-fbs-invoices.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -461,6 +466,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/get_booking_detail",
     "method": "GET",
@@ -476,7 +482,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/get-booking-detail.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -538,6 +544,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/get_booking_list",
     "method": "GET",
@@ -553,7 +560,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/get-booking-list.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -612,6 +619,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/get_buyer_invoice_info",
     "method": "POST",
@@ -627,7 +635,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/get-buyer-invoice-info.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -687,6 +695,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/get_estimiate_cancel_value",
     "method": "POST",
@@ -702,7 +711,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/get-estimiate-cancel-value.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -774,6 +783,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/get_fbs_invoices_result",
     "method": "POST",
@@ -789,7 +799,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/get-fbs-invoices-result.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -846,6 +856,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/get_order_detail",
     "method": "GET",
@@ -861,7 +872,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/get-order-detail.md` 的响应要点与 `Response` 摘要。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点与 `Response` 摘要。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -931,6 +942,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/get_order_list",
     "method": "GET",
@@ -946,7 +958,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/get-order-list.md` 的响应要点与 `Response` 摘要。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点与 `Response` 摘要。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1011,6 +1023,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/get_package_detail",
     "method": "GET",
@@ -1026,7 +1039,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/get-package-detail.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1083,6 +1096,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/get_pending_buyer_invoice_order_list",
     "method": "GET",
@@ -1098,7 +1112,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/get-pending-buyer-invoice-order-list.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1159,6 +1173,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/get_shipment_list",
     "method": "GET",
@@ -1174,7 +1189,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/get-shipment-list.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1234,6 +1249,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/get_warehouse_filter_config",
     "method": "GET",
@@ -1249,7 +1265,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/get-warehouse-filter-config.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1307,6 +1323,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/handle_buyer_cancellation",
     "method": "POST",
@@ -1322,7 +1339,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/handle-buyer-cancellation.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1387,6 +1404,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/handle_prescription_check",
     "method": "POST",
@@ -1402,7 +1420,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/handle-prescription-check.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1465,6 +1483,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/search_package_list",
     "method": "POST",
@@ -1480,7 +1499,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/search-package-list.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1552,6 +1571,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/set_note",
     "method": "POST",
@@ -1567,7 +1587,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/set-note.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1624,6 +1644,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/split_order",
     "method": "POST",
@@ -1639,7 +1660,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/split-order.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1695,6 +1716,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/unsplit_order",
     "method": "POST",
@@ -1710,7 +1732,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/unsplit-order.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1766,6 +1788,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/order/upload_invoice_doc",
     "method": "POST",
@@ -1781,7 +1804,7 @@ Order 模块索引：[Shopee Open Platform — Order](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-orders/references/api.md` 的 `developerProxy Response` 示例，以及 `skills/linkfox-shopee-store-orders/references/apis/upload-invoice-doc.md` 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
+响应本文件归档的响应契约： 的 `developerProxy Response` 示例，以及 本文件归档的响应契约章节 的响应要点。operation 来源中的 camelCase 结果键和 `errcode` 是旧脚本解析/包装位置，不是 `developerProxy` 下游响应字段，未纳入下表。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

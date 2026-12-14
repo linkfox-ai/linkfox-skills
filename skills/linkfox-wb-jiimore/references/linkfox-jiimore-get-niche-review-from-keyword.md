@@ -15,7 +15,7 @@
 - 将 `reviewType` 分为正面/负面两组，至少展示 `nicheName`、主题、提及比例和评论样例；高提及负面主题标记为痛点，高提及正面主题标记为用户认可点，但不替用户作主观经营结论。
 - `total` 超过当前页时提示分页；失败时解释 `errmsg` 并建议修正关键词或筛选，避免自动换词试探。
 
-## SKILL.md 归档
+## ../SKILL.md 归档
 
 ---
 name: linkfox-jiimore-get-niche-review-from-keyword
@@ -46,6 +46,7 @@ Default marketplace is **US**. Use US when the user does not specify a marketpla
 - 唯一工具：`proxy_call`
 - 精确 `toolName`：`jiimore/getNicheReviewFromKeyword`（区分大小写）
 - `arguments`：直接使用本 reference 的请求参数对象，不额外包裹 `body`、`params` 或 `data`，不传 headers、API Key、token、JWT 或手机号。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ```json
 {
@@ -55,7 +56,8 @@ Default marketplace is **US**. Use US when the user does not specify a marketpla
     "countryCode": "US",
     "page": 1,
     "pageSize": 20
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -291,6 +293,7 @@ Call the Feedback API section in this reference. Do not interrupt the user's flo
 ```json
 {
   "toolName": "jiimore/getNicheReviewFromKeyword",
+  "requestMode": "skill",
   "arguments": {
     "keyword": "yoga mat",
     "countryCode": "US",
@@ -441,8 +444,8 @@ POST Body（JSON）：
 | errcode | 含义 | 处理建议 |
 |---------|------|----------|
 | 200 | 成功 | 正常解析业务字段 |
-| 401 | 认证失败 | HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。|
-| 402 | 积分不足 | HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。|
+| 401 | 认证失败 | HTTP 401 或 authorized error：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。|
+| 402 | 积分不足 | HTTP 402：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。|
 | 其他非200值 | 业务异常 | 参考 `errmsg` 字段获取具体错误原因 |
 
 错误响应示例：

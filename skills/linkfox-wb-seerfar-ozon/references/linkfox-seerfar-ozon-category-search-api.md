@@ -1,5 +1,12 @@
 # Seerfar Ozon 类目商品搜索 API 参考
 
+
+Seerfar 类目查询先确认 MCP、代理和服务返回层均可解析。已返回的 `errcode` 须为 2xx；缺失、null 或空白时仍须核对 `code` 与实际结果。存在 `code` 时仅数字 200 或字符串 "200" 为成功。HTTP 或业务失败应报告原因，不能当作空结果，不自动换筛选或连续试探。
+
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## MCP 调用
 
 | 项 | 固定值 |
@@ -8,11 +15,13 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `seerfar/ozon/categorySearch` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-seerfar-ozon-category-search/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "seerfar/ozon/categorySearch",
+  "requestMode": "skill",
   "arguments": {
     "categoryId": "15621032_15621049_115951147",
     "page": {
@@ -136,8 +145,8 @@ POST Body（JSON）。以下字段与接口 `inputSchema` 一致。`categoryId` 
 | 400 | 参数错误 | 查看 `errmsg`；常见为缺 `categoryId`、缺 `page` |
 | 1002 | 分页参数超出限制 | `page.pageSize` 最大为 20，调小后重试 |
 | 1003 | 请求过于频繁 | 限流，稍后重试 |
-| 401 | 认证失败 | HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
-| 402 | 计费失败 | HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 401 | 认证失败 | HTTP 401 或 authorized error：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 402 | 计费失败 | HTTP 402：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
 | 其他非 200 值 | 业务异常 | 查看 `errmsg` 获取具体原因 |
 
 > **不存在的类目 ID**：传入不存在的 `categoryId` 通常返回 `errcode:200`、`total:0`、`data:[]`（空结果）。判断"类目无数据"应基于 `total=0`，而非 `errcode`。

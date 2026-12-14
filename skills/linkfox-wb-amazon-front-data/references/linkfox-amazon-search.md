@@ -8,10 +8,11 @@
 
 ## MCP 调用
 
-- **MCP server**：`LinkFox`，连接地址 `https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
+- **MCP server**：`LinkFox`
 - **唯一工具**：`proxy_call`
 - **toolName**：`amazon/search`。这是精确路由名，不加前导 `/`，不改成下划线名称。
 - **arguments**：直接传入下方【请求参数】定义的对象，不要再包 `body`、`params` 或 `data`。即使目标接口没有参数也必须传 `{}`。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **返回**：`proxy_call` 的 text content 是下游 JSON 字符串时只解析一次，再按【响应字段】读取；不得把 MCP 外层对象当成业务响应。
 - **调用纪律**：禁止用 curl、Python HTTP 库或其他方式直连工具网关；同一任务内不得用相同 `toolName + arguments` 重复收费调用。MCP 缺失、认证和计费异常按 `onboarding.md` 处理。
 
@@ -27,6 +28,7 @@
 | `page` | integer | 否 | `1` | 从 1 开始，每页约 20 条 |
 | `deliveryZip` | string | 否 | — | 配送地邮编，最大 1000 字符 |
 | `device` | string | 否 | `desktop` | `desktop`、`mobile`、`tablet` |
+| `includeSellerSpriteData` | boolean | 是（Skill 调用） | — | 仅需当前前台快照传 `false`；用户明确需要竞品销量、销售额、品牌或履约补全，并接受额外费用时传 `true`。 |
 
 排序：`relevanceblender`（精选/相关性）、`price-asc-rank`（价格低到高）、`price-desc-rank`（价格高到低）、`review-rank`（平均客户评价）、`date-desc-rank`（最新到货）、`exact-aware-popularity-rank`（畅销商品）。
 
@@ -45,6 +47,7 @@
 | type | string | 渲染的样式 |
 | columns | array | 渲染的列定义 |
 | costToken | integer | 消耗token |
+| sellerSpriteEnriched | boolean | 本次请求是否启用卖家精灵补全 |
 | products | array | 搜索结果列表（详见下方） |
 
 ### `products[]` 商品对象
@@ -89,23 +92,25 @@
 - 展示时优先列出位置、ASIN、标题、价格/币种、评分、评论数、品牌；明确区分 `sponsored=true` 与自然结果；说明位置是本次前台页位置，报告总结果数和页码。
 - 图片 URL 默认只作为链接，不主动内嵌；价格带币种；月销量和销售额字段是返回的前台/供应商字段，不据此推导完整市场规模。
 - 关键词应与站点语言匹配；失败时依据 `errmsg` 调整关键词、域名、语言、页码、邮编或排序，但不得自动连续试探。
-- 当前规则为每次调用消耗 15 积分；调用前提醒用户，分页需由用户决定。
+- 基础原始消耗为 20000 costToken，按当前参考倍率 1.5 预估 15 算力起。启用补全时，成功的卖家精灵批次逐批追加实际返回的 costToken。结算以网关实际倍率与结算为准，每页分别计费。查询前说明可预估范围，并由用户决定是否翻页。
 
 ## 示例
 
 ```json
-{"keyword":"wireless earbuds","amazonDomain":"amazon.com","language":"en_US","sort":"review-rank","page":1,"deliveryZip":"10001","device":"desktop"}
+{"keyword":"wireless earbuds","includeSellerSpriteData":false,"amazonDomain":"amazon.com","language":"en_US","sort":"review-rank","page":1,"deliveryZip":"10001","device":"desktop"}
 ```
 
 ```json
-{"keyword":"kabellose Kopfhörer","amazonDomain":"amazon.de","language":"de_DE","sort":"price-asc-rank","page":2}
+{"keyword":"kabellose Kopfhörer","includeSellerSpriteData":false,"amazonDomain":"amazon.de","language":"de_DE","sort":"price-asc-rank","page":2}
 ```
 
 ```json
 {
   "toolName": "amazon/search",
+  "requestMode": "skill",
   "arguments": {
     "keyword": "wireless earbuds",
+    "includeSellerSpriteData": false,
     "amazonDomain": "amazon.com",
     "page": 1
   }

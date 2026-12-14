@@ -13,6 +13,7 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `spApi/developerProxy` |
 | `arguments` | 直接使用本 reference 对应的网关请求对象 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
@@ -23,7 +24,8 @@
     "path": "uploads/2020-11-01/uploadDestinations/{resource}",
     "method": "POST",
     "body": "<按本 reference 构造的 JSON 字符串；无请求体时省略>"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -31,7 +33,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-amazon-store-uploads/references/api.md`。仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
+本文件归档的响应契约：仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -48,7 +50,7 @@ description: 亚马逊 SP-API 通用文件上传。用于为 A+ Content、Messag
 
 # Amazon 店铺 Uploads（文件上传）
 
-本 skill 专用于 **向 Amazon 申请上传目的地并上传文件**，与 **`linkfox-amazon-store-auth`** 同系列：依赖 **`linkfox-amazon-store-auth`** 选店（`sellerId`+`region`）；通过 `proxy_call` 的精确 `toolName` `spApi/developerProxy` 传入 `sellerId`+`region` 调用 **createUploadDestinationForResource**，最后用 **`scripts/upload_to_destination.py`** 对返回的 URL 执行 **PUT**（不经网关）。
+本 skill 专用于 **向 Amazon 申请上传目的地并上传文件**，与 **`linkfox-amazon-store-auth`** 同系列：依赖 **`linkfox-amazon-store-auth`** 选店（`sellerId`+`region`）；通过 `proxy_call` 的精确 `toolName` `spApi/developerProxy` 传入 `sellerId`+`region` 调用 **createUploadDestinationForResource**，最后用 **`scripts/upload_to_destination.py`** 向返回的目的地直接传输文件，按资源要求使用 PUT 或 multipart POST。
 
 > 这是 **Uploads API**，不是 Orders 订单接口。订单见 **`linkfox-amazon-store-orders`**；批量 Feed 文件见 **`linkfox-amazon-store-feeds`**。
 
@@ -80,7 +82,7 @@ description: 亚马逊 SP-API 通用文件上传。用于为 A+ Content、Messag
 
 ```text
 create_upload_destination_for_resource  →  uploadDestination { uploadDestinationId, url, headers }
-upload_to_destination (PUT url + headers)  →  在 A+/Messaging 等 API 中引用 uploadDestinationId
+upload_to_destination (PUT 或 multipart POST)  →  在 A+/Messaging 等 API 中引用 uploadDestinationId
 ```
 
 ---
@@ -90,7 +92,7 @@ upload_to_destination (PUT url + headers)  →  在 A+/Messaging 等 API 中引�
 | 脚本 | 说明 |
 |------|------|
 | `create_upload_destination_for_resource` 操作 | POST `uploads/2020-11-01/uploadDestinations/{resource}` |
-| `scripts/upload_to_destination.py` | PUT 到返回的 `url`（带 `headers`） |
+| `scripts/upload_to_destination.py` | PUT 或 multipart POST 到返回的目的地 |
 | `_spapi_uploads_common` 操作 | 内部公共模块 |
 
 ---
@@ -131,6 +133,18 @@ upload_to_destination (PUT url + headers)  →  在 A+/Messaging 等 API 中引�
 
 ---
 *更多跨境 skill：[LinkFox Skills](https://skill.linkfox.com/)*
+
+## 高级 A+ 和品牌故事素材上传
+
+上传前确认当前授权店铺、站点、素材用途与可传输范围。先计算原始文件字节的 Base64 MD5，随后使用 `LinkFox.proxy_call` 申请 A+ 资源对应的目的地。`marketplaceIds`、`contentMD5`、文件 MIME 的 `contentType` 都在上游查询串中，按各值进行百分号编码。外层 `requestMode` 固定为 `skill`。申请时无需业务正文。
+
+```json
+{"toolName":"spApi/developerProxy","requestMode":"skill","arguments":{"sellerId":"SELLER_ID","region":"NA","method":"POST","path":"uploads/2020-11-01/uploadDestinations/aplus/2020-11-01/contentDocuments","queryString":"marketplaceIds=ATVPDKIKX0DER&contentMD5=kAFQmDzST7DWlj99KOF%2Fcg%3D%3D&contentType=image%2Fjpeg"}}
+```
+
+检查代理与上游业务成功，解析 `body`，读取响应的 `uploadDestination`（包括 `url`、`headers`、`uploadDestinationId`）。通过 UTF-8 stdin 向 `python scripts/upload_to_destination.py` 提供 `{"uploadDestination":{...},"filePath":"./assets/brand-desktop.jpg","method":"POST","contentType":"image/jpeg"}`。签名地址和返回头只用于本次上传，不写入命令行、报告或用户可见输出。脚本把 URL 查询字段解码为 multipart 表单字段，文件 part 放在最后，向去掉查询串的目的地 POST。PUT 目的地继续保留完整 URL 和返回头。不添加 LinkFox 授权头。
+
+上传响应为 2xx 后保留此次 `uploadDestinationId`，再制作图片模块或注册视频媒体。申请目的地成功但上传失败时报告上传阶段失败，由用户决定是否重新申请或上传。通用字段见后文；高级 A+ 素材及模块见 [高级 A+ 与品牌故事](aplus-modules.md)。
 
 ## Archived reference: api.md
 
@@ -176,7 +190,7 @@ Uploads **v2020-11-01**，用于在调用 A+ Content、Messaging 等 API 之前*
 字段 **`uploadDestination`**，通常含：
 
 - `uploadDestinationId` — 后续业务 API 引用
-- `url` — PUT 上传地址
+- `url` — 亚马逊预签名上传地址，按资源使用 PUT 或 multipart POST
 - `headers` — 上传时必须附带的 HTTP 头
 
 ---
@@ -185,7 +199,7 @@ Uploads **v2020-11-01**，用于在调用 A+ Content、Messaging 等 API 之前*
 
 | 脚本 | `scripts/upload_to_destination.py` |
 |------|---------------------------|
-| method | PUT |
+| method | PUT 或 multipart POST |
 | URL | `uploadDestination.url` |
 | headers | `uploadDestination.headers` 全文带上 |
 

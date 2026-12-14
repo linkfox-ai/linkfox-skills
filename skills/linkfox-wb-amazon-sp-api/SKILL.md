@@ -6,7 +6,7 @@ description: 面向亚马逊卖家后台的统一 SP-API 能力，支持店铺�
 description_zh: 当用户需要授权或选择亚马逊店铺、查询或维护 Listings、目录、价格、订单、报告、客户反馈、A+ 内容，或执行库存、Feeds、FBA、入库、出库、面单、发票、退货及外部履约操作时使用。通过 sellerId 与 region 调用对应 Amazon SP-API；支持只读查询、异步任务跟踪和经过明确确认的写操作。完整参数、响应、限制和错误处理见 references/，通过 LinkFox MCP 执行。
 description_en: Unified Amazon seller-backend SP-API operations for store authorization, catalog and listings, pricing, orders, reports, feeds, customer feedback, A+ content, FBA, inbound, outbound, and external fulfillment. Use when the user asks to authorize or select a seller store, inspect or change marketplace data, retrieve reports, or run fulfillment workflows. Calls use sellerId and region, support read and asynchronous workflows, and require explicit confirmation for destructive or committing writes. See references/ for full contracts and MCP routing.
 icon: icons/logo.png
-version: 2.2.0
+version: 2.2.2
 author: Linkfox
 ---
 
@@ -22,6 +22,10 @@ author: Linkfox
 
 为亚马逊卖家提供统一的店铺后台操作入口：先确定已授权店铺与站点，再按业务目标选择查询、报告、内容管理、订单处理或履约 operation，最后通过 LinkFox MCP 执行并审计结果。当前覆盖 14 个业务子能力、205 个路由；完整契约按子能力归档在 `references/`。
 
+## 使用已有资料
+
+在无法取得当前结果、用户只要求分析现有文件，或要继续已创建任务时，按[已有资料的处理方法](references/onboarding.md#处理已有资料)交付实际可核验的部分。说明资料来源、时间及其与本次请求的关系。
+
 ## 能力边界
 
 ### 能力范围
@@ -31,11 +35,11 @@ author: Linkfox
 - **Listings 与商品目录**：读取、搜索、部分更新、全量更新或删除刊登，读取刊登限制和 product type 定义；使用 `linkfox-amazon-store-listings` 的 Listings/Definitions API。目录检索、类目和 ASIN 详情使用 `linkfox-amazon-store-catalog`。
 - **价格与竞争报价**：获取商品价格、竞争价格、Listing/Item offers、批量 offers、Featured Offer 预期价格和竞争摘要；使用 `linkfox-amazon-store-pricing`，批量请求遵守各 operation 的条数上限。
 - **订单与受限信息**：搜索订单、读取订单聚合信息、买家/地址/行项目兼容接口、受监管订单信息、确认发货、更新发货状态和验证状态；使用 `linkfox-amazon-store-orders`，PII/RDT 与弃用接口按 reference 处理。
-- **Feeds 与文件上传**：创建上传目的地或 Feed 文档、上传文件、创建/查询/取消 Feed、下载处理结果；使用 `linkfox-amazon-store-feeds` 与 `linkfox-amazon-store-uploads`。预签名 URL 上传/下载不经过 `developerProxy`。
+- **Feeds 与文件上传**：创建上传目的地或 Feed 文档、上传文件、创建/查询/取消 Feed、下载处理结果；使用 `linkfox-amazon-store-feeds` 与 `linkfox-amazon-store-uploads`。预签名 URL 上传/下载直接访问返回的目的地。A+ 素材使用 multipart POST，保留通用目的地的 PUT 流程。
 - **客户反馈洞察**：读取商品或 Browse Node 的评论主题、评论趋势、退货主题与退货趋势，以及商品 Browse Node；使用 `linkfox-amazon-store-customer-feedback`。
 - **外部履约**：同步库存、查询/确认发货、创建和更新包裹、查询运输选项、生成或读取发票与面单、查询退货；使用 `linkfox-amazon-store-external-fulfillment`。库存更新是绝对值，不是增量。
 - **FBA 与入库/出库**：覆盖 FBA eligibility、库存、旧版入库/出库、Fulfillment Inbound v2024-03-20 全流程，以及 Fulfillment Outbound v2026-07-04 的报价、预览、下单、更新、取消和包裹状态；分别使用 `linkfox-amazon-store-fba`、`linkfox-amazon-store-fulfillment-inbound`、`linkfox-amazon-store-fulfillment-outbound`。
-- **A+ 内容**：搜索、创建、读取、更新 A+ 文档，校验或替换 ASIN 关联，查询发布记录，提交审核或暂停展示；使用 `linkfox-amazon-store-aplus-content`。
+- **A+ 内容**：搜索、创建、读取、更新标准 A+、高级 A+ 和品牌故事文档，注册及回读可用于视频模块的媒体与缩略图配对，校验或替换 ASIN 关联，查询发布记录，提交审核或暂停展示；使用 `linkfox-amazon-store-aplus-content`。
 
 ### 边界与限制
 
@@ -64,13 +68,24 @@ author: Linkfox
 | FBA eligibility、FBA 库存、旧版 FBA inbound/outbound | `linkfox-amazon-store-fba` | 新建 Inbound Plan 用 Fulfillment Inbound；新版 MCF 用 Fulfillment Outbound |
 | Inbound Plan、装箱、分仓、运输、货件内容、预约 | `linkfox-amazon-store-fulfillment-inbound` | 只查旧版 v0 货件/标签/BOL 可在该 reference 的 Retained v0 operation；不要混用 FBA 的同名脚本 |
 | MCF 出库报价、预览、下单、订单或包裹状态 | `linkfox-amazon-store-fulfillment-outbound` | `updateOrderStatus`/`updatePackage` 仅 Amazon dynamic sandbox；旧版出库读取迁移到 FBA |
-| A+ 文档、ASIN 关联、审核、暂停和发布记录 | `linkfox-amazon-store-aplus-content` | 需要普通 Listing 属性用 Listings；需要上传 A+ 资源文件先用 Uploads |
+| A+、高级 A+、品牌故事、媒体或内容审核 | `linkfox-amazon-store-aplus-content` | 需要普通 Listing 属性用 Listings；需要上传 A+ 资源文件先用 Uploads |
 
 选择时先区分“资源对象”（Listing/ASIN/订单/报告/Feed/货件/包裹/A+）和“动作性质”（读取、生成预览、提交、确认、取消），再查看路由表中的 method、path、脚本和 reference。多个能力都能满足时优先选择默认推荐；涉及费用、写入或异步链路时先说明影响，让用户决定是否继续。
 
 ## 业务需求路由速查
 
-路由表中的 `reference` 是本目录的单文件归档。除授权管理与两项预签名 PUT 外，其余 operation 均通过 `proxy_call` 的 `spApi/developerProxy` 转发；完整 query/body、响应字段、版本差异和错误码见对应 reference。
+路由表中的 `reference` 是本目录的单文件归档。除授权管理与预签名文件传输外，其余 operation 均通过 `LinkFox.proxy_call` 的 `spApi/developerProxy` 转发；完整 query/body、响应字段、版本差异和错误码见对应 reference。
+
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` |
+|---|---|---|---|---|
+| `linkfox-amazon-store-auth` | 生成店铺 OAuth 授权链接 | `references/linkfox-amazon-store-auth.md` | `/spApi/authorizeUrl` | `spApi/authorizeUrl` |
+| `linkfox-amazon-store-auth` | 查询已授权亚马逊店铺 | `references/linkfox-amazon-store-auth.md` | `/spApi/authorizedStores` | `spApi/authorizedStores` |
+| `linkfox-amazon-store-auth` | 刷新店铺授权令牌 | `references/linkfox-amazon-store-auth.md` | `/spApi/refreshToken` | `spApi/refreshToken` |
+| `linkfox-amazon-store-auth` | 检查店铺令牌状态 | `references/linkfox-amazon-store-auth.md` | `/spApi/storeTokens` | `spApi/storeTokens` |
+| `linkfox-amazon-store-auth` | 解除店铺授权绑定 | `references/linkfox-amazon-store-auth.md` | `/spApi/cancelAuthorization` | `spApi/cancelAuthorization` |
+| 其余全部 SP-API 业务子能力 | 通过代理转发 SP-API 业务 operation（详见下表） | 对应 `references/linkfox-amazon-store-*.md` | `/spApi/developerProxy` | `spApi/developerProxy` |
+
+### 全量 Operation 明细索引
 
 | 子能力 | 业务能力 | reference | `toolName` / 上游 operation | 本地 helper |
 |---|---|---|---|---|
@@ -269,6 +284,7 @@ author: Linkfox
 | `linkfox-amazon-store-fulfillment-outbound` | updateOrderStatus operation | `references/linkfox-amazon-store-fulfillment-outbound.md` | `spApi/developerProxy` → PUT `fulfillment/outbound/2026-07-04/orders/{orderId}/status` | — |
 | `linkfox-amazon-store-fulfillment-outbound` | updatePackage operation | `references/linkfox-amazon-store-fulfillment-outbound.md` | `spApi/developerProxy` → PUT `fulfillment/outbound/2026-07-04/orders/{orderId}/packages/{packageId}` | — |
 | `linkfox-amazon-store-fulfillment-outbound` | getInvoiceHeaders operation | `references/linkfox-amazon-store-fulfillment-outbound.md` | `spApi/developerProxy` → GET `finances/invoices/2026-06-25/invoices` | — |
+| `linkfox-amazon-store-uploads` | A+ 素材上传目的地 | [上传参数与 multipart POST](references/linkfox-amazon-store-uploads.md#高级-a-和品牌故事素材上传) | `spApi/developerProxy` → POST `uploads/2020-11-01/uploadDestinations/aplus/2020-11-01/contentDocuments` | `scripts/upload_to_destination.py` |
 | `linkfox-amazon-store-aplus-content` | searchContentDocuments operation | `references/linkfox-amazon-store-aplus-content.md` | `spApi/developerProxy` → GET `aplus/2020-11-01/contentDocuments` | — |
 | `linkfox-amazon-store-aplus-content` | createContentDocument operation | `references/linkfox-amazon-store-aplus-content.md` | `spApi/developerProxy` → POST `aplus/2020-11-01/contentDocuments` | — |
 | `linkfox-amazon-store-aplus-content` | getContentDocument operation | `references/linkfox-amazon-store-aplus-content.md` | `spApi/developerProxy` → GET `aplus/2020-11-01/contentDocuments/{contentReferenceKey}` | — |
@@ -278,11 +294,13 @@ author: Linkfox
 | `linkfox-amazon-store-aplus-content` | validateContentDocumentAsinRelations operation | `references/linkfox-amazon-store-aplus-content.md` | `spApi/developerProxy` → POST `aplus/2020-11-01/contentAsinValidations` | — |
 | `linkfox-amazon-store-aplus-content` | searchContentPublishRecords operation | `references/linkfox-amazon-store-aplus-content.md` | `spApi/developerProxy` → GET `aplus/2020-11-01/contentPublishRecords` | — |
 | `linkfox-amazon-store-aplus-content` | postContentDocumentApprovalSubmission operation | `references/linkfox-amazon-store-aplus-content.md` | `spApi/developerProxy` → POST `aplus/2020-11-01/contentDocuments/{contentReferenceKey}/approvalSubmissions` | — |
+| `linkfox-amazon-store-aplus-content` | createMedia 媒体注册与配对 | [媒体参数与状态](references/aplus-modules.md#视频媒体注册与回读) | `spApi/developerProxy` → POST `aplus/2020-11-01/media` | — |
+| `linkfox-amazon-store-aplus-content` | getMedia 媒体状态及配对回读 | [媒体参数与状态](references/aplus-modules.md#视频媒体注册与回读) | `spApi/developerProxy` → GET `aplus/2020-11-01/media/{mediaId}` | — |
 | `linkfox-amazon-store-aplus-content` | postContentDocumentSuspendSubmission operation | `references/linkfox-amazon-store-aplus-content.md` | `spApi/developerProxy` → POST `aplus/2020-11-01/contentDocuments/{contentReferenceKey}/suspendSubmissions` | — |
 
 ## MCP 调用方式
 
-MCP server 为 `LinkFox`（`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`），唯一工具为 `proxy_call`。允许的精确 `toolName`：
+MCP server 为 `LinkFox`，唯一工具为 `LinkFox.proxy_call`。外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。允许的精确 `toolName`：
 
 - `spApi/authorizeUrl`
 - `spApi/authorizedStores`
@@ -292,10 +310,10 @@ MCP server 为 `LinkFox`（`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`�
 - `spApi/developerProxy`
 
 ```json
-{"toolName":"spApi/developerProxy","arguments":{"sellerId":"A1234567890","region":"NA","path":"listings/2021-08-01/items/A1234567890/SKU-001","method":"GET","queryString":"marketplaceIds=ATVPDKIKX0DER"}}
+{"toolName":"spApi/developerProxy","requestMode": "skill","arguments":{"sellerId":"A1234567890","region":"NA","path":"listings/2021-08-01/items/A1234567890/SKU-001","method":"GET","queryString":"marketplaceIds=ATVPDKIKX0DER"}}
 ```
 
-WorkBuddy 自动注入 Authorization。`toolName` 精确匹配并区分大小写；原 developerProxy 请求对象直接作为 `arguments`，不额外包裹。禁止传网关 `headers`、API Key、Amazon access/refresh token、JWT、手机号或其他凭证。禁止 curl、`urllib`、`requests`、`httpx` 直连网关；MCP 缺失时不 HTTP fallback。失败、空结果或不理想时不自动重试，相同 `toolName + arguments` 不重复调用。按 MCP/schema/`isError`、代理 content、下游业务错误、业务结果顺序处理；text JSON 只解析一次。
+WorkBuddy 自动注入 Authorization。`toolName` 精确匹配并区分大小写；原 developerProxy 请求对象直接作为 `arguments`，不额外包裹。禁止传网关 `headers`、API Key、Amazon access/refresh token、JWT、手机号或其他凭证。禁止 curl、`urllib`、`requests`、`httpx` 直连网关；MCP 或 `proxy_call` 缺失时停止业务调用，不得 HTTP fallback，按 `references/onboarding.md` 声明「未发起（调用 0 次、`costToken: 0`）」并在一轮内交付已校验的待执行请求骨架、表头结构与连接器恢复指引。**严禁编造 `sellerId`、`reportId`、`feedId`、`operationId`、订单号、库存或提交回执**，未取得真实返回一律标注「未发起 / 未核验（LinkFox 连接器未接入）」。失败、空结果或不理想时不自动重试，相同 `toolName + arguments` 不重复调用。按 MCP/schema/`isError`、代理 content、下游业务错误、业务结果顺序处理；text JSON 只解析一次。
 
 Feed 与 Uploads 的预签名 URL PUT 不是工具网关调用，分别使用保留的本地上传 helper。报告返回的预签名下载 URL 可使用 `scripts/get_report.py` 本地下载/解压；这些 helper 不读取 LinkFox 凭证。
 

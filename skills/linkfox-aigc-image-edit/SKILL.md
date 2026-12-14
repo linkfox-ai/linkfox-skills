@@ -4,6 +4,8 @@ description: 按提示词编辑一张已有图片，支持背景替换、风格�
 ---
 # 单图智能修图
 
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 适用范围
 
 ### 适用

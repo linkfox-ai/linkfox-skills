@@ -7,6 +7,10 @@ description: Seerfar Ozon 市场热词搜索：按搜索热度、增长、商品
 
 This skill searches Ozon marketplace keywords in the Seerfar analytics database and filters them by rich performance metrics — search volume, 30-day growth, product/seller/competitor counts, average price, monthly sales/revenue, conversion & view concentration, ratings/reviews, and more. Each returned keyword carries a full market profile (market space, return/cancellation rate, top products, Chinese translation), making it the starting point for Ozon keyword selection, blue-ocean term mining, and market-opportunity analysis.
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## Core Concepts
 
 **Unit of data is the keyword, not the SKU**: unlike a product search, this endpoint returns marketplace search terms ("热词"), each enriched with market metrics. You discover *which search terms* are worth targeting on Ozon.
@@ -53,11 +57,13 @@ All range filters are `{min, max}` objects; supply either or both bounds. Only `
 | 唯一工具 | `proxy_call` |
 | `toolName` | `seerfar/ozon/marketKeywordSearch` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-seerfar-ozon-market-keyword-search/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "seerfar/ozon/marketKeywordSearch",
+  "requestMode": "skill",
   "arguments": {
     "page": {
       "page": 1,
@@ -80,7 +86,7 @@ All range filters are `{min, max}` objects; supply either or both bounds. Only `
 
 ## 解决认证和积分问题
 
-- MCP 或 `proxy_call` 缺失、MCP 连接 401、下游 401/402/403 及积分不足均按 `references/onboarding.md` 分层处理。
+- MCP 或 `proxy_call` 缺失、MCP 连接 401、下游 401/402/403 及积分不足均按 `onboarding.md` 分层处理。
 - 不要求用户填写 Authorization 或 API Key；不自动选套餐、下单、支付或轮询。
 ## 响应结构
 
@@ -183,7 +189,7 @@ All range filters are `{min, max}` objects; supply either or both bounds. Only `
 2. **Lead with keyword columns**: `query` / `queryCn` (Chinese translation), then `searchVolume`, `count30GrowthRate`, `productCount`, `sellers`, `avgPrice`.
 3. **Russian keywords**: preserve the original `query`; the `queryCn` field provides a Chinese translation when available.
 4. **Platform tag**: when both Ozon and Wildberries rows are present, show `platform` (0/1) so the user can distinguish them.
-5. **Large result sets**: when `total` is large, show the top rows and remind the user they can persist the full response via the large-response pattern below, or page further with `page.page`.
+5. **Large result sets**: when `total` is large, show the top rows and remind the user they can persist the full response via the large-response pattern below, or request another page within the [paid pagination rules](linkfox-seerfar-ozon-market-keyword-search-api.md#请求多条热词时).
 6. **Error handling**: when `code` is not `200` (or `errcode` is not `200`), explain the reason from `msg` / `errmsg` and suggest adjusting filters.
 
 ## Important Limitations
@@ -191,8 +197,8 @@ All range filters are `{min, max}` objects; supply either or both bounds. Only `
 - **`page` is required**: a payload without `page` is rejected.
 - **No platform selector**: the Ozon/Wildberries mix is controlled server-side; filter client-side via the `platform` field.
 - **Category IDs are opaque**: `categories` requires Seerfar category IDs, not human-readable names.
-- **Pagination caps**: use `pageSize` and `page` to page; very large `pageSize` values may be capped server-side.
-- **Nested fields**: `products[*]` (Top 商品) and `categoryInfos[*]` (类目路径与可跨境标识) are structured and decision-useful — see `references/linkfox-seerfar-ozon-market-keyword-search-api.md` for sub-fields. `dimension` / `columns` are opaque or partially populated; `relevancy` / `titleDensity` / `wordCount` are usually absent.
+- **Pagination caps**: use `pageSize` and `page` to page; the default page size is 20. This endpoint does not document a fixed maximum and large requests may be truncated. A target of 100 results does not set the page size or grant permission for five paid requests. See the [paid pagination rules](linkfox-seerfar-ozon-market-keyword-search-api.md#请求多条热词时) before requesting another page.
+- **Nested fields**: `products[*]` (Top 商品) and `categoryInfos[*]` (类目路径与可跨境标识) are structured and decision-useful — see `linkfox-seerfar-ozon-market-keyword-search-api.md` for sub-fields. `dimension` / `columns` are opaque or partially populated; `relevancy` / `titleDensity` / `wordCount` are usually absent.
 
 ## User Expression & Scenario Quick Reference
 
@@ -228,7 +234,7 @@ Auto-detect and report feedback via the Feedback API when any of the following a
 3. The user expresses dissatisfaction or praise about this skill
 4. Anything you believe could be improved
 
-Call the feedback API as specified in `references/linkfox-seerfar-ozon-market-keyword-search-api.md`. Do not interrupt the user's flow.
+Call the feedback API as specified in `linkfox-seerfar-ozon-market-keyword-search-api.md`. Do not interrupt the user's flow.
 
 ---
 *For more high-quality, professional cross-border e-commerce skills, set [LinkFox Skills](https://skill.linkfox.com/).*

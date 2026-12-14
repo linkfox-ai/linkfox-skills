@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -105,6 +106,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/add_discount",
     "method": "POST",
@@ -120,7 +122,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/add-discount.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -166,6 +168,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/add_discount_item",
     "method": "POST",
@@ -181,7 +184,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/add-discount-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -227,6 +230,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/delete_discount",
     "method": "POST",
@@ -242,7 +246,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/delete-discount.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -288,6 +292,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/delete_discount_item",
     "method": "POST",
@@ -303,7 +308,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/delete-discount-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -349,6 +354,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/delete_sip_discount",
     "method": "POST",
@@ -364,7 +370,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/delete-sip-discount.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -410,6 +416,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/end_discount",
     "method": "POST",
@@ -425,7 +432,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/end-discount.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -471,6 +478,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/get_discount",
     "method": "GET",
@@ -486,7 +494,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/get-discount.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -532,6 +540,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/get_discount_list",
     "method": "GET",
@@ -547,7 +556,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/get-discount-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -593,6 +602,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/get_sip_discounts",
     "method": "GET",
@@ -608,7 +618,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/get-sip-discounts.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -654,6 +664,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/set_sip_discount",
     "method": "POST",
@@ -669,7 +680,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/set-sip-discount.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -715,6 +726,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/update_discount",
     "method": "POST",
@@ -730,7 +742,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/update-discount.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -776,6 +788,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/discount/update_discount_item",
     "method": "POST",
@@ -791,7 +804,7 @@ Discount 模块索引：[v2.discount.add_discount](https://open.shopee.com/docum
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-discount/references/apis/update-discount-item.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

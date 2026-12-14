@@ -14,7 +14,7 @@
 
 - 按市场概览、价格/盈利、搜索需求、竞争集中度、新品、评论、库存/运营分组；保留正负面客户洞察和星级影响字段。
 
-## SKILL.md 归档
+## ../SKILL.md 归档
 
 ---
 name: linkfox-jiimore-get-niche-info
@@ -31,6 +31,7 @@ This skill guides you on how to query and analyze Amazon niche market data via t
 - 唯一工具：`proxy_call`
 - 精确 `toolName`：`jiimore/getNicheInfo`（区分大小写）
 - `arguments`：直接使用本 reference 的请求参数对象，不额外包裹 `body`、`params` 或 `data`，不传 headers、API Key、token、JWT 或手机号。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ```json
 {
@@ -38,7 +39,8 @@ This skill guides you on how to query and analyze Amazon niche market data via t
   "arguments": {
     "nicheId": "12345678",
     "countryCode": "US"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -207,6 +209,7 @@ Call the Feedback API section in this reference. Do not interrupt the user's flo
 ```json
 {
   "toolName": "jiimore/getNicheInfo",
+  "requestMode": "skill",
   "arguments": {
     "nicheId": "12345678",
     "countryCode": "US"
@@ -389,8 +392,8 @@ POST Body（JSON）：
 | errcode | 含义 | 处理建议 |
 |---------|------|----------|
 | 200 | 成功 | 正常解析业务字段 |
-| 401 | 认证失败 | HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。|
-| 402 | 积分不足 | HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。|
+| 401 | 认证失败 | HTTP 401 或 authorized error：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。|
+| 402 | 积分不足 | HTTP 402：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。|
 | 其他非200值 | 业务异常 | 参考 `errmsg` 字段获取具体错误原因 |
 
 错误响应示例：

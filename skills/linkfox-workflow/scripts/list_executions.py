@@ -173,6 +173,7 @@ def _proxy_url(cli: str | None) -> str:
 
 def _headers(api_key: str) -> dict[str, str]:
     return {
+        "REQUEST_MODE": "skill",
         "Authorization": api_key,
         "User-Agent": "LinkFox-Workflow-Agent/1.0",
     }

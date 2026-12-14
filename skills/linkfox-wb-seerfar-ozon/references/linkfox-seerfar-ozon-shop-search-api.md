@@ -1,5 +1,9 @@
 # Seerfar Ozon 店铺商品搜索 API 参考
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## MCP 调用
 
 | 项 | 固定值 |
@@ -8,11 +12,13 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `seerfar/ozon/shopSearch` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-seerfar-ozon-shop-search/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "seerfar/ozon/shopSearch",
+  "requestMode": "skill",
   "arguments": {
     "id": 1362816,
     "page": {
@@ -111,8 +117,8 @@ POST Body（JSON）。以下字段与接口 `inputSchema` 一致。`id` 与 `pag
 | 400 | 参数错误 | 查看 `errmsg`；常见为缺 `id`（`id 为必填参数`）、缺 `page`（`page 为必填参数`） |
 | 1002 | 分页参数超出限制 | `page.pageSize` 最大为 20，调小后重试 |
 | 1003 | 请求过于频繁 | 限流，稍后重试 |
-| 401 | 认证失败 | HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
-| 402 | 计费失败 | HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 401 | 认证失败 | HTTP 401 或 authorized error：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 402 | 计费失败 | HTTP 402：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
 | 其他非 200 值 | 业务异常 | 查看 `errmsg` 获取具体原因 |
 
 > **不存在的店铺 ID**：传入不存在的 `id` 不会报错，而是返回 `errcode:200`、`total:0`、`data:[]`（空结果）。判断"店铺无数据"应基于 `total=0`，而非 `errcode`。

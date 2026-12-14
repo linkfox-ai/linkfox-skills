@@ -13,6 +13,7 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `spApi/developerProxy` |
 | `arguments` | 直接使用本 reference 对应的网关请求对象 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
@@ -23,7 +24,8 @@
     "path": "orders/2026-01-01/orders",
     "method": "GET",
     "queryString": "<按本 reference 的参数规则编码；无查询参数时省略>"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -31,7 +33,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-amazon-store-orders/references/api.md`。仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
+本文件归档的响应契约：仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -128,7 +130,7 @@ description: 亚马逊卖家订单查询与履约状态管理。用于搜索订�
 2. **POST/PATCH** 脚本：`stdout` 中含 **`requestBody`**（组装后的 Amazon 请求体），便于排查。
 3. **v0 买家/地址/行项目** 接口在官方文档中为 **deprecated**；新集成优先用 **v2026-01-01** 的 **searchOrders / getOrder** 与 **`includedData`** 拉齐业务字段。
 4. **searchOrders** 默认速率较低（官方约 **0.0056 req/s**），注意 **429**。
-5. 受限 PII / RDT 以 Amazon 数据保护政策为准；详见 **`references/api.md`**。
+5. 受限 PII / RDT 以 Amazon 数据保护政策为准；详见 本文归档的 API 章节。
 
 ---
 
@@ -136,7 +138,7 @@ description: 亚马逊卖家订单查询与履约状态管理。用于搜索订�
 
 - 权限：**Orders** 及相关角色；部分读取可能需 **Restricted Data Token**，不在本 skill 内实现。
 - **路径白名单**：若网关返回 **1005** 等拒绝转发，需后端放行 **`orders/v0/...`** 与 **`orders/2026-01-01/...`** 前缀。
-- 返回结构以 Amazon schema 为准；详见 **`references/api.md`**。
+- 返回结构以 Amazon schema 为准；详见 本文归档的 API 章节。
 
 ## Amazon SP-API 接口保护与重试指引
 
@@ -158,7 +160,7 @@ description: 亚马逊卖家订单查询与履约状态管理。用于搜索订�
 
 不消耗积分。
 
-**Feedback：** 见 `references/api.md`，`skillName`：`linkfox-amazon-store-orders`。
+**Feedback：** 见 本文归档的 API 章节，`skillName`：`linkfox-amazon-store-orders`。
 
 ---
 *更多跨境 skill：[LinkFox Skills](https://skill.linkfox.com/)*

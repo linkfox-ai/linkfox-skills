@@ -1,14 +1,16 @@
 # Sponsored Brands V4 API
 
-来源：`skills/linkfox-amazon-ads-manager/references/api/sb-v4.md`。V4 是默认版本，支持 Legacy 与 Multi-Ad-Group Campaign。
+本文件归档该接口的响应字段与参数契约。V4 是默认版本，支持 Legacy 与 Multi-Ad-Group Campaign。
 
 ## MCP 调用
 
 使用 `LinkFox.proxy_call`，精确 `toolName=amazonAds/developerProxy`。直接传 developerProxy 路由对象，WorkBuddy 自动授权，禁止 headers、token 和 HTTP fallback。
 
 ```json
-{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"sb/v4/campaigns/list","method":"POST","body":"{}","contentType":"application/vnd.sbcampaignresource.v4+json"}}
+{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"sb/v4/campaigns/list","method":"POST","body":"{}","contentType":"application/vnd.sbcampaignresource.v4+json"},"requestMode": "skill"}
 ```
+
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ## 资源路径
 

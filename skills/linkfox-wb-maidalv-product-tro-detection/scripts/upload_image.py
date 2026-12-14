@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Upload a local image to an already-issued presigned PUT URL."""
 
+import argparse
 import json
 import ipaddress
 import os
@@ -55,7 +56,7 @@ def validate_presigned_url(value: str) -> str:
     return value
 
 
-def get_content_type(file_path: str) -> str:
+def get_content_type(file_path: str, *, pod: bool = False) -> str:
     if not os.path.isfile(file_path):
         raise ValueError(f"File not found: {file_path}")
     extension = os.path.splitext(file_path)[1].lstrip(".").lower()
@@ -63,6 +64,19 @@ def get_content_type(file_path: str) -> str:
     if not content_type:
         supported = ", ".join(CONTENT_TYPE_MAP)
         raise ValueError(f"Unsupported image format: .{extension}; supported: {supported}")
+    if pod:
+        if extension == "heic" or not 0 < os.path.getsize(file_path) <= 10 * 1024 * 1024:
+            raise ValueError("POD supports non-empty JPEG, PNG, GIF, or WebP images up to 10 MiB")
+        with open(file_path, "rb") as handle:
+            header = handle.read(12)
+        matches = {
+            "image/jpeg": header.startswith(b"\xff\xd8\xff"),
+            "image/png": header.startswith(b"\x89PNG\r\n\x1a\n"),
+            "image/gif": header.startswith((b"GIF87a", b"GIF89a")),
+            "image/webp": header.startswith(b"RIFF") and header[8:12] == b"WEBP",
+        }
+        if not matches[content_type]:
+            raise ValueError("POD image bytes do not match the declared file format")
     return content_type
 
 
@@ -91,12 +105,13 @@ def public_url(presigned_url: str) -> str:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
-        print("Usage: upload_image.py <local_image_path>", file=sys.stderr)
-        return 2
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("file_path")
+    parser.add_argument("--pod", action="store_true", help="validate POD image format and size")
+    args = parser.parse_args()
     try:
-        file_path = sys.argv[1]
-        content_type = get_content_type(file_path)
+        file_path = args.file_path
+        content_type = get_content_type(file_path, pod=args.pod)
         presigned_url = validate_presigned_url(sys.stdin.readline().strip())
         upload_file(presigned_url, file_path, content_type)
     except (ValueError, RuntimeError, OSError) as exc:

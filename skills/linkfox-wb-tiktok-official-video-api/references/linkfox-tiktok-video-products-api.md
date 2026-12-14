@@ -6,6 +6,7 @@
 - 唯一工具：`proxy_call`
 - 本 reference 的精确 `toolName`：`tiktokVideo/developerProxy`
 - `arguments` 使用 `openId` 选择已授权达人，并保留 `path`、`method`、`region`、`queryString`。不得传 headers、API Key 或 token。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 返回时先检查 MCP/`isError`，再读代理包络；`body` 是 JSON 字符串时只解析一次。相同 `toolName + arguments` 不重复调用，失败、空结果或结果不理想不自动重试，不作 HTTP fallback。
 
@@ -31,7 +32,7 @@
 | page_token | 否 | string | 来源未说明 | 上一页游标；首页不传 |
 
 ```json
-{"toolName":"tiktokVideo/developerProxy","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202509/shop_products","method":"GET","region":"global","queryString":"title_keyword=apple&sort_field=SALE&sort_order=DESC&page_size=20"}}
+{"toolName":"tiktokVideo/developerProxy","requestMode": "skill","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202509/shop_products","method":"GET","region":"global","queryString":"title_keyword=apple&sort_field=SALE&sort_order=DESC&page_size=20"}}
 ```
 
 ### TikTok body 响应
@@ -59,7 +60,7 @@
 | origin | 是 | string | `SHOWCASE` | `SHOWCASE`=橱窗，`LIVE`=直播袋 |
 
 ```json
-{"toolName":"tiktokVideo/developerProxy","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202405/showcases/products","method":"GET","region":"global","queryString":"page_size=20&origin=SHOWCASE"}}
+{"toolName":"tiktokVideo/developerProxy","requestMode": "skill","arguments":{"openId":"<creator_open_id>","path":"affiliate_creator/202405/showcases/products","method":"GET","region":"global","queryString":"page_size=20&origin=SHOWCASE"}}
 ```
 
 ### TikTok body 响应
@@ -81,4 +82,4 @@
 
 ## 响应字段来源
 
-代理包络与两种 TikTok 响应仅据 `skills/linkfox-tiktok-video-products/references/api.md` 的 `developerProxy 出参` 和两节 `上游响应` 表恢复。来源未给 `data` 子字段，列为未说明而未补猜。
+代理包络与两种 TikTok 响应仅据 本文件归档的响应契约章节 的 `developerProxy 出参` 和两节 `上游响应` 表恢复。来源未给 `data` 子字段，列为未说明而未补猜。

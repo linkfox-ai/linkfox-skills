@@ -51,6 +51,7 @@ def call_api(params):
         get_api_url(),
         data=json.dumps(params, ensure_ascii=False).encode("utf-8"),
         headers={
+            "REQUEST_MODE": "skill",
             "Authorization": get_api_key(),  # 值即 key 本身，不加任何前缀
             "Content-Type": "application/json; charset=utf-8",
             "User-Agent": "LinkFox-Skill/2.0",

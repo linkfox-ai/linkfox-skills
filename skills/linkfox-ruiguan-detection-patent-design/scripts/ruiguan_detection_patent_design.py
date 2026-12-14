@@ -51,12 +51,23 @@ def _load_cache(path):
 
 
 def _save_cache(path, payload, http_status):
+    created = False
     try:
-        with open(path, "w", encoding="utf-8") as f:
+        temporary = os.path.join(os.path.dirname(os.fspath(path)), f".{os.urandom(12).hex()}.tmp")
+        with open(temporary, "x", encoding="utf-8") as f:
+            created = True
             json.dump({'_ruiguan_cache_version': 1, 'http_status': http_status,
                        'body': payload}, f, ensure_ascii=False, indent=2)
+        os.replace(temporary, path)
+        created = False
     except OSError:
         pass
+    finally:
+        if created:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
 
 
 

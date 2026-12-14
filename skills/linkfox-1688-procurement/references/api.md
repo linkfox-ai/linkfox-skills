@@ -1,15 +1,24 @@
 # 1688 采购与订单履约 接口说明
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
 
 - **请求基础地址**：`LINKFOX_TOOL_GATEWAY` 默认 `https://tool-gateway.linkfox.com`
 - **请求方式**：POST, HTTP 超时 150s
-- **请求头**
-  - Content-Type: application/json
-  - User-Agent: LinkFox-Skill/2.0
-  - Authorization: <api_key> (<api_key> 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取，未配置则按 SKILL.md 的 **## 解决认证和算力问题** 处理)
+- **请求头**（直接调用或编写批量脚本时，必须完整携带以下全部请求头；对应环境变量未设置时传空字符串 `""`）
+  - `REQUEST_MODE: skill`
+  - `Content-Type: application/json`
+  - `User-Agent: LinkFox-Skill/2.0`
+  - `Authorization: <api_key>`（`<api_key>` 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取，未配置则按 `SKILL.md` 的 **## 解决认证和算力问题** 处理）
+  - `SESSION_ID: <env SESSION_ID>`（从环境变量 `SESSION_ID` 透传，未设置传 `""`）
+  - `MESSAGE_ID: <env MESSAGE_ID>`（从环境变量 `MESSAGE_ID` 透传，未设置传 `""`）
+  - `MODE_ID: <env MODE_ID>`（从环境变量 `MODE_ID` 透传，未设置传 `""`）
+  - `APP_NAME: <env APP_NAME>`（从环境变量 `APP_NAME` 透传，未设置传 `""`）
 
 ### 响应码基本规则
 
@@ -20,7 +29,7 @@
 
 ## 采购脚本运行约定
 
-以下约定由同一业务封装实现，适用于本文件全部 16 个操作；各操作自己的字段与前检规则在各节定义。
+以下约定由同一业务封装实现，适用于本文件全部 17 个操作；各操作自己的字段与前检规则在各节定义。
 
 | 选项 / 约定 | 类型 | 说明 |
 |---|---|---|
@@ -104,10 +113,14 @@
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/authorizeUrl" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/authorizeUrl" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"accountName": "采购账号"}'
 ```
 
@@ -161,10 +174,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/authorizedStores" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/authorizedStores" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{}'
 ```
 
@@ -223,10 +240,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/receiveAddressList" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/receiveAddressList" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{}'
 ```
 
@@ -284,10 +305,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/sku" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/sku" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"offerId": "1234567890123456789"}'
 ```
 
@@ -381,10 +406,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/orderPreview" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/orderPreview" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"flow": "general", "addressId": "987654321012345678", "cargoParamList": [{"offerId": "1234567890123456789", "specId": "456789012345678901", "quantity": 2}]}'
 ```
 
@@ -513,10 +542,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 仅在取得本次独立确认后执行；示例不是预先授权。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/createOrder" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/createOrder" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"confirmCreateOrder": true, "flow": "general", "addressId": "987654321012345678", "cargoParamList": [{"offerId": "1234567890123456789", "specId": "456789012345678901", "quantity": 2}], "useRedEnvelope": "n"}'
 ```
 
@@ -573,10 +606,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 仅在取得本次独立确认后执行；示例不是预先授权。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/paymentUrl" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/paymentUrl" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"confirmGetPaymentUrl": true, "orderIdList": ["1234567890123456789"]}'
 ```
 
@@ -630,9 +667,13 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/orderList" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/orderList" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"page":1,"pageSize":20,"orderStatus":"waitsellersend","createStartTime":"2026-11-01T00:00:00+08:00","isHis":false}'
 ```
 
@@ -681,11 +722,53 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/orderDetail" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/orderDetail" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"aliOrderId":"9007199254740993"}'
 ```
+
+## 接口：提交订单询盘（orderInquirySubmit）
+
+### 调用规范
+
+- POST `/alibaba1688/orderInquirySubmit`，脚本为 `scripts/order_inquiry_submit.py`。
+- 订单询盘的算力消耗为 0 算力/次（限时）。
+- 需使用当前 LinkFox 用户的 1688 买家授权。服务端逐单核对当前买家可访问的订单。
+- 复述订单号与问题原文，取得对本次发送的明确确认。一次调用会发起一批询盘，重复 POST 可能再次发送。调用方应关闭此操作的自动重试。
+
+### 请求参数
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| orderIdList | string[] | 是 | 1–10 个不重复的已创建 1688 采购订单号。订单号按字符串传入。 |
+| question | string | 是 | 本批订单共用的非空问题，保留用户确认的原文。 |
+| confirmSend | boolean | 是 | 确认订单号与问题后传 JSON 布尔值 `true`。 |
+
+```json
+{
+  "orderIdList": ["9007199254740993"],
+  "question": "您好，请问这笔订单预计什么时候发货？",
+  "confirmSend": true
+}
+```
+
+### 响应字段
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| status | string | `SUBMITTED` 已受理、`REJECTED` 已拒绝、`UNKNOWN` 待核实。HTTP 200 或 `errcode=200` 仍须检查该业务状态。 |
+| taskId | string / null | 1688 受理后返回的任务 ID。与 `SUBMITTED` 一起判断。 |
+| traceId | string / null | 1688 业务追踪 ID。 |
+| requestId | string / null | 响应带回的排查请求 ID。 |
+| errorCode | string / null | 已识别的拒绝原因代码，可能为空。 |
+| message | string / null | 提交回执说明。 |
+
+`REJECTED` 时保留返回的排查字段。遇到 `gw.APIACLDecline` 时核实应用的询盘权限，遇到 `AUTHORIZATION_REQUIRED` 时核实买家授权，遇到 `ORDER_CHECK_FAILED` 时核对订单号和买家。回执缺失、连接中断或 `UNKNOWN` 时，先在旺旺核实发送状态，避免重复发给商家。`SUBMITTED` 表示 1688 已受理。采购人员在原买家账号的对应旺旺会话中查看商家回复。
 
 ## 接口：查询订单状态（orderStatus）
 
@@ -736,10 +819,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/orderStatus" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/orderStatus" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"aliOrderId": "1234567890123456789"}'
 ```
 
@@ -795,10 +882,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/logistics" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/logistics" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"aliOrderId": "1234567890123456789"}'
 ```
 
@@ -856,10 +947,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/logisticsTrace" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/logisticsTrace" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"aliOrderId": "1234567890123456789", "logisticsId": "987654321"}'
 ```
 
@@ -914,10 +1009,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 仅在取得本次独立确认后执行；示例不是预先授权。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/confirmReceive" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/confirmReceive" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"aliOrderId": "1234567890123456789", "confirmReceive": true}'
 ```
 
@@ -976,10 +1075,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 仅在取得本次独立确认后执行；示例不是预先授权。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/cancelOrder" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/cancelOrder" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"aliOrderId": "1234567890123456789", "confirmCancel": true}'
 ```
 
@@ -1038,10 +1141,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/invoiceAmount" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/invoiceAmount" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"orderIds": ["1234567890123456789"]}'
 ```
 
@@ -1131,10 +1238,14 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alib
 仅在取得本次独立确认后执行；示例不是预先授权。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/invoiceApply" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/alibaba1688/invoiceApply" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"confirmApplyInvoice": true, "invoiceApplyModelList": [{"orderId": "1234567890123456789", "amount": 30500, "invoiceType": "VATAX_COMM", "purchaserInvoiceTitleModel": {"titleType": "COMPANY", "title": "深圳某某科技有限公司", "taxpayerIdentify": "91440300MA5XXXXXX"}}]}'
 ```
 

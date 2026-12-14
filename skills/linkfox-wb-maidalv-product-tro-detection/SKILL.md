@@ -2,11 +2,11 @@
 name: linkfox-wb-maidalv-product-tro-detection
 display_name: Linkfox 卖大律TRO检测
 display_name_en: LinkFox Maidalv TRO Detection
-description: 面向电商产品图片与商品文本的 TRO 及知识产权侵权风险检测能力，输出风险等级、命中项、TRO 原告信息和 AI 法律评估报告。
+description: 面向电商产品图片与商品文本的 TRO 及知识产权侵权风险检测能力，支持明确请求的 POD 印花和图案检测，输出风险等级、命中项、TRO 原告信息和 AI 法律评估报告。
 description_zh: 面向电商上架前与产品合规审查的卖大律 TRO/知识产权风险检测能力。接收主商品图片，可结合参考图、产品图片、IP 图片、产品文本和 IP 关键词，识别商标、版权、专利及 TRO 相关风险，返回总体风险等级、高风险命中、低风险 IP 项、TRO 原告与案件信息、数值风险分和按语言生成的 AI 法律评估报告。当用户要检查产品是否可能侵权、是否存在 TRO 风险、是否适合上架或需要查看原告信息时触发。通过 Linkfox MCP 调用，完整参数、响应字段、错误码与本地图片上传流程见 references/。
 description_en: E-commerce product TRO and intellectual-property risk detection for pre-listing and compliance review through Linkfox MCP. Accept a required main product image plus optional reference images, additional product images, IP images, product text and IP keywords; return overall risk level, high-risk hits, lower-risk IP items, TRO plaintiff and case details, numeric risk scores and an AI legal assessment report localized by language. Use when users need to check possible trademark, copyright, patent or TRO exposure, listing readiness, or plaintiff details.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.3
 author: Linkfox
 ---
 
@@ -20,7 +20,11 @@ author: Linkfox
 
 # Linkfox 卖大律TRO检测（LinkFox Maidalv TRO Detection）
 
-面向电商卖家、选品人员和合规审核人员，依据产品图片、补充证据和产品文本评估 TRO（Temporary Restraining Order，临时限制令）及商标、版权、专利相关风险。能力入口为 `linkfox-maidalv-product-tro-detection`，通过两个精确 MCP endpoint 完成风险检测和本地图片预签名，并保留一个仅负责外部存储 PUT 的本地 helper。
+面向电商卖家、选品人员和合规审核人员，依据产品图片、补充证据和产品文本评估 TRO（Temporary Restraining Order，临时限制令）及商标、版权、专利相关风险。能力入口为 `linkfox-maidalv-product-tro-detection`，通过三个精确 MCP endpoint 完成风险检测和本地图片预签名，并保留一个仅负责外部存储 PUT 的本地 helper。
+
+## 使用已有资料
+
+在无法取得当前结果、用户只要求分析现有文件，或要继续已创建任务时，按[已有资料的处理方法](references/onboarding.md#处理已有资料)交付实际可核验的部分。说明资料来源、时间及其与本次请求的关系。
 
 ## 能力边界
 
@@ -32,6 +36,8 @@ author: Linkfox
 - **AI 法律评估报告**（`linkfox-maidalv-product-tro-detection`）：通过 `language=zh` 或 `language=en` 指定 `report` 的语言；该参数只影响报告文字，不改变 IP 字段值。
 - **本地图片准备**：先通过 MCP `toolName=oss/file/presignedPut` 获取预签名 URL，再用 `scripts/upload_image.py` 仅向该存储 URL 上传本地图片，得到有效期约 24 小时的公开 URL；也可自行转换为带 `data:image/...;base64,` 前缀的 data URI。
 - **自动授权与积分引导**：WorkBuddy 自动注入授权。MCP/401/402/403 按 `references/onboarding.md` 分层处理，不索取凭证、不自动购买套餐或支付。
+
+- **POD 印花或图案检测**：明确要求 POD 时用 `maidalv/checkLite`。返回相似 IP 候选、0–1 相似度和已有 TRO 线索；普通产品请求继续用 `maidalv/checkApiFlash`。
 
 ### ❌ 边界与限制
 
@@ -54,6 +60,7 @@ author: Linkfox
 | “上架前检查商标、版权、专利风险” | `mainProductImage` + `description`，必要时补充 `referenceImages` 或 `otherProductImages` | 用户明确提供 IP 证据图时加入 `ipImages`；需核对文字线索时加入 `referenceText`/`ipKeywords` |
 | “这个产品会不会被 TRO 原告起诉”“查原告案件数” | 调用检测端点并重点读取 `results`/`nonResults` 中的原告与案件字段 | 不存在独立原告查询 operation；不要把缺失的案件字段当作零，也不要自行补查 |
 | “给我英文法律评估报告” | 设置 `language: "en"` | 只想看中文报告时使用默认 `zh`；语言参数不翻译其他响应字段 |
+| “检测 POD 印花、图案图片或相似 IP” | `maidalv/checkLite` | 仅按明确的 POD 请求使用。普通产品检测使用原全检流程，同一目标不自动运行两种检测 |
 | “我只有本地图片” | 先调用 `oss/file/presignedPut` 获取预签名 URL，再通过标准输入交给 `scripts/upload_image.py` 执行 PUT，最后调用检测端点 | 也可将图片转为完整 data URI；不直接把本地文件路径传给 API |
 | “检测失败，想重新试几张图/几个关键词” | 先解释 `errcode`/`errmsg` 和输入问题 | 只有用户明确决定承担额外积分后才可修改参数重试；网络临时错误可按脚本结果处理，不连续试探 |
 
@@ -68,17 +75,19 @@ author: Linkfox
 
 按【工具选择指南】确定请求形态后，使用下表定位完整参数、响应字段、错误码和脚本。
 
-| 子能力 | 业务能力 | reference | 原 endpoint | 精确 MCP `toolName` | 本地 helper |
-|---|---|---|---|---|---|
-| `linkfox-maidalv-product-tro-detection` | 产品图片、文本与 IP 线索的 TRO/商标/版权/专利风险检测 | `references/linkfox-maidalv-product-tro-detection.md` | `/maidalv/checkApiFlash` | `maidalv/checkApiFlash` | 无 |
-| `linkfox-maidalv-product-tro-detection` | 本地图片上传的预签名准备 | `references/linkfox-maidalv-product-tro-detection.md` | `/oss/file/presignedPut` | `oss/file/presignedPut` | `scripts/upload_image.py` 仅执行预签名 PUT |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` |
+|---|---|---|---|---|
+| `linkfox-maidalv-product-tro-detection` | 产品图片、文本与 IP 线索的 TRO/商标/版权/专利风险检测 | `references/linkfox-maidalv-product-tro-detection.md` | `/maidalv/checkApiFlash` | `maidalv/checkApiFlash` |
+| `linkfox-maidalv-product-tro-detection` | POD 印花、图案相似 IP 与 TRO 线索 | [POD 参数和响应](references/linkfox-maidalv-product-tro-detection.md#pod-印花或图案检测) | `/maidalv/checkLite` | `maidalv/checkLite` |
+| `linkfox-maidalv-product-tro-detection` | 本地图片上传的预签名准备 | `references/linkfox-maidalv-product-tro-detection.md` | `/oss/file/presignedPut` | `oss/file/presignedPut` |
 
 认证和积分异常见 `references/onboarding.md`；本地图片公开化必须先由 MCP 获取预签名 URL，再由 `scripts/upload_image.py` 完成外部存储 PUT。
 
 ## MCP 调用方式
 
-- **MCP server**：`LinkFox`；唯一工具：`proxy_call`。
-- **允许的精确 `toolName`**：检测为 `maidalv/checkApiFlash`；本地图片预签名为 `oss/file/presignedPut`。两者都是原 endpoint 去掉前导 `/` 后的精确值，区分大小写。
+- **MCP server**：`LinkFox`；唯一工具：`LinkFox.proxy_call`。
+- **允许的精确 `toolName`**：普通产品检测为 `maidalv/checkApiFlash`，POD 检测为 `maidalv/checkLite`，本地图片预签名为 `oss/file/presignedPut`。以上均为原 endpoint 去掉前导 `/` 后的精确值，区分大小写。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **检测参数**：将 `mainProductImage`、可选图片数组、文本、关键词和 `language` 直接放入 `proxy_call.arguments`，不得额外包裹 `body`、`params` 或 `data`。
 - **预签名参数**：将本地图片 MIME 放入 `contentType`，无点号扩展名放入 `fileExtension`；MCP 成功且下游 `errcode=200` 后读取 `url`，不要显示其签名查询参数。
 - **本地 PUT**：运行 `python scripts/upload_image.py "<local_image_path>"`，并仅通过标准输入提供预签名 URL；不得把签名 URL 放入命令行参数、日志或用户可见输出。helper 只校验文件格式并向绝对 HTTPS 预签名 URL 上传字节，不读取 LinkFox 凭证、不访问工具网关。支持 JPG/JPEG、PNG、GIF、WebP、HEIC。
@@ -99,6 +108,7 @@ author: Linkfox
 ```json
 {
   "toolName": "maidalv/checkApiFlash",
+  "requestMode": "skill",
   "arguments": {"mainProductImage":"https://example.com/product.jpg","language":"zh"}
 }
 ```
@@ -112,6 +122,7 @@ author: Linkfox
 ```json
 {
   "toolName": "maidalv/checkApiFlash",
+  "requestMode": "skill",
   "arguments": {"mainProductImage":"https://example.com/product-main.jpg","referenceImages":["https://example.com/reference.jpg"],"otherProductImages":["https://example.com/product-side.jpg"],"ipImages":["https://example.com/ip-evidence.jpg"],"referenceText":"Similar product title","description":"Compact USB-C charger with foldable plug","ipKeywords":["brand-name","product-line"],"language":"zh"}
 }
 ```
@@ -123,11 +134,22 @@ author: Linkfox
 ```json
 {
   "toolName": "maidalv/checkApiFlash",
+  "requestMode": "skill",
   "arguments": {"mainProductImage":"https://example.com/product.jpg","referenceText":"Wireless charging stand","description":"Adjustable charging stand for mobile devices","ipKeywords":["wireless","charging"],"language":"en"}
 }
 ```
 
 适合没有额外图片但需要结合商品标题/描述和关键词核验的场景；`language: "en"` 只影响 AI `report`，`riskLevel`、`ipType` 等字段仍按接口原值返回。
+
+### POD 印花或图案检测
+
+只有用户明确要求 POD、印花或图案检测时，才使用独立检测端点。图片支持 JPEG、PNG、WebP 和 GIF，原图最大 10 MiB。本地图片须先确认可公开，再经预签名流程，使用 `python scripts/upload_image.py <local_image_path> --pod`，每次只处理一张并复用成功取得的公开 URL。
+
+```json
+{"toolName":"maidalv/checkLite","requestMode":"skill","arguments":{"mainProductImage":"https://example.com/pattern.png","description":"T 恤印花图案","language":"zh"}}
+```
+
+同时检查 `status=completed`、`resultStatus=success`、`checkMode=lite` 和 `results` 数组。展示候选、相似度及真实返回的 TRO 线索。相似度为检索相关性。空候选不能证明无风险。
 
 ### 本地图片两阶段上传
 
@@ -136,6 +158,7 @@ author: Linkfox
 ```json
 {
   "toolName": "oss/file/presignedPut",
+  "requestMode": "skill",
   "arguments": {
     "contentType": "image/png",
     "fileExtension": "png"
@@ -159,7 +182,7 @@ python scripts/upload_image.py "./product.png"
 4. **展示证据**：`ipAssetUrls` 有值时以内联链接或图片方式展示 IP 证据，说明其为接口返回的对比证据；不要把证据图当作法律裁判文书。
 5. **展示 AI 报告**：高风险项存在 `report` 时完整呈现或按用户要求摘要，并标注报告语言由 `language` 控制；报告不能替代律师意见。
 6. **处理条件字段**：`riskLevel`、`riskScore`、`riskDescription`、原告字段按需出现，缺失不是异常；`columns` 是渲染元数据，不能用于推断命中数量。
-7. **不可用值处理**：`null`、空字符串或接口语义上的不可用字段展示为 N/A 或省略；不要将缺失案件字段表述成“没有 TRO 案件”。
+7. **不可用值与未执行检测边界**：`null`、空字符串或接口语义上的不可用字段展示为 N/A 或省略；不要将缺失案件字段表述成“没有 TRO 案件”。**当连接器未安装或检测接口未实际执行时，严禁凭通用知识或“公开资料”对具体关键词/商标/品牌直接下 IP 归属或 TRO 维权风险结论（例如断言某词属于某权利人注册商标或存在批量维权）**；此时可按认证引导整理用户已有的真实检测记录或逐 SKU 核对原始材料，并输出参数裁剪校核、`未检测（连接器未接入）` 状态（`checkId: 未生成`、`costToken: 0`）、待执行请求骨架以及中性的「待接口核验项」，并说明合规/上架结论必须在真实执行接口检测后方可基于返回数据得出。
 8. **客观与法律边界**：将“接口返回的风险等级/匹配项”与“法律结论”分开，末尾提示结果不构成侵权法律判定、FTO 意见或诉讼策略，必要时咨询专业律师。
 9. **错误可行动**：区分 MCP/代理错误与下游 `errcode`/`errmsg`，原样说明脱敏失败原因，并建议修正公开图片 URL、data URI 前缀、图片数量、文本长度或 `language` 取值；不要因错误自动换参数重试。
 10. **来源与时间**：标注检测时间、`checkId`、响应中的 `costToken` 和数据来源；若同时展示上传 URL，说明其约 24 小时有效。

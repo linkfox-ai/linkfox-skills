@@ -17,7 +17,6 @@ description: 查询和处理已授权 Lazada 店铺的订单、履约与售后�
 | 查这个店铺最近创建或更新的订单 | 订单列表，按时间或状态筛选。 |
 | 看这笔订单现在是什么状态 | 订单详情，查看订单状态、时间和可用金额字段。 |
 | 核对这笔订单有哪些商品、SKU 和金额 | 订单商品明细，逐条查看商品行。 |
-| 查看店铺收到的订单或售后通知 | 按店铺读取已接收通知，核对当前状态时回查订单或售后。 |
 | 核对发货方式、打包、标记待揽收 | 按订单行和包裹处理履约。 |
 | 看退货申请、处理售后或取消 | 查看申请和可用原因，核对具体订单行后处理。 |
 | 回复商品评价 | 先读取原评价，再按已确认的目标回复。 |
@@ -33,7 +32,6 @@ description: 查询和处理已授权 Lazada 店铺的订单、履约与售后�
 | 订单列表 `listOrders` | `POST /lazada/developerProxy` → `GET /orders/get` | [接口说明](references/api.md#接口订单列表listorders) | `scripts/list_orders.py` | 只读 |
 | 订单详情 `getOrder` | `POST /lazada/developerProxy` → `GET /order/get` | [接口说明](references/api.md#接口订单详情getorder) | `scripts/get_order.py` | 只读 |
 | 订单商品明细 `getOrderItems` | `POST /lazada/developerProxy` → `GET /order/items/get` | [接口说明](references/api.md#接口订单商品明细getorderitems) | `scripts/get_order_items.py` | 只读 |
-| 已接收店铺通知 | `POST /lazada/events` | [接口说明](references/api.md#接口已接收店铺通知liststoreevents) | `scripts/list_store_events.py` | 只读 |
 | 查询可用物流服务 `getShipmentProviders` | `POST /lazada/orders` → `POST /order/shipment/providers/get` | [接口说明](references/order-operations.md#接口查询可用物流服务getshipmentproviders) | `scripts/orders_api.py getShipmentProviders` | 只读 |
 | 获取运单标签 `getShippingLabel` | `POST /lazada/orders` → `POST /order/package/document/get` | [接口说明](references/order-operations.md#接口获取运单标签getshippinglabel) | `scripts/orders_api.py getShippingLabel` | 只读 |
 | 查询物流轨迹 `getOrderTrace` | `POST /lazada/orders` → `GET /logistic/order/trace` | [接口说明](references/order-operations.md#接口查询物流轨迹getordertrace) | `scripts/orders_api.py getOrderTrace` | 只读 |
@@ -55,7 +53,6 @@ description: 查询和处理已授权 Lazada 店铺的订单、履约与售后�
 | 评价历史 `listReviewHistory` | `POST /lazada/orders` → `GET /review/seller/history/list` | [接口说明](references/communications.md#接口评价历史listreviewhistory) | `scripts/orders_api.py listReviewHistory` | 只读 |
 | 按评价 ID 查询 `getReviews` | `POST /lazada/orders` → `GET /review/seller/list/v2` | [接口说明](references/communications.md#接口按评价-id-查询getreviews) | `scripts/orders_api.py getReviews` | 只读 |
 | 提交卖家回复 `replyReview` | `POST /lazada/orders` → `GET /review/seller/reply/add` | [接口说明](references/communications.md#接口提交卖家回复replyreview) | `scripts/orders_api.py replyReview` | 写入 |
-| 查询写入状态 `operationStatus` | `POST /lazada/operationStatus` | [写入与续查](references/order-operations.md#接口查询写入状态operationstatus) | `scripts/orders_api.py operationStatus` | 只读 |
 
 ## 前置条件
 
@@ -66,7 +63,7 @@ description: 查询和处理已授权 Lazada 店铺的订单、履约与售后�
 - **直接调用接口**：接口端点、完整参数、响应和错误码见 `references/api.md` 及接口清单中的对应文档。
 - **脚本调用（推荐）**：使用 Python 3.9+，`python <脚本路径> '<JSON 参数>' [--inline] [--no-cache]`。
 - **业务操作入口**：`python scripts/orders_api.py <操作> '<JSON 参数>' [--inline] [--no-cache]`，也可用 `--params-file <UTF-8 JSON 文件>` 提供参数。
-- **成本约束**：本技能不消耗算力，业务调用通过输出预检后实时请求一次，不启用 24 小时响应缓存。按用户任务范围分页或查询原申请／写记录，不因失败或空结果自动扩大范围或重放写入。
+- **成本约束**：本技能不消耗算力，业务调用通过输出预检后实时请求一次，不启用 24 小时响应缓存。按用户任务范围分页或核对目标业务状态，不因失败或空结果自动扩大范围或重放写入。
 
 本地输入、默认值、构参映射及保存结果见 [脚本使用说明](references/script-usage.md)。
 
@@ -85,11 +82,11 @@ description: 查询和处理已授权 Lazada 店铺的订单、履约与售后�
 
 - 按时间或状态筛选时查询订单列表，核对一笔订单时用原始订单 ID 查询详情或商品明细。需要下一页时按接口参考推进偏移量。
 - 履约前读取真实订单行与当前状态。取消前先检查可取消范围及原因。售后按逆向单和逆向商品行处理。
-- 提交打包、取消、售后或回复等动作前，向用户列明目标、范围与内容，取得明确授权。超时或结果不明时，用原 UUID 查询 `operationStatus`。
+- 提交打包、取消、售后或回复等动作前，向用户列明目标、范围与内容，取得明确授权。超时或结果不明时，查询对应订单、售后单或评价的当前状态，不自动重试。
 
 ### 算力消耗
 
-本 Skill 的订单查询、通知、履约、售后、评价及写入状态查询均为 0 算力/次。
+本 Skill 的订单查询、履约、售后、评价均为 0 算力/次。
 
 **声明**：算力消耗以实际扣除为准；如因需要调整算力消耗标准，恕不另行通知。最终解释权归 LinkFox 官方所有。
 
@@ -105,7 +102,7 @@ Lazada 店铺授权失效、卖家未验证、应用权限或代理限制按接�
 
 ### 约束与建议
 
-- 多名用户绑定同店时，通知按店铺共享，但查询始终使用当前用户的连接。切换 LinkFox 用户后重新列店。
+- 切换 LinkFox 用户后重新列店，使用当前用户的连接。
 - 展示时注明店铺、站点和返回范围。订单 ID 按字符串保留，查询同一笔订单的详情和商品行时沿用原店铺连接。
 - 按实际字段解释订单行状态和金额，字段缺失时保留为未知。空列表或失败时说明实际结果。
 

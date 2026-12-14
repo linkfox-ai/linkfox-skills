@@ -4,6 +4,8 @@ description: 管理亚马逊卖家店铺授权与账号连接，支持手动授�
 ---
 # Amazon 店铺授权与管理
 
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 适用范围
 
 ### 适用

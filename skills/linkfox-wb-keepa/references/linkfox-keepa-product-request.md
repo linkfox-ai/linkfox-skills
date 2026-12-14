@@ -17,10 +17,11 @@
 
 ## MCP 调用
 
-- **MCP server**：`LinkFox`（`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`）。
+- **MCP server**：`LinkFox`。
 - **唯一工具**：`proxy_call`。
 - **toolName**：`keepa/productRequest`，即原 endpoint 去掉前导 `/` 后的精确值，区分大小写。
 - **arguments**：直接传下方请求参数对象，不添加 `body`、`params`、`data`、`headers`、Authorization、API Key 或 token；WorkBuddy 自动注入授权。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **返回解析**：先检查 MCP 连接、schema、`isError` 和代理错误；代理成功后读取 text/structured content，text 是 JSON 字符串时只解析一次，再检查下游 `errorCode`、`errcode`、`code`、`errmsg` 或 `msg`。
 - **调用纪律**：禁止 HTTP 直连或 MCP 缺失时回退；同一任务内相同 `toolName + arguments` 只调用一次。失败、空结果或结果不理想不得自动重试、翻页、换 ASIN 或改参数探测。
 
@@ -144,8 +145,8 @@
 | 状态/字段 | 含义 | 处理 |
 |---|---|---|
 | `200` | 成功 | 读取 `products`、指标和 `costToken` |
-| `401` | 认证失败 | 读取 `references/onboarding.md`，区分 MCP/代理层与下游业务层处理 |
-| `402` | 积分不足 | 读取 `references/onboarding.md`，引导用户访问 LinkFox 账号页检查积分或套餐；不自动购买 |
+| `401` | 认证失败 | 读取 `onboarding.md`，区分 MCP/代理层与下游业务层处理 |
+| `402` | 积分不足 | 读取 `onboarding.md`，引导用户访问 LinkFox 账号页检查积分或套餐；不自动购买 |
 | 其他非 200 值 | 业务异常 | 透传 `errmsg`，检查 ASIN、站点和参数 |
 
 ## MCP 示例
@@ -153,6 +154,7 @@
 ```json
 {
     "toolName":  "keepa/productRequest",
+    "requestMode": "skill",
     "arguments":  {
                       "asin":  "B0088PUEPK,B00U26V4VQ",
                       "domain":  "1",

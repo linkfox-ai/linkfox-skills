@@ -28,6 +28,7 @@
 - **唯一工具**：`proxy_call`
 - **toolName**：`amazon/opportunity/searchByMetrics`
 - **arguments**：直接使用本 reference 的请求参数对象，不增加 `body`、`data`、`params` 或凭证字段。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入 Authorization；禁止在配置或 `arguments` 中加入 headers、API Key、token、JWT 或手机号。
 - 先检查 MCP/schema/`isError`，再读取代理内容；text 为 JSON 字符串时只解析一次，最后检查下游 `code`、`msg`。
 - MCP 缺失或失败时停止，不得 HTTP fallback；同一任务内相同 `toolName + arguments` 不得重复调用。
@@ -216,6 +217,7 @@
 ```json
 {
   "toolName": "amazon/opportunity/searchByMetrics",
+  "requestMode": "skill",
   "arguments": {
     "nicheBrandCountLte": 20,
     "nicheSearchVolumeYoyChangePctAtLeastGte": 100,
@@ -230,6 +232,7 @@
 ```json
 {
   "toolName": "amazon/opportunity/searchByMetrics",
+  "requestMode": "skill",
   "arguments": {
     "keyword": "whoop band",
     "limit": 50
@@ -242,6 +245,7 @@
 ```json
 {
   "toolName": "amazon/opportunity/searchByMetrics",
+  "requestMode": "skill",
   "arguments": {
     "reviewNegativeTop1Topic": "size",
     "reviewNegativeTop1PctAtLeastGte": 70,

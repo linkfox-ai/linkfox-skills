@@ -5,9 +5,9 @@
 ## MCP 调用规范
 
 - MCP Server：`LinkFox`
-- MCP URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
 - MCP 工具：`proxy_call`
 - 精确 `toolName`：榜单为 `kalodata/video/rank`，详情为 `kalodata/video/detail`
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - `arguments` 直接传原业务请求体，不增加 `headers`、`Authorization`、token 或其他认证字段；WorkBuddy 自动完成授权。
 - 每次调用都可能产生积分消耗。默认不自动重试、不自动翻页、不因空结果改参数重复调用。
 ## 请求参数
@@ -106,6 +106,7 @@ rank 是榜单浏览，不支持关键词视频搜索；`revenue` 是总 GMV，�
 ```json
 {
   "toolName": "kalodata/video/rank",
+  "requestMode": "skill",
   "arguments": {"region":"US","dateRange":"last7Day","revenue_range":"1-1000","sortField":{"field":"revenue","type":"DESC"},"pageSize":10,"pageNumber":1,"currency":"USD"}
 }
 ```
@@ -115,15 +116,20 @@ rank 是榜单浏览，不支持关键词视频搜索；`revenue` 是总 GMV，�
 ```json
 {
   "toolName": "kalodata/video/detail",
+  "requestMode": "skill",
   "arguments": {"videoId":"7659161409279806734","region":"US","dateRange":"last7Day","currency":"USD"}
 }
 ```
+
+## 响应有效性
+
+收到已解包的业务对象且业务状态成功后才读取榜单或详情数据。MCP/代理失败、业务错误或返回非 JSON 对象时，说明对应错误并停止，不将其当作空榜单，也不保存为成功结果供后续复用。
 
 ## 特殊规则与错误
 
 - rank 不支持关键词/标题搜索；没有总页数时按 `data.length` 分页，`pageNumber` 1–5、`pageSize` 5–100。
 - detail 必须有 `videoId`；不能只用标题定位。`revenue_range` 过滤的是总 GMV；`revenue_growth_rate` 与广告比例均按百分比展示。
-- 501 若 `errmsg` 含 Kalodata HTTP 554，向用户说明后停止，只有用户明确同意时才可同参重试；videoId 缺失/无效时核对 rank 的 `video_id`。401/402 读取 `references/onboarding.md`，并先区分 MCP 层与下游业务层，其他错误透传 errmsg。
+- 501 若 `errmsg` 含 Kalodata HTTP 554，向用户说明后停止，只有用户明确同意时才可同参重试；videoId 缺失/无效时核对 rank 的 `video_id`。401/402 读取 `onboarding.md`，并先区分 MCP 层与下游业务层，其他错误透传 errmsg。
 - `video_gpm` 是每千次播放 GMV，不是百分比；`sales_volumn` 必须按原字段抽取。
 
 ## Feedback API

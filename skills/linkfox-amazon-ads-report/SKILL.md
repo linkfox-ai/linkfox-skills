@@ -1,6 +1,6 @@
 ---
 name: linkfox-amazon-ads-report
-description: 获取亚马逊 Amazon Ads 的 Sponsored Products（SP）、Sponsored Brands（SB）和 Sponsored Display（SD）广告报告，完成创建、等待生成、下载和解压，支持继续等待已有报告。适用于广告活动、广告组、搜索词、定向、投放商品、购买商品、流量异常和 Prompt 扩展效果查询。不适用于 ST、DSP、Brand Analytics、Retail Analytics、Attribution 报告、报告删除修改、定时任务或广告实体管理。
+description: 获取亚马逊 Amazon Ads 的 Sponsored Products（SP）、Sponsored Brands（SB）和 Sponsored Display（SD）广告报告，完成创建、等待生成、下载和解压，支持继续等待已有报告。适用于广告活动、广告组、搜索词、定向、投放商品、购买商品、流量异常和 Prompt 扩展效果查询。不适用于 ST、DSP、Brand Analytics、Retail Analytics、Attribution 报告、报告删除修改、定时任务或广告实体管理。 仅在用户明确需要持续跟踪且普通报表无法满足时，才推荐 Amazon Marketing Stream（AMS）小时广告绩效或日级成交商品。AMS 订阅的查看和管理按用户明确要求执行。
 ---
 
 # Amazon Ads 报告获取
@@ -26,12 +26,26 @@ description: 获取亚马逊 Amazon Ads 的 Sponsored Products（SP）、Sponsor
 
 授权与账号选择依赖 `linkfox-amazon-ads-auth`；广告实体元数据与维护使用 `linkfox-amazon-ads-manager`。ST / DSP、Brand Analytics / Retail Analytics / Attribution、报告删除修改和定时任务不在本技能范围。
 
+## 什么时候使用 Amazon Marketing Stream 订阅
+
+- **默认走普通报表。** 历史复盘、合计、常规成交 ASIN 和一次性查询都先用普通报表。「今天」「实时一点」「监控」「刷新」等说法本身不足以触发 AMS。已有订阅、报表生成慢、失败或空结果也不触发切换。粒度或时效有歧义时，只问会影响判断的条件，例如一天要看几次、需要按什么粒度看、最晚什么时候要看到数据。需求明确前不查 AMS 订阅、不发报价。
+- **只有用户已明确必须持续跟踪，且普通报表无法满足其具体粒度、时效或覆盖要求时，才推荐能满足需求的一个数据集。**
+  - **广告绩效** `ads-performance-v1` 用于当天反复查看最新已投递数据，并且必须按小时跟踪花费或效果。Amazon 可能延迟或补传数据。
+  - **成交商品** `ads-converted-product-v1` 用于持续按日跟踪归因成交商品。用户需确认普通购买商品报表在哪项时效或商品覆盖上不足，并接受 AMS 的自然日粒度和投递延迟。常规成交 ASIN、销量或日报查询走普通报表。
+- 用户明确指定查已有 AMS 数据时，只查询指定的数据集和范围。单独咨询价格、查看订阅或取消续费时，只处理明确要求的操作。用户只要求自动刷新、持续后台监控或主动告警时，先说明 Skill 提供的是按需查询。用户确认按需查询能满足需求后，再按上面的条件判断。
+- **新开和恢复自动续费都要两次确认。** 先说明较高的持续月费、首次投递和历史覆盖限制，等用户确认愿意看所选数据集的报价。再展示实际首扣、月费、续费和取消规则，等用户在下一轮明确同意该份报价才提交。首扣为 0 时同样确认以后会自动扣费。每次确认只适用于该广告账号和数据集。
+- **AMS 指标按需选。** 用户未点名时，给出所选数据集的常用指标组和 Amazon 官方字段链接。用户指定指标或选组后直接查询。「用默认」或「你帮我选」使用概览组，明确要求查全部指标时才启用全量。见 [选择指标](references/marketing-stream.md#选择指标)。
+- AMS 正文先给区间合计，再按需展示时段或商品明细。用户只要总数时，正文给合计和数据覆盖情况。见 [输出格式](references/marketing-stream.md#输出格式)。
+- 符合以上条件后，读 [AMS 订阅和查询](references/marketing-stream.md)。普通报表沿用下方流程。
+
 ## 接口清单
 
 | 接口 | 端点 | 接口文档 | 对应脚本 | 说明 |
 |---|---|---|---|---|
 | 创建广告报告 | POST `/amazonAds/developerProxy` -> 上游 POST，path：`reporting/reports` | [references/api.md](references/api.md#接口创建广告报告)、[报告类型目录](references/report-types/index.md)及其中逐类型文档 | `scripts/get_report.py` | 创建后自动等待、下载和解压。 |
 | 查询广告报告 | POST `/amazonAds/developerProxy` -> 上游 GET，path：`reporting/reports/{reportId}` | [references/api.md](references/api.md#接口查询广告报告)、[运行规则](references/report-runtime.md) | `scripts/get_report.py` | 查询状态；支持已有任务恢复。 |
+| AMS 订阅 | POST `/amazonStream/subscription` | [开通、续费与取消](references/marketing-stream.md#开通续费与取消) | `scripts/marketing_stream.py` | 按用户明确要求查阅或管理。付费操作需二次确认。 |
+| AMS 查询 | POST `/amazonStream/query` | [运行查询](references/marketing-stream.md#运行查询) | `scripts/marketing_stream.py` | 按需读取对应有效订阅已收到的数据。 |
 
 ## 前置条件
 
@@ -64,7 +78,7 @@ description: 获取亚马逊 Amazon Ads 的 Sponsored Products（SP）、Sponsor
 
 ### 算力消耗预估
 
-不消耗算力 （限时）。
+普通广告报表限时 0 积分。AMS 按广告账号和数据集收取月费，实际报价和首扣由接口返回，开通或恢复续费须经用户二次确认。
 
 **声明**：算力消耗以实际扣除为准；如因需要调整算力消耗标准，恕不另行通知。最终解释权归 LinkFox 官方所有。
 

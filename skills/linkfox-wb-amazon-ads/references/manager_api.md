@@ -1,6 +1,6 @@
 # Amazon Ads Manager API 总览
 
-来源响应契约：`skills/linkfox-amazon-ads-manager/references/api.md` 及 `references/api/{sp,sd,sb-v3,sb-v4}.md`。来源中的旧脚本输出、分页聚合和本地过滤不是 `amazonAds/developerProxy` 的下游响应，本 reference 不保留这些行为。
+本文件与 `references/manager_api_sp.md`、`references/manager_api_sd.md`、`references/manager_api_sb_v3.md`、`references/manager_api_sb_v4.md` 归档 Amazon Ads 管理接口的响应契约。来源中的旧脚本输出、分页聚合和本地过滤不是 `amazonAds/developerProxy` 的下游响应，本 reference 不保留这些行为。
 
 ## MCP 调用
 
@@ -8,11 +8,12 @@
 - 唯一工具：`proxy_call`
 - `toolName`：`amazonAds/developerProxy`
 - `arguments` 直接传 `region`、`profileId`、`path`、`method`、可选 `body` / `contentType`，不得额外包裹。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入 Authorization；禁止传入 `headers`、API Key、token 或 JWT，禁止 HTTP fallback。
 - 相同 `toolName + arguments` 不重复调用。写操作必须先获得用户对具体对象和动作的明确确认，结果不明确时不得自动重放。
 
 ```json
-{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"sp/campaigns/list","method":"POST","body":"{}","contentType":"application/vnd.spCampaign.v3+json"}}
+{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"sp/campaigns/list","method":"POST","body":"{}","contentType":"application/vnd.spCampaign.v3+json"},"requestMode": "skill"}
 ```
 
 ## 产品 reference
@@ -24,6 +25,8 @@
 | Sponsored Display v3 | `manager_api_sd.md` | Campaign、Ad Group、Target、Negative Target、Product Ad、Budget Rule |
 
 Sponsored Television 和 Amazon DSP 不在范围内。
+
+完整方法、路径、媒体类型与示例见 [SP、SB 和 SD 实体操作](manager_operations.md)。Sponsored Display 只支持商品、受众或品类定向。
 
 ## 请求参数
 

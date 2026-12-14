@@ -5,9 +5,9 @@
 ## MCP 调用规范
 
 - MCP Server：`LinkFox`
-- MCP URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
 - MCP 工具：`proxy_call`
 - 精确 `toolName`：榜单为 `kalodata/shop/rank`，详情为 `kalodata/shop/detail`
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - `arguments` 直接传原业务请求体，不增加 `headers`、`Authorization`、token 或其他认证字段；WorkBuddy 自动完成授权。
 - 每次调用都可能产生积分消耗。默认不自动重试、不自动翻页、不因空结果改参数重复调用。
 ## 请求参数
@@ -102,6 +102,7 @@
 ```json
 {
   "toolName": "kalodata/shop/rank",
+  "requestMode": "skill",
   "arguments": {"region":"US","dateRange":"last7Day","currency":"USD","pageSize":10,"pageNumber":1,"sortField":{}}
 }
 ```
@@ -111,6 +112,7 @@
 ```json
 {
   "toolName": "kalodata/shop/detail",
+  "requestMode": "skill",
   "arguments": {"shopId":"7495514739648989419","region":"US","dateRange":"last7Day","currency":"USD"}
 }
 ```
@@ -119,7 +121,7 @@
 
 - rank 是市场/时间榜单，不是关键词搜索；无 `total`，按 `data.length` 翻页至不足 `pageSize` 或第 5 页。
 - `errcode=400` 常表示 detail 缺 `shopId`，按 errmsg 补齐；501 可能是页码越界或 Kalodata HTTP 554 上游错误；先按 `errmsg` 说明原因，只有用户明确同意时才可同参重试，禁止自动重试。
-- 401/402 读取 `references/onboarding.md`，并先区分 MCP 层与下游业务层；其他非 200 按 `errmsg` 处理。不支持的 sortField 回退默认排序，不绕过。
+- 401/402 读取 `onboarding.md`，并先区分 MCP 层与下游业务层；其他非 200 按 `errmsg` 处理。不支持的 sortField 回退默认排序，不绕过。
 - 展示时严格区分 rank 的 `shop_type`/`self_promotion_revenue`/`shopping_mall_revenue` 与 detail 的 `seller_type`/`self_account_revenue`/`shoppingmall_revenue`；金额标注币种，`sales_volumn` 不改成 volume。
 -
 

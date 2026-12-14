@@ -5,6 +5,8 @@ description: 通过 Sorftime 查询 TikTok Shop 品牌，支持按产品ID或标
 
 # Sorftime TikTok Seller Data
 
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 Query one page of TikTok Shop brands through Sorftime. Use the query mode matching the user's intent; product details, creators, videos, orders and trademark ownership are outside this skill.
 
 ## Core Concepts and Parameters

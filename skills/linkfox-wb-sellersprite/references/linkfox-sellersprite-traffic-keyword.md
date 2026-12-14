@@ -7,6 +7,10 @@ description: 反查亚马逊ASIN的流量关键词，分析自然与广告词结
 
 本业务能力用于按亚马逊 ASIN 反查其流量关键词，分析自然词与广告词结构、转化类型及历史趋势；完整参数与响应字段见本文后部的 API 参考章节。
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## 能力边界
 
 ### ✅ 能力范围
@@ -36,10 +40,12 @@ description: 反查亚马逊ASIN的流量关键词，分析自然与广告词结
 - 唯一工具：`proxy_call`
 - 精确 `toolName`：`sellersprite/traffic/keyword`（区分大小写）
 - `arguments` 直接使用本 reference 请求参数对象，不额外包裹 `body`、`params` 或 `data`，不传 headers、API Key、token、JWT 或手机号。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ```json
 {
   "toolName": "sellersprite/traffic/keyword",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "US",
     "asin": "B0XXXXXXXXX",
@@ -113,6 +119,7 @@ MCP/`proxy_call` 缺失、MCP 401、下游 401、下游 402 与 403 按 `onboard
 ```json
 {
   "toolName": "sellersprite/traffic/keyword",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "US",
     "asin": "B0XXXXXXXXX",
@@ -240,8 +247,8 @@ MCP/`proxy_call` 缺失、MCP 401、下游 401、下游 402 与 403 按 `onboard
 | data[].trafficKeywordType | string | 流量占比类型 |
 | data[].conversionKeywordType | string | 流量转化类型 |
 | data[].badges | array | 曝光位置（流量词类型） |
-| data[].rankPosition | object | 自然排名位次信息，结构见 [排名对象](#排名对象-rankposition--adposition) |
-| data[].adPosition | object | 广告排名位次信息，结构同 [排名对象](#排名对象-rankposition--adposition) |
+| data[].rankPosition | object | 自然排名位次信息，结构见 [排名对象](#排名对象的完整路径) |
+| data[].adPosition | object | 广告排名位次信息，结构同 [排名对象](#排名对象的完整路径) |
 | data[].searches | integer | 月搜索量 |
 | data[].searchesRank | integer | 周搜索量排名 |
 | data[].searchesRankTimeFrom | integer | 周搜索量排名时间范围起 |
@@ -262,7 +269,8 @@ MCP/`proxy_call` 缺失、MCP 401、下游 401、下游 402 与 403 按 `onboard
 | data[].latest1daysAds | integer | 最近 1 天广告竞品数 |
 | data[].latest7daysAds | integer | 最近 7 天广告竞品数 |
 | data[].latest30daysAds | integer | 最近 30 天广告竞品数 |
-| data[].sprt | number | SP 相关比率 |
+| data[].spr | integer | SPR，关键词维持首页所需的 8 天预估销量 |
+| data[].sprt | number | 历史兼容字段，当前官方 v1 未定义，不与 `spr` 混用 |
 | data[].monopolyClickRate | number | 垄断点击率 |
 | data[].top3ClickingRate | number | Top3 点击率 |
 | data[].top3ConversionRate | number | Top3 转化率 |

@@ -1,18 +1,16 @@
-
-
-
 ## MCP 调用
 
 - MCP server：`LinkFox`
 - 唯一工具：`proxy_call`
 - `toolName`：`amazonAds/developerProxy`
 - `arguments` 直接传共享代理业务对象，保留 `region`、`profileId`、`path`、`method`、`body`、`contentType`；不得额外包裹。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入 Authorization；禁止 `headers`、API Key、token 或 JWT。禁止 HTTP fallback。
 - 同一任务相同 `toolName + arguments` 不重复调用。失败、空结果和未完成状态不自动重建报告。
 - 先检查 MCP schema、`isError` 和代理错误；text JSON 只解析一次，再检查 `httpStatus` / `body` 及 Amazon 状态。
 
 ```json
-{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"adsApi/v1/retrieve/reports","method":"POST","body":"{\"reportIds\":[\"REPORT_ID\"]}","contentType":"application/json"}}
+{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"adsApi/v1/retrieve/reports","method":"POST","body":"{\"reportIds\":[\"REPORT_ID\"]}","contentType":"application/json"},"requestMode": "skill"}
 ```
 # Amazon Ads SP 洞察报告 API 参考
 
@@ -33,8 +31,8 @@
 
 | 报告 | 入口 | 专用参考 |
 |---|---|---|
-| Sponsored Products Audience | `proxy_call` | `sp-audience-reporting-v1.md` |
-| Sponsored Products Search Term Impression Share/Rank | `proxy_call` | `sp-search-impression-share-v1.md` |
+| Sponsored Products Audience | `proxy_call` | [Sponsored Products Audience 接口说明](insights_sp_audience_reporting_v1.md) |
+| Sponsored Products Search Term Impression Share/Rank | `proxy_call` | [Sponsored Products Search Term Impression Share/Rank 接口说明](insights_sp_search_impression_share_v1.md) |
 
 共同业务输入为 `profileId`、`region`、`startDate`、`endDate`、`timeUnit`、`advertiserAccountId`。Audience 额外使用 `detailLevel`；Search Impression Share 不接受自定义维度或字段。旧 caller 的轮询控制项不得作为 `developerProxy` 业务参数；查询状态时直接构造 retrieve 请求并复用 `reportId`。
 
@@ -78,7 +76,7 @@ Ads v1 请求不发送 `Amazon-Advertising-API-Scope`；`profileId` 仅供后端
 
 ## 响应字段表
 
-来源：`skills/linkfox-amazon-ads-sp-insights-report/references/api.md`。其中成功/未完成示例属于旧 caller 合成输出，不纳入下游响应。来源未给出 advertiser-account、create、retrieve 三个 Amazon 响应体的完整固定嵌套。
+本文件归档该接口的响应字段与参数契约。其中成功/未完成示例属于旧 caller 合成输出，不纳入下游响应。来源未给出 advertiser-account、create、retrieve 三个 Amazon 响应体的完整固定嵌套。
 
 | 响应字段路径 | 类型 | 说明 |
 |---|---|---|

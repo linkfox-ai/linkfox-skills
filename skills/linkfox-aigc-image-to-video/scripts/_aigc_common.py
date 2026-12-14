@@ -6,6 +6,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -84,10 +85,22 @@ def _load_cache(path):
 
 
 def _save_cache(path, payload):
+    created = False
     try:
-        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary = os.path.join(os.path.dirname(os.fspath(path)), f".{os.urandom(12).hex()}.tmp")
+        with open(temporary, "x", encoding="utf-8") as stream:
+            created = True
+            stream.write(json.dumps(payload, ensure_ascii=False, indent=2))
+        os.replace(temporary, path)
+        created = False
     except OSError:
         pass
+    finally:
+        if created:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
 
 
 def _normalize(body, headers, status=None, reason=None):

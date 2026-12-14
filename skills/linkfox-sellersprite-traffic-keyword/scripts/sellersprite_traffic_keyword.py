@@ -23,6 +23,7 @@ SLUG = "linkfox-sellersprite-traffic-keyword"
 def call_api(api_path, params):
     """保留本次 HTTP 状态与响应体，供认证、用量和业务错误判断。"""
     headers = {
+        "REQUEST_MODE": "skill",
         "Authorization": shared.get_api_key(),
         "Content-Type": "application/json",
         "User-Agent": "LinkFox-Skill/2.0",

@@ -5,6 +5,8 @@ description: 根据商品参考素材生成卖点图、场景图、特写图、�
 
 # 商品营销套图
 
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 适用范围
 
 ### 适用

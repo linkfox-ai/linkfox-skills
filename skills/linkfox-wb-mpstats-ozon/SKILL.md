@@ -6,7 +6,7 @@ description: 面向 Ozon 俄罗斯站的商品发现、详情核验、趋势分�
 description_zh: 面向 Ozon 俄罗斯站的 MPSTATS 商品数据分析能力：按俄语关键词或 SKU 发现商品，查询单品详情与分日走势，并按品牌、类目路径或卖家 ID 筛选商品、比较销量价格库存评分和周转表现。当用户需要 Ozon 选品、竞品核验、爆款挖掘、店铺或品牌分析、类目机会扫描时触发；完整参数及 MCP 调用约定见 references/。
 description_en: MPSTATS-powered Ozon Russia product intelligence for product discovery, SKU card verification, daily trend analysis, and brand-, category-, or seller-scoped selection research. Triggered for Ozon product sourcing, competitor checks, bestseller discovery, store or brand audits, and category opportunity scans. Full parameters and MCP call contracts are in references/.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.3
 author: Linkfox
 ---
 
@@ -61,23 +61,24 @@ author: Linkfox
 
 ## 业务需求路由速查
 
-| 子能力 | 业务能力 | reference | `toolName` | 本地 helper |
-|---|---|---|---|---|
-| `linkfox-mpstats-ozon-product-search` | 俄语关键词 / SKU 商品搜索与身份解析 | `references/linkfox-mpstats-ozon-product-search.md` | `mpstats/ozon/productSearch` | 无 |
-| `linkfox-mpstats-ozon-product-detail` | 1–100 个 SKU 商品卡与统计期汇总 | `references/linkfox-mpstats-ozon-product-detail.md` | `mpstats/ozon/productDetail` | 无 |
-| `linkfox-mpstats-ozon-product-trend` | 单 SKU 分日价格、销量、库存与表现走势 | `references/linkfox-mpstats-ozon-product-trend.md` | `mpstats/ozon/productTrend` | 无 |
-| `linkfox-mpstats-ozon-brand-products` | 品牌下 SKU 筛选、排序、分页与指标分析 | `references/linkfox-mpstats-ozon-brand-products.md` | `mpstats/ozon/brandProducts` | 无 |
-| `linkfox-mpstats-ozon-category-products` | 俄语类目路径下 SKU 筛选与排名分析 | `references/linkfox-mpstats-ozon-category-products.md` | `mpstats/ozon/categoryProducts` | 无 |
-| `linkfox-mpstats-ozon-seller-products` | 卖家店铺 SKU 筛选、排序与结构分析 | `references/linkfox-mpstats-ozon-seller-products.md` | `mpstats/ozon/sellerProducts` | 无 |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` | 本地 helper |
+|---|---|---|---|---|---|
+| `linkfox-mpstats-ozon-product-search` | 俄语关键词 / SKU 商品搜索与身份解析 | [商品搜索接口说明](references/linkfox-mpstats-ozon-product-search.md) | `/mpstats/ozon/productSearch` | `mpstats/ozon/productSearch` | 无 |
+| `linkfox-mpstats-ozon-product-detail` | 1–100 个 SKU 商品卡与统计期汇总 | [商品详情接口说明](references/linkfox-mpstats-ozon-product-detail.md) | `/mpstats/ozon/productDetail` | `mpstats/ozon/productDetail` | 无 |
+| `linkfox-mpstats-ozon-product-trend` | 单 SKU 分日价格、销量、库存与表现走势 | [商品趋势接口说明](references/linkfox-mpstats-ozon-product-trend.md) | `/mpstats/ozon/productTrend` | `mpstats/ozon/productTrend` | 无 |
+| `linkfox-mpstats-ozon-brand-products` | 品牌下 SKU 筛选、排序、分页与指标分析 | [品牌商品接口说明](references/linkfox-mpstats-ozon-brand-products.md) | `/mpstats/ozon/brandProducts` | `mpstats/ozon/brandProducts` | 无 |
+| `linkfox-mpstats-ozon-category-products` | 俄语类目路径下 SKU 筛选与排名分析 | [类目商品接口说明](references/linkfox-mpstats-ozon-category-products.md) | `/mpstats/ozon/categoryProducts` | `mpstats/ozon/categoryProducts` | 无 |
+| `linkfox-mpstats-ozon-seller-products` | 卖家店铺 SKU 筛选、排序与结构分析 | [卖家商品接口说明](references/linkfox-mpstats-ozon-seller-products.md) | `/mpstats/ozon/sellerProducts` | `mpstats/ozon/sellerProducts` | 无 |
 
 ## MCP 调用方式
 
 - **MCP Server**：`LinkFox`；统一工具为 `proxy_call`。
 - **参数结构**：`proxy_call` 的 `toolName` 必须使用路由表中的精确值，大小写敏感且不带前导 `/`；业务参数直接放在 `arguments`，不要再包一层 `body`、`params` 或 `data`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **授权**：WorkBuddy 自动注入授权上下文。禁止在 `arguments` 中传 `headers`、`Authorization`、API Key、token、JWT 或手机号，也不读取本地环境变量补充认证。
 - **响应处理**：`proxy_call` 的结果若是 JSON 字符串，只解析一次；解析后按 reference 的响应字段表处理。先区分 MCP 传输/配置错误，再处理下游业务 `code`/`errcode` 与 `msg`/`errmsg`。
 - **失败纪律**：禁止回退旧 HTTP 网关、旧 Python 脚本或其他未声明工具。失败、空结果或部分成功不得自动换关键词、翻页、换品牌拼写或连续改日期探测，也不得为“确认结果”重复发起计费调用。确需重试、扩大 page/列表或切换 `includeFbs` 时，先向用户说明可能产生的额外积分消耗并取得同意。
-- **完整参数位置**：每个 operation 的必填条件、所有可选参数、完整响应字段、错误码和 Feedback API 见 `references/<子能力标识>.md`；认证或计费异常的统一引导见 `references/onboarding.md`。
+- **完整参数位置**：每个 operation 的必填条件、所有可选参数、完整响应字段、错误码和 Feedback API 见上方业务路由表中的对应接口说明；认证或计费异常的统一引导见 [认证与积分处理说明](references/onboarding.md)。
 - **迁移后的本地能力**：本 skill 不保留本地 helper。旧脚本提供的 24 小时参数缓存、自动 JSON 落盘、会话索引和 stdout 摘要不属于 MCP 返回能力；需要留存或摘要时，应由当前 WorkBuddy 会话显式处理，不能宣称 MCP 已自动完成。
 
 ## 使用示例
@@ -193,7 +194,7 @@ author: Linkfox
 
 ## 解决认证和积分问题
 
-发生以下异常时读取 `references/onboarding.md`。WorkBuddy 自动处理调用授权；不要索取、展示或猜测 API Key、token、JWT、手机号或支付状态。
+发生以下异常时读取 [认证与积分处理说明](references/onboarding.md)。WorkBuddy 自动处理调用授权；不要索取、展示或猜测 API Key、token、JWT、手机号或支付状态。
 
 ### 异常情况
 

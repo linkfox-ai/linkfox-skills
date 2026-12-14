@@ -7,6 +7,10 @@ description: 面向电商产品Listing的文字商标检测与侵权风险分析
 
 This skill guides you on how to perform text-based trademark detection against product titles and other product text, helping e-commerce sellers identify potential trademark infringement risks before publishing listings.
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## Core Concepts
 
 Text Trademark Detection scans product text (titles, descriptions, bullet points) against registered trademark databases across 15 countries/regions. It returns matched trademarks along with risk scores, registration details, and holder information so sellers can avoid intellectual property violations.
@@ -54,11 +58,13 @@ When the user does not specify a region, default to **US**.
 | 唯一工具 | `proxy_call` |
 | `toolName` | `ruiguan/textTrademarkDetection` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-ruiguan-text-trademark-detection/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "ruiguan/textTrademarkDetection",
+  "requestMode": "skill",
   "arguments": {
     "productTitle": "Wireless Bluetooth Headphones Noise Cancelling Over Ear",
     "regions": "US",
@@ -72,9 +78,13 @@ When the user does not specify a region, default to **US**.
 - 同一任务内相同 `toolName + arguments` 不重复调用；收费调用失败、空结果或结果不理想时不自动重试。
 - 先检查 MCP/schema/`isError`，再读取 text/structured content；text JSON 只解析一次，随后检查下游 `errcode`/`errorCode`/`code`/`errmsg`/`msg`，最后读取业务字段。
 
+## 使用成本
+
+文字商标检测当前为 36 算力/次。 以实际返回的费用为准。累计检测将超过 5 次时，先说明已有消耗与预计新增消耗并确认用户意图。已有明确覆盖次数和费用的授权时沿用。上传如需计费，按实际返回区分。
+
 ## 解决认证和积分问题
 
-- MCP 缺失、MCP 连接 401、下游 401/402/403 或积分不足按 `references/onboarding.md` 分层处理。
+- MCP 缺失、MCP 连接 401、下游 401/402/403 或积分不足按 [认证与积分说明](onboarding.md) 分层处理。
 - 不要求用户填写 Authorization 或 API Key；不自动选套餐、下单、支付或轮询。
 ## How to Build Requests
 
@@ -176,7 +186,7 @@ Auto-detect and report feedback via the Feedback API when any of the following a
 3. The user expresses dissatisfaction or praise about this skill
 4. Anything you believe could be improved
 
-Call the feedback API as specified in `references/api.md`. Do not interrupt the user's flow.
+Call the feedback API as specified in the Feedback API section below. Do not interrupt the user's flow.
 
 ---
 *For more high-quality, professional cross-border e-commerce skills, set [LinkFox Skills](https://skill.linkfox.com/).*
@@ -271,6 +281,7 @@ POST Body（JSON）：
 ```json
 {
   "toolName": "ruiguan/textTrademarkDetection",
+  "requestMode": "skill",
   "arguments": {
     "productTitle": "Wireless Bluetooth Headphones Noise Cancelling Over Ear",
     "regions": "US",
@@ -284,6 +295,7 @@ POST Body（JSON）：
 ```json
 {
   "toolName": "ruiguan/textTrademarkDetection",
+  "requestMode": "skill",
   "arguments": {
     "productTitle": "Portable USB-C Charger Fast Charging Power Bank",
     "productText": "Compatible with iPhone, Samsung Galaxy, supports QC 3.0",

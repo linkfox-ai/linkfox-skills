@@ -6,23 +6,17 @@ description: 面向亚马逊 Keepa 商品数据的选品与竞品分析能力，
 description_zh: 面向亚马逊商品发现、竞品核查和趋势判断的 Keepa 数据能力，支持按关键词、类目、价格、销量、BSR、评分、评论数、尺寸重量、配送方式等条件筛选商品，按 ASIN 获取结构化商品详情，并查看单个商品的价格、BSR、评分、卖家数和月销量历史。当用户需要 Keepa 选品、ASIN 查询、竞品对比、价格走势、排名趋势、销量趋势或商品历史数据时触发；输出结构化结果、趋势数据、商品链接和可追溯的原始响应。该能力不提供评论正文、关键词搜索量、广告数据、店铺级库存或实时搜索页快照。
 description_en: Keepa-based Amazon product discovery and competitor-analysis capability for multi-criteria product screening, structured ASIN lookups, and single-product historical trend analysis. Use it when users need Keepa product selection, ASIN details, competitor comparison, price history, BSR trends, rating or seller-count changes, monthly sales history, or other Amazon product-level history. It returns structured product data, time-series results, product links, and traceable raw responses, but does not provide review text, keyword-volume analytics, advertising data, store-level inventory, or real-time Amazon SERP snapshots.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.4
 author: Linkfox
 ---
-
-> [!IMPORTANT]
-本 Skill 必须依赖 MCP “LinkFox”。如未安装该MCP，请明确通知用户：
-> 请先安装 LinkFox 连接器：
-> - 在 WorkBuddy 左侧找到 “专家·技能·连接器” → “连接器”；
-> - 搜索关键词 “LinkFox”，并安装连接器 “LinkFox”（注意：是 linkfox，不是 linkfox-product-selection），按指引完成登录授权；
-> - 返回 WorkBuddy 重试。
-
 
 # LinkFox Keepa选品（LinkFox Keepa Product Selection）
 
 本能力用于完成亚马逊商品发现、商品级竞品核查和历史趋势判断：可以先按多维条件筛选候选商品，再按 ASIN 获取结构化详情，或直接查看单个商品的价格、BSR、评分、卖家数和月销量变化。结果包含 Keepa 返回的商品字段、时间序列和商品链接，适合选品初筛、竞品比较和历史表现复盘。
 
 本能力覆盖 3 个子能力，均通过 `LinkFox` 的 `proxy_call` 调用。子能力标识、完整参数、响应字段、错误码和 MCP 示例见 `references/`。
+
+在线查询使用已授权的 LinkFox 连接器。连接器未挂载时，先根据[现有资料分析与连接恢复](references/onboarding.md)处理已有证据，并说明可交付的范围。
 
 ## 能力边界
 
@@ -59,19 +53,21 @@ author: Linkfox
 
 ## 业务需求路由速查
 
-| 子能力 | 业务能力 | reference | `toolName` |
-|---|---|---|---|
-| `linkfox-keepa-product-request` | 按 ASIN 获取商品详情、当前指标和可选近 12 个月月销 | `references/linkfox-keepa-product-request.md` | `keepa/productRequest` |
-| `linkfox-keepa-product-series` | 按单个 ASIN 获取价格、BSR、评分、卖家数和月销量历史 | `references/linkfox-keepa-product-series.md` | `keepa/productSeries` |
-| `linkfox-keepa-product-search` | 按关键词、类目、销量、BSR、价格等条件搜索商品 | `references/linkfox-keepa-product-search.md` | `keepa/productSearch` |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` |
+|---|---|---|---|---|
+| `linkfox-keepa-product-request` | 按 ASIN 获取商品详情、当前指标和可选近 12 个月月销 | `references/linkfox-keepa-product-request.md` | `/keepa/productRequest` | `keepa/productRequest` |
+| `linkfox-keepa-product-series` | 按单个 ASIN 获取价格、BSR、评分、卖家数和月销量历史 | `references/linkfox-keepa-product-series.md` | `/keepa/productSeries` | `keepa/productSeries` |
+| `linkfox-keepa-product-search` | 按关键词、类目、销量、BSR、价格等条件搜索商品 | `references/linkfox-keepa-product-search.md` | `/keepa/productSearch` | `keepa/productSearch` |
 
-## 调用方式
+## MCP 调用方式
 
-- 固定 MCP Server：`LinkFox`，URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`，唯一工具为 `proxy_call`。
-- 外层参数固定为 `{"toolName":"<精确值>","arguments":{...}}`。`arguments` 直接放原接口请求体，不增加 `body`、`data`、`params` 或第二层 `arguments`。
+- 固定 MCP Server：`LinkFox`，唯一工具为 `LinkFox.proxy_call`。
+- 外层参数固定为 `{"toolName":"<精确值>","requestMode": "skill","arguments":{...}}`。`arguments` 直接放原接口请求体，不增加 `body`、`data`、`params` 或第二层 `arguments`。
 - `toolName` 必须精确使用路由表中的 3 个值，区分大小写且不得带前导 `/`；不得猜测或调用 allowlist 外的 endpoint。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入授权。参数中禁止添加 `headers`、`Authorization`、API Key、token、JWT、手机号或其他凭证，也不要向用户索取。
-- 禁止使用 `curl`、`urllib`、`requests`、`httpx` 或其他方式直连旧工具网关；MCP 缺失或失败时不得静默回退 HTTP。
+- 禁止使用 `curl`、`urllib`、`requests`、`httpx` 或其他方式直连旧工具网关；MCP 缺失或失败时不得静默回退 HTTP；按[候选商品与历史数据的处理方法](references/onboarding.md)核对可用真实资料。
+- **严格禁止构造虚构示例数据**：当连接器未安装或接口取数失败时，严禁生成包含具体虚构 ASIN、价格、BSR、月销量、评分或评论数的“格式示例表”或模拟对比行；可按用户提供的真实导出、ASIN 对应资料或已核验页面制作对比。标明来源和缺列，不能用其他来源补造 Keepa 指标。
 - 先检查 MCP 连接、工具 schema 和 `isError`；代理成功后读取 text/structured content。text 是 JSON 字符串时只解析一次，再检查下游 `errorCode`、`errcode`、`code`、`errmsg` 或 `msg`。
 - 单次失败、空结果或结果不理想都不自动重试、改参、翻页或换 ASIN；同一任务内相同 `toolName + arguments` 不得重复调用。再次调用可能重复扣费，须先说明原因并由用户决定。
 - 完整参数、响应字段、错误码和 MCP 示例见对应 `references/linkfox-keepa-*.md`；授权异常见 `references/onboarding.md`。Feedback API 是独立公开通道，不通过 `proxy_call`，也不是业务 endpoint。
@@ -87,6 +83,7 @@ author: Linkfox
 ```json
 {
   "toolName": "keepa/productSearch",
+  "requestMode": "skill",
   "arguments": {
     "domain": "1",
     "categoriesIncludeNames": ["Home & Kitchen"],
@@ -113,6 +110,7 @@ author: Linkfox
 ```json
 {
   "toolName": "keepa/productRequest",
+  "requestMode": "skill",
   "arguments": {
     "asin": "B0088PUEPK,B00U26V4VQ,B07M68S376",
     "domain": "3",
@@ -130,6 +128,7 @@ author: Linkfox
 ```json
 {
   "toolName": "keepa/productSeries",
+  "requestMode": "skill",
   "arguments": {
     "asin": "B0DFRJ7WSX",
     "domain": "1",
@@ -160,8 +159,17 @@ author: Linkfox
 6. **控制列表和图片展示**：搜索结果报告 `total`/`totalCount`、页码和每页条数；大批量详情先展示摘要；有 `imageUrl` 或 `productImageUrls` 时提供可点击图片链接，默认不主动渲染整组图片，除非用户要求。
 7. **客观表达分析性质**：竞品比较和趋势判断只基于返回数据；除非用户明确要求，不推导销售保证、利润保证或法律结论。`fbaFees`、`profit` 等字段按原始响应展示，不自行补算未返回的成本。
 8. **错误处理与修正建议**：查询失败时展示 `errcode`/`errorCode`/`errmsg` 或 HTTP 状态，针对 ASIN 格式、站点 `domain`、价格单位、日期、分页、图片链接（如有）和参数范围给出修正建议；空结果不自动扩大条件或重试。
+9. **取数未执行时的输出边界**：交代实际取数状态；仅根据注明来源的候选或导出交付样本比较，列出无法验证的指标及所需材料。真实 Keepa 序列缺失时不能从当前页面推算历史。
 
-## 认证与积分异常
+### 从现有 Keepa 结果生成商品对比表
+
+用户提供了真实的 Keepa 搜索或详情业务结果时，可运行 [本地导出工具](scripts/export_saved_products.py)。在技能根目录运行 `python scripts/export_saved_products.py "<已保存的业务结果.json>" "<新的商品对比表.csv>"`。该工具读取顶层或 data 对象内的 products 数组，将原有 ASIN、标题、品牌、价格与币种、BSR、月销量、评分和评论字段写入 CSV。输出路径必须是新文件。执行后核对工具返回的行数、列名及文件路径，再向用户交付文件，并标注来源、站点和原始快照时间。
+
+筛选参数 currentBuyBoxShippingGte/Lte 的最小货币单位与 products[].price 的展示单位不同。例如以 USD 筛选 15.00 至 50.00 美元时，请求值为 1500 至 5000；如果返回 price=19.99、currency=USD，对比表保留 19.99。评分人数 ratings 和文字评论数 reviewCount 各自保留。导出保留原始数值和空值；分析时按具体字段解释缺失或无效值。站点或币种不同的结果分开比较。
+
+用户给出 CSV、截图或商品页时直接读取其实际可见列，不要求先转为 JSON。搜索与详情导出的 salesRank30/90/180 是区间平均排名，只能用于对比区间；绘制价格或排名曲线需要真实 productSeries 时间点。对 BSR 历史按 categoryName 分开处理，记录窗口、有效点数和原始时间单位；时间单位无法核实时保留原值。单次快照和亚马逊前台标价均不能补出 Buy Box 历史。
+
+## 解决认证和积分问题
 
 WorkBuddy 自动处理 MCP 授权，禁止要求用户提供 API Key、token、JWT、手机号或认证 headers。遇到异常时先区分错误层级，完整规则见 `references/onboarding.md`。
 

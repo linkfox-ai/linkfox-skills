@@ -30,6 +30,7 @@ def _decode_response(raw, status, reason=""):
 def _call_api(api_path, params):
     """保留传输状态和原始业务字段，不重试或改写业务错误码。"""
     headers = {
+        "REQUEST_MODE": "skill",
         "Authorization": common.get_api_key(),
         "Content-Type": "application/json",
         "User-Agent": "LinkFox-Skill/2.0",

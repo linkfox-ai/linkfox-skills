@@ -1,6 +1,6 @@
 # LinkFox 智能修图
 
-子能力标识 `linkfox-aigc-image-edit`。创建 endpoint 为 `/aigc/imageEdit`，精确 `toolName` 为 `aigc/imageEdit`；查询 endpoint 为 `/aigc/taskQuery`，精确 `toolName` 为 `aigc/taskQuery`。素材辅助 endpoint `/aigc/uploadByBase64`，精确 `toolName` 为 `aigc/uploadByBase64`。
+子能力标识 `linkfox-aigc-image-edit`。创建 endpoint 为 `/aigc/imageEdit`，精确 `toolName` 为 `aigc/imageEdit`；查询 endpoint 为 `/aigc/taskQuery`，精确 `toolName` 为 `aigc/taskQuery`。外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。素材辅助 endpoint `/aigc/uploadByBase64`，精确 `toolName` 为 `aigc/uploadByBase64`。
 
 调用前读取 [material-common.md](material-common.md) 的原生请求外层、响应、模型显示名称及状态机；素材按 [aigc-upload.md](aigc-upload.md) 上传。通过 `LinkFox.proxy_call` 调用，业务字段放在 `arguments.params`，外层字段为 `requestId`、`chatId`、`messageId`、`title`、`params`。不增加其他包装、不传凭证。
 
@@ -47,3 +47,5 @@
 模板可选“白底图”“商品主图精修”“生成场景”“海报制作”“加人或物”“换动物”“服装平铺”“3D服装”“人台换模特”“卡通插画”“改身材”“更换风格”“移除元素”“文字消除”“去除水印”“添加水印”。模板的 `provider` 和 `needOptimize` 配置优先于入参，避免与用户明确选择冲突。
 
 认证、权限、积分及业务错误按 [onboarding.md](onboarding.md) 分层处理；失败不自动重建或换模型。成功返回的URL可直接交付，下载失败只补下载。
+
+按当前入口对应的 [模型计费配置](billing-reference.md#image-edit) 估算，实际费用以终态响应为准。

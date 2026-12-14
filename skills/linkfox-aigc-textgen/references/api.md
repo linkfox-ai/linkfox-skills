@@ -2,13 +2,32 @@
 
 本页对应AgentOS工具接口，不把内部AI的接口路径、实际供应商模型名或整数价格参考表另复制成一套实现。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 通用调用规则
 
 - 基础地址读取LINKFOX_TOOL_GATEWAY，未配置时沿用公共封装的正式网关默认值。
 - POST，Content-Type: application/json；Authorization读取LINKFOX_AGENT_API_KEY，兼容LINKFOXAGENT_API_KEY。不要输出密钥、STS凭证或完整Authorization。
+- **请求头**（直接调用或编写批量脚本时，必须完整携带以下全部请求头；对应环境变量未设置时传空字符串 `""`）
+  - `REQUEST_MODE: skill`
+  - `Content-Type: application/json`
+  - `User-Agent: LinkFox-Skill/2.0`
+  - `Authorization: <api_key>`（`<api_key>` 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取，未配置则按 `SKILL.md` 的 **## 解决认证和算力问题** 处理）
+  - `SESSION_ID: <env SESSION_ID>`（从环境变量 `SESSION_ID` 透传，未设置传 `""`）
+  - `MESSAGE_ID: <env MESSAGE_ID>`（从环境变量 `MESSAGE_ID` 透传，未设置传 `""`）
+  - `MODE_ID: <env MODE_ID>`（从环境变量 `MODE_ID` 透传，未设置传 `""`）
+  - `APP_NAME: <env APP_NAME>`（从环境变量 `APP_NAME` 透传，未设置传 `""`）
 - HTTP与业务状态都要校验。正常HTTP为200–299；errcode/errorCode/code若存在，则空值或200–299的整数/数字字符串为成功，0和false不当成空。保留原始错误字段，不以HTTP200掩盖业务失败。
 - 兼容顶层以及data/result对象包裹。公共封装保留真实transportHttpStatus；认证和算力问题按[onboarding.md](onboarding.md)处理。
 - 创建、查询和临时凭证请求都禁用响应缓存。脚本不运行模型调用重试，不因网络不确定而重新创建任务。
+
+## 查询可用模型
+
+运行 `python scripts/aigc_textgen.py --list-models --inline`。脚本仅对 `${LINKFOX_AI_API_URL}/image/text/model/config/list` 发公开 GET，不发送工具网关的密钥，不创建任务或扣点。查询与生成地址分别配置，同一次使用必须指向同一环境：生产默认配置域名为 `https://ai-api.linkfox.com`；TEST 使用 `LINKFOX_AI_API_URL=https://test-ai-api.linkfox.com`，并将 `LINKFOX_TOOL_GATEWAY` 指向 TEST 网关。
+
+输出 `models` 中包含 `code`、`thinkingLevels`、`defaultModel`、`systemPromptSupported`、`imageSupported`，以及服务端提供的可选展示名称、描述、默认档位和参考点数。目录只展示已启用且公开的模型。返回空列表不回退；接口失败非零退出，不输出静态列表。只查已有任务不依赖目录。
 
 ## 创建任务：textGenAsync
 
@@ -18,8 +37,8 @@ POST /aigc/textGenAsync
 |---|---|---|---|
 | prompt | string | 是 | 最多100000字符 |
 | model | string | 否 | 默认GEM_3_1_PRO；建议显式指定标准编码；未知值报错 |
-| thinkingLevel | string | 否 | GT未传为medium，GEM未传由模型处理；非法值不自动降级 |
-| systemPrompt | string | 否 | 仅GT支持，GEM须把指令放在prompt |
+| thinkingLevel | string | 否 | 以目录的可用档位为准；省略交由模型配置处理，非法值不自动降级 |
+| systemPrompt | string | 否 | 仅在目录中此能力开启时传；否则把指令放在prompt |
 | imageUrlList | array[string] | 否 | 标准图片字段，可省略或[]；最多10张HTTP(S)图片 |
 | imageUrls | array[string] | 否 | 兼容旧图片字段；与imageUrlList同时传时必须一致 |
 | memberId | string | 否 | 当前认证成员的记录关联，不能借此指定其他成员扣款 |
@@ -28,25 +47,14 @@ POST /aigc/textGenAsync
 
 ### 模型编码与思考等级
 
-| model | thinkingLevel |
-|---|---|
-| GEM_3_1_PRO | low / medium / high |
-| GEM_3_7_FLASH | minimal / low / medium / high |
-| GEM_4_A | low / medium / high |
-| GT_6_1_S | low / medium / high / xhigh / max |
-| GT_6_1_T | none / low / medium / high / xhigh / max |
-| GT_6_L | none / low / medium / high / xhigh / max |
-| GT_6_A | low / medium / high / xhigh / max |
-
-- LF_GEM_1保持映射GEM_3_FLASH，LF_GEM_2保持映射GEM_3_1_PRO；GEM_3_FLASH仅作历史兼容，支持minimal/low/medium/high。不要将LF_GEM_1改指向3.7。
-- 模型码大小写不敏感，空model仍默认Pro。GT不支持minimal/ultra，none仅GT_6_1_T和GT_6_L支持。GEM_4_A与Pro不支持minimal。
-- 实际可用模型取决于环境开通和新计费启用状态。未启用或不支持时保留真实错误，不自动换贵模型、不探测重建收费任务。
+- LF_GEM_1仍映射GEM_3_FLASH，LF_GEM_2仍映射GEM_3_1_PRO；这些映射不代表目标环境一定启用了对应模型。工具默认仍是GEM_3_1_PRO，若要用 AI 目录默认项，显式传该项的正式 `code`。
+- 新增模型直接使用目录给出的 `code`，保持大小写。创建由 AI 后端校验目标环境的已发布配置；未启用或不支持时保留真实错误，不自动换模型或重建收费任务。
 - xhigh/max可能需要更长等待并消耗更多输出Token；使用--poll-timeout延长客户端等待，或保留taskId稍后恢复查询。
 
-### 示例
+### 示例（编码与档位以查询结果为准）
 
 ~~~json
-{"prompt":"写三条无线音箱卖点","model":"GEM_3_7_FLASH","thinkingLevel":"minimal","imageUrlList":[]}
+{"prompt":"写三条无线音箱卖点","model":"GEM_3_7_FLASH","thinkingLevel":"low","imageUrlList":[]}
 ~~~
 
 ~~~json

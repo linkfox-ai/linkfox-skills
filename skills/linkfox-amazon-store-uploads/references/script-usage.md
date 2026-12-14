@@ -4,6 +4,10 @@
 
 共享脚本约定适用于本文件各操作；操作差异以对应小节为准。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 接口：创建上传目的地（createUploadDestinationForResource）
 
 ### 脚本输入与构参

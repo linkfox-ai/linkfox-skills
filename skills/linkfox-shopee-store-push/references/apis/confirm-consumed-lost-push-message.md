@@ -2,6 +2,10 @@
 
 公共规则与 CLI 约定见 [模块参考](../api.md)。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -107,7 +111,7 @@ POST 必须传完整 `body` / `requestBody`。runner 支持注册表 `body_field
 下例仅展示网关封装；调用前必须将 body 中的 `{}` 替换成符合官方定义的完整业务 JSON 字符串。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \

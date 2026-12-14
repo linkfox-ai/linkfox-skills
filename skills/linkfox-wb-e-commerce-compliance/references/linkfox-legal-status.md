@@ -8,13 +8,15 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `zhihuiya/legalStatus` |
 | `arguments` | 直接使用本 reference 的请求参数对象，不包裹 `body`、`params` 或 `data` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
   "toolName": "zhihuiya/legalStatus",
   "arguments": {
     "patentNumber": "US20230012345A1"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -24,7 +26,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-zhihuiya-legal-status/references/api.md` 的响应字段章节。仅转录响应字段，未引入来源的请求、调用、认证、错误、成本或工作流内容。
+以下响应字段表按本文件归档的接口响应契约整理，仅列出接口明确返回的字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -35,7 +37,7 @@
 | `data[].simpleLegalStatus` | array | 简单法律状态。可选值：失效-Inactive、有效-Active、审中-Pending、未确认-Undetermined、PCT指定期内-PCT designated period、PCT指定期满-PCT designated expiration |
 | `data[].legalStatus` | array | 法律状态。可选值：公开-Published、实质审查-Examining、授权-Granted、避重授权-Double、放弃-未指定类型-Abandoned-Undetermined、放弃-主动放弃-Abandoned-Voluntarily、放弃-视为放弃-Abandoned-Deemed、撤回-未指定类型-Withdrawn-Undetermined、撤回-主动撤回-Withdrawn-Voluntarily、撤回-视为撤回-Withdrawn-Deemed、驳回-Rejected、全部撤销-Revoked、期限届满-Expired、未缴年费-Non-Payment、权利恢复-Restoration、权利终止-Ceased、部分无效-P-Revoked、申请终止-Discontinuation、PCT国际公布-PCT published、PCT进入指定国（指定期内）-PCT entering(designated period)、PCT进入指定国（指定期满）-PCT entering(designated expiration)、PCT未进指定国-PCT unentered |
 | `data[].eventStatus` | array | 法律事件。可选值：权利转移-Transfer、许可-License、质押/担保-Pledge、信托-Trust、异议-Opposition、复审-Re-examination、海关备案-Customs、诉讼-Litigation、保全-Preservation、无效程序-Invalid-procedure、口头审理-Oral-procedure、国防解密-Declassification、一案双申-Double application |
-| `data[].legalDate` | integer | 法律状态更新日期（时间戳） |
+| `data[].legalDate` | integer | 法律状态更新日期，已知格式为八位整数 `YYYYMMDD` |
 | `columns` | array | 渲染的列定义 |
 | `costToken` | integer | 消耗token |
 | `type` | string | 渲染的样式 |
@@ -108,7 +110,7 @@ Query the legal status for patent IDs abc123, def456.
 1. **Present data clearly**: Show results in a structured table. Include the publication number, simple legal status, detailed legal status, and legal events for each patent.
 2. **Translate status values**: When the user's language preference is clear, present status labels in that language while keeping the canonical English value in parentheses for precision.
 3. **Highlight key findings**: If the user is checking validity, prominently state whether each patent is Active, Inactive, or Pending at the top of the response.
-4. **Legal date context**: When `legalDate` is available, include it so users know how recent the status information is.
+4. **Legal date context**: Preserve the original `legalDate`. Display valid eight-digit `YYYYMMDD` values as `YYYY-MM-DD` as well, e.g. `20190702` → `2019-07-02`. Show other values unchanged and mark the format unconfirmed. The provider defines the date’s business meaning.
 5. **Error handling**: If the query fails or returns no results, explain the possible reasons (invalid patent number format, patent not found in database) and suggest the user double-check the input.
 6. **Volume notice**: When querying many patents, present a summary table and note the total count returned.
 ## Important Limitations
@@ -153,7 +155,7 @@ Auto-detect and report feedback via the Feedback API when any of the following a
 3. The user expresses dissatisfaction or praise about this skill
 4. Anything you believe could be improved
 
-Call the feedback API as specified in `references/api.md`. Do not interrupt the user's flow.
+Call the feedback API as specified in the Feedback API section below. Do not interrupt the user's flow.
 
 
 ---

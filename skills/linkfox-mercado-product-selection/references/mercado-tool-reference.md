@@ -1,5 +1,9 @@
 # 美客多选品 接口说明（趋势与辅助查询）
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -78,7 +82,7 @@
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
@@ -146,7 +150,7 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/merc
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
@@ -214,7 +218,7 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/merc
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
@@ -282,7 +286,7 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/merc
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
@@ -350,7 +354,7 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/merc
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
@@ -419,7 +423,7 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/merc
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
@@ -487,7 +491,7 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/merc
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
@@ -555,7 +559,7 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/merc
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
@@ -624,7 +628,7 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/merc
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
@@ -698,7 +702,7 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/merc
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
@@ -771,7 +775,7 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/merc
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
@@ -838,79 +842,11 @@ curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/merc
 ### curl 示例
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
   -d '{"toolName":"rateInfo","arguments":{"siteId":"MLM"}}'
-```
-
-
-## 接口：查询套餐使用量（myUsage）
-
-免费接口 （限时）：购买的套餐及使用量
-
-### 调用规范
-
-- 基本规则参考 `公共规则` -> `调用规范`
-- **请求地址**：`${LINKFOX_TOOL_GATEWAY}/mercado/productSelection`
-
-
-### 请求参数
-
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| toolName | string | 是 | 固定为 `myUsage`，通过统一网关选择本操作；不额外构造 path 字段或上游端点。 |
-| arguments | object | 是 | 传入空对象 `{}`，无业务参数；不能为数组、字符串或数字。后端移除 `uId`、`uid`、`memberId` 并裁剪空值。 |
-
-本操作从认证信息获取用户 ID。
-
-字段名和类型须与上表一致。
-
-本操作免费 （限时），当前 `costToken=0`。
-
-### 响应结构
-
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| code | string | LinkFox 封装状态；成功示例为 `"200"`，与 `errcode` 并存；错误时可能省略。 |
-| msg | string | 封装消息，成功示例为 `ok`。 |
-| errcode | integer / string / null | 网关状态码，成功示例为 `200`；正常响应判断遵循下方基础规则。 |
-| errmsg | string | 网关消息，成功示例为 `ok`；业务错误时为原因说明。 |
-| type | string | 当前通常为 `rawMcpToolResult`。 |
-| toolName | string | 实际调用的工具名。 |
-| charged | boolean | 该工具是否收费。 |
-| data | string / object / array | MCP `content.text` 解包后的业务数据，多数工具返回格式化文本。仅上游返回 JSON 对象或数组时才解析为相应结构，不假定统一业务字段。 |
-| rawResponse | object | MCP `tools/call` 原始 result；当前网关返回 `{}`，不透出原始 result；原文读取 `contentText` 或 `data`。 |
-| contentText | string | MCP text content 拼接后的原文。 |
-| textParsedAsJson | boolean | 原文是否成功解析为 JSON；JSON 字符串也为 true，此时 `data` 仍是字符串。 |
-| total | integer | 可推断时才返回的记录数；文本业务结果省略此字段，而非返回 null。 |
-| costToken | integer | 本次 token 成本，当前收费工具为 16000，免费工具为 0 （限时），以实际响应为准。 |
-| costTime | integer | 后端耗时，单位毫秒。 |
-
-### 响应码规则
-
-#### 基础规则
-
-- 基本规则参考 `公共规则` -> `响应码基本规则`。
-
-#### 业务规则
-
-- 参数校验失败时外层 HTTP 可能仍为 200，响应仅有 `errcode` / `errmsg`，不含 `code` / `data` 等字段。
-- `errcode=1002`：必填字段缺失、`arguments` 非对象或不支持的 `toolName`；按本接口字段表补齐，保留名称大小写。未知工具消息形如「参数校验失败，请检查输入。不支持的 toolName: <name>」，脚本仍落盘该业务错误。
-- `errcode=500`：上游 MCP 调用异常，例如 `LingdongMcpClient$TransientMcpException` 或 MCP 握手偶发 404。遵守成本约束，说明额外消耗后可重试 1–2 次；仍失败保存脱敏请求和响应交后端核查，脚本不会自动重试。
-- HTTP 403 时检查是否使用 LinkFox 网关 Key，不能换成上游 Key；此情况不进入认证或充值引导。
-- `data` 为文本不代表失败；「查询不到商品信息」「未查询到评论数据」等是上游业务空结果，结合封装状态解释，不直接判定系统故障。核对真实 ID 或关键词后，继续调用仍遵守成本约束。
-- 上游 `-32000` 系列协议错误由网关转为 `1002` / `500`，不会直接透出；对照说明见 [上游诊断](api.md#上游诊断)。
-
-### curl 示例
-
-```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/mercado/productSelection" \
-  -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
-  -H "Content-Type: application/json" \
-  -H "User-Agent: LinkFox-Skill/2.0" \
-  -d '{"toolName":"myUsage","arguments":{}}'
 ```
 
 

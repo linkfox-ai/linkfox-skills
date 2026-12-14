@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -46,14 +47,25 @@ def _load_cache(path):
 
 
 def _save_cache(path, payload, status):
+    created = False
     try:
-        with path.open("w", encoding="utf-8") as stream:
+        temporary = os.path.join(os.path.dirname(os.fspath(path)), f".{os.urandom(12).hex()}.tmp")
+        with open(temporary, "x", encoding="utf-8") as stream:
+            created = True
             json.dump(
                 {"_cache_version": 2, "http_status": status, "body": payload},
                 stream, ensure_ascii=False, indent=2,
             )
+        os.replace(temporary, path)
+        created = False
     except OSError:
         pass
+    finally:
+        if created:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
 
 
 def run_creator(api_path, argv=None):

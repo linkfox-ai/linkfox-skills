@@ -5,7 +5,7 @@
 通过一个 Shopee 公共商品直链读取当前 listing 详情，适合核验价格、折扣、销量、库存、SKU 变体、图片、品牌、类目、店铺和评分。它不是关键词搜索或批量筛选。
 
 - 每次只查询一个商品；站点、货币和 locale 从 URL host 推导。
-- 仅接受 HTTPS 公共链接，路径必须以 `-i.<数字shopId>.<数字itemId>` 结尾或包含该格式；canonical `/product/<shopId>/<itemId>` URL 不接受。
+- 仅接受受支持域名的 HTTPS 公共链接，路径必须以 `-i.<数字shopId>.<数字itemId>` 结尾或包含该格式；canonical `/product/<shopId>/<itemId>` URL 不接受。若用户给出同一受支持域名与同一 `-i.<shopId>.<itemId>` 的 `http://` 链接并允许顺手规范格式，仅允许将协议头 `http://` 规范化为 `https://`（须如实说明），严禁跨站点改域名或自行拼接 `-i.` 路径。
 - 支持 `shopee.sg`、`shopee.co.id`、`shopee.com.my`、`shopee.ph`、`shopee.co.th`、`shopee.tw`、`shopee.vn` 和 `shopee.com.br`。
 - 返回请求时公共页面快照；不同站点和 listing 状态会造成字段缺失，越南、巴西和台湾可能返回较轻量记录。
 - 不提供关键词搜索、历史趋势、完整评论、情感分析、授权卖家账号、订单、广告、物流或店铺运营。
@@ -13,10 +13,10 @@
 ## MCP 调用
 
 - MCP Server：`LinkFox`
-- Server URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
 - 唯一工具：`proxy_call`
 - `toolName`：`shopee/product/detail`
 - `arguments`：直接使用下述请求参数对象，不增加包装层。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入授权信息；调用参数中不得添加认证字段或凭据。
 - 禁止 HTTP fallback。同一任务内相同 `toolName + arguments` 只调用一次；错误、空结果或字段较少时不得自动换站点、替换链接或重试。
 - 先检查 MCP 层，再检查代理层；代理结果中的 text 是 JSON 字符串时只解析一次，最后检查下游业务状态。
@@ -34,6 +34,7 @@
 ```json
 {
   "toolName": "shopee/product/detail",
+  "requestMode": "skill",
   "arguments": {
     "productUrl": "https://shopee.sg/%28LENECT-OFFICIAL-STORE%29-Flash-I-Aurora-Dual-Highlighter-7.2g-COCOMO-i.9641401.29691169956"
   }
@@ -42,7 +43,7 @@
 
 ## 响应字段
 
-字段定义仅来自 `skills/linkfox-shopee-product-detail/references/api.md` 的响应部分。来源以“常用字段”分组列出大量商品字段，但只为响应示例实际出现的字段提供了可确认的 JSON 类型；其余类型均标记为“来源未说明”。
+字段定义仅以本节及本文件归档的响应契约为准。来源以“常用字段”分组列出大量商品字段，但只为响应示例实际出现的字段提供了可确认的 JSON 类型；其余类型均标记为“来源未说明”。
 
 ### 统一包装与渲染列
 

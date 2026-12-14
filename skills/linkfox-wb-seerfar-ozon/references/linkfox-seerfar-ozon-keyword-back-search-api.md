@@ -1,5 +1,9 @@
 # Seerfar Ozon 关键词反查 API 参考
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## MCP 调用
 
 | 项 | 固定值 |
@@ -8,11 +12,13 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `seerfar/ozon/keywordBackSearch` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-seerfar-ozon-keyword-back-search/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "seerfar/ozon/keywordBackSearch",
+  "requestMode": "skill",
   "arguments": {
     "skuIds": [
       4380710124
@@ -173,8 +179,8 @@ POST Body（JSON）。以下字段与接口 `inputSchema` 一致。`skuIds`、`h
 | 200 | 成功 | 正常解析 `data` 字段 |
 | 400 | 参数错误 | 查看 `errmsg`；常见为缺 `skuIds` / `hasVariant` / `page` 等 |
 | 1002 | 参数校验失败 | 查看 `errmsg`；常见为 `skuIds` 传空数组等 |
-| 401 | 认证失败 | HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
-| 402 | 计费失败 | HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 401 | 认证失败 | HTTP 401 或 authorized error：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 402 | 计费失败 | HTTP 402：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
 | 其他非 200 值 | 业务异常 | 查看 `errmsg` 获取具体原因 |
 
 错误响应示例（缺 `skuIds`）：

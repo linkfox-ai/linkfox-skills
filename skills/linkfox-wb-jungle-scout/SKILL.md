@@ -6,7 +6,7 @@ description: 面向亚马逊选品与竞品研究的 Jungle Scout 数据分析�
 description_zh: 面向亚马逊选品决策，提供关键词拓展与反查、搜索量历史趋势、品牌声量与竞争格局、产品数据库筛选和 ASIN 日销量估算。覆盖 10 个 Amazon 站点，返回搜索量、趋势、竞价、排名、产品基本面、SOV、转化和销量时间序列等结构化数据；当用户需要发现产品机会、研究竞品流量、判断关键词竞争或验证销量趋势时触发。查询参数、响应字段、错误处理和 MCP 调用见 references/。
 description_en: Amazon product-research capability powered by Jungle Scout data. It provides keyword expansion and reverse-ASIN research, historical search-volume trends, brand Share of Voice and competitive landscape, product-database filtering, and ASIN daily sales estimates across 10 Amazon marketplaces. Use it for product discovery, competitor traffic research, keyword competition assessment, market-gap analysis, or sales-trend validation. Full parameters, response fields, error handling, and MCP calls are in references/.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.3
 author: Linkfox
 ---
 
@@ -62,18 +62,19 @@ author: Linkfox
 
 | 子能力 | reference | 原 endpoint | 精确 `toolName` | 本地辅助 |
 |---|---|---|---|---|
-| `linkfox-junglescout-product-database` | `references/linkfox-junglescout-product-database.md` | `/tool-jungle-scout/product-database/query` | `tool-jungle-scout/product-database/query` | 无 |
-| `linkfox-junglescout-keyword-by-keyword` | `references/linkfox-junglescout-keyword-by-keyword.md` | `/tool-jungle-scout/keywords/by-keyword` | `tool-jungle-scout/keywords/by-keyword` | 无 |
-| `linkfox-junglescout-keyword-by-asin` | `references/linkfox-junglescout-keyword-by-asin.md` | `/tool-jungle-scout/keywords/by-asin` | `tool-jungle-scout/keywords/by-asin` | 无 |
-| `linkfox-junglescout-keyword-history` | `references/linkfox-junglescout-keyword-history.md` | `/tool-jungle-scout/keywords/historical-search-volume` | `tool-jungle-scout/keywords/historical-search-volume` | 无 |
-| `linkfox-junglescout-keyword-share-of-voice` | `references/linkfox-junglescout-keyword-share-of-voice.md` | `/tool-jungle-scout/keywords/share-of-voice` | `tool-jungle-scout/keywords/share-of-voice` | 无 |
-| `linkfox-junglescout-sales-estimates` | `references/linkfox-junglescout-sales-estimates.md` | `/tool-jungle-scout/sales-estimates/query` | `tool-jungle-scout/sales-estimates/query` | 无 |
+| `linkfox-junglescout-product-database` | [商品数据库接口](references/linkfox-junglescout-product-database.md) | `/tool-jungle-scout/product-database/query` | `tool-jungle-scout/product-database/query` | 无 |
+| `linkfox-junglescout-keyword-by-keyword` | [关键词拓展接口](references/linkfox-junglescout-keyword-by-keyword.md) | `/tool-jungle-scout/keywords/by-keyword` | `tool-jungle-scout/keywords/by-keyword` | 无 |
+| `linkfox-junglescout-keyword-by-asin` | [ASIN 关键词反查接口](references/linkfox-junglescout-keyword-by-asin.md) | `/tool-jungle-scout/keywords/by-asin` | `tool-jungle-scout/keywords/by-asin` | 无 |
+| `linkfox-junglescout-keyword-history` | [关键词搜索量历史接口](references/linkfox-junglescout-keyword-history.md) | `/tool-jungle-scout/keywords/historical-search-volume` | `tool-jungle-scout/keywords/historical-search-volume` | 无 |
+| `linkfox-junglescout-keyword-share-of-voice` | [关键词品牌声量接口](references/linkfox-junglescout-keyword-share-of-voice.md) | `/tool-jungle-scout/keywords/share-of-voice` | `tool-jungle-scout/keywords/share-of-voice` | 无 |
+| `linkfox-junglescout-sales-estimates` | [ASIN 销量估算接口](references/linkfox-junglescout-sales-estimates.md) | `/tool-jungle-scout/sales-estimates/query` | `tool-jungle-scout/sales-estimates/query` | 无 |
 
-## MCP 调用
+## MCP 调用方式
 
 - MCP server：`LinkFox`
-- 唯一工具：`proxy_call`
+- 唯一工具：`LinkFox.proxy_call`
 - `toolName` 使用上表 endpoint 去掉前导 `/` 的精确值，区分大小写；`arguments` 直接使用对应 reference 的请求对象。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - 禁止额外包裹 `body`、`params`、`data` 或另一层 `arguments`。WorkBuddy 自动注入 Authorization；不得传 headers、API Key、token、JWT、手机号或其他凭证。
 - 禁止通过 `urllib`、`requests`、`httpx`、旧查询脚本或其他方式直连工具网关；MCP 缺失时不得 HTTP fallback。
 - 收费调用失败、空结果或不理想时不得自动改词、换 ASIN、翻页或重试；同一任务相同 `toolName + arguments` 只调用一次。
@@ -81,9 +82,6 @@ author: Linkfox
 - MCP 不提供旧脚本的 24 小时缓存、响应落盘或 stdout 摘要。结果追溯依靠调用参数和返回中的 `costToken`、更新时间与业务字段。
 - 完整参数、响应、成本、错误与 Feedback 规则见对应 reference；认证错误分层见 `references/onboarding.md`。
 
-```json
-{"mcpServers":{"LinkFox":{"type":"streamableHttp","url":"https://mcp-tool-gateway.linkfox.com/mcp/any-tool"}}}
-```
 
 ## 使用示例
 

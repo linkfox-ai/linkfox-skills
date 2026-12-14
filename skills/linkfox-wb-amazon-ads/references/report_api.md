@@ -1,23 +1,21 @@
-
-
-
 ## MCP 调用
 
 - MCP server：`LinkFox`
 - 唯一工具：`proxy_call`
 - `toolName`：`amazonAds/developerProxy`
 - `arguments` 直接传共享代理业务对象，保留 `region`、`profileId`、`path`、`method`、`body`、`contentType`；不得额外包裹。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入 Authorization；禁止 `headers`、API Key、token 或 JWT。禁止 HTTP fallback。
 - 同一任务相同 `toolName + arguments` 不重复调用。失败、空结果和未完成状态不自动重建报告。
 - 先检查 MCP schema、`isError` 和代理错误；text JSON 只解析一次，再检查 `httpStatus` / `body` 及 Amazon 状态。
 
 ```json
-{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"reporting/reports","method":"POST","body":"{\"name\":\"SP campaign report\",\"startDate\":\"2026-08-01\",\"endDate\":\"2026-08-07\",\"configuration\":{\"adProduct\":\"SPONSORED_PRODUCTS\",\"groupBy\":[\"campaign\"],\"columns\":[\"campaignId\",\"impressions\",\"clicks\",\"cost\"],\"reportTypeId\":\"spCampaigns\",\"timeUnit\":\"SUMMARY\",\"format\":\"GZIP_JSON\"}}","contentType":"application/vnd.createasyncreportrequest.v3+json"}}
+{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"reporting/reports","method":"POST","body":"{\"name\":\"SP campaign report\",\"startDate\":\"2026-08-01\",\"endDate\":\"2026-08-07\",\"configuration\":{\"adProduct\":\"SPONSORED_PRODUCTS\",\"groupBy\":[\"campaign\"],\"columns\":[\"campaignId\",\"impressions\",\"clicks\",\"cost\"],\"reportTypeId\":\"spCampaigns\",\"timeUnit\":\"SUMMARY\",\"format\":\"GZIP_JSON\"}}","contentType":"application/vnd.createasyncreportrequest.v3+json"},"requestMode": "skill"}
 ```
 状态查询示例：
 
 ```json
-{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"reporting/reports/REPORT_ID","method":"GET","body":"","contentType":"application/json"}}
+{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"reporting/reports/REPORT_ID","method":"GET","body":"","contentType":"application/json"},"requestMode": "skill"}
 ```
 
 # linkfox-amazon-ads-report — 参数与字段参考
@@ -126,7 +124,7 @@ MCP 流程：创建报告 → 从 Amazon 响应体读取并保存 `reportId` →
 
 ## 响应字段表
 
-来源：`skills/linkfox-amazon-ads-report/references/api.md`。该来源的“成功响应”和“未完成响应”是旧 caller 合成结构，不是 `developerProxy` 下游响应，故不纳入。来源只明确提及以下 Amazon 业务字段，但没有完整说明它们在 `body` 内的固定嵌套位置；不得自行推导。
+本文件归档该接口的响应字段与参数契约。该来源的“成功响应”和“未完成响应”是旧 caller 合成结构，不是 `developerProxy` 下游响应，故不纳入。来源只明确提及以下 Amazon 业务字段，但没有完整说明它们在 `body` 内的固定嵌套位置；不得自行推导。
 
 | 响应字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -136,3 +134,7 @@ MCP 流程：创建报告 → 从 Amazon 响应体读取并保存 `reportId` →
 | `details` | string/object | 错误详情；来源未说明内部固定结构 |
 
 来源明确提及 Amazon 业务字段 `reportId`、`status`、`failureReason` 和完成后的预签名资源 URL，但未定义它们在 `body` 中的固定父对象与全部属性，因此不推测字段路径。
+
+## Amazon Marketing Stream
+
+用户明确要求 AMS 时，按 [Amazon Marketing Stream 订阅与查询](marketing-stream.md) 调用 `amazonStream/subscription` 或 `amazonStream/query`，并遵循数据集、权限、报价确认及完整结果交付规则。标准报表仍走 `amazonAds/developerProxy`。

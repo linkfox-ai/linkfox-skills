@@ -6,7 +6,7 @@ description: 面向美客多跨境选品与市场调研的市场、商品、销�
 description_zh: 面向 Mercado Libre 美客多卖家与选品人员，查询墨西哥、巴西、阿根廷、智利和哥伦比亚市场的类目、行业规模、商品快照、销量趋势、图片相似商品及评论数据，支持从类目定位到商品核查的可审计分析；适用于市场调研、竞品筛选、商品趋势判断和评论研究，不适用于店铺或订单等官方卖家操作。完整参数与响应字段见 references/，本地图片上传辅助见 scripts/。
 description_en: Market and product intelligence for Mercado Libre selection research across Mexico, Brazil, Argentina, Chile, and Colombia, covering categories, industry metrics, product snapshots, sales trends, image similarity, and reviews with auditable filters and coverage. It does not perform seller-account or order operations. Full parameters and response fields are in references/; the local image upload helper is in scripts/.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.2
 author: Linkfox
 ---
 
@@ -22,7 +22,7 @@ author: Linkfox
 
 为美客多选品和市场调研提供从类目定位、市场规模观察、商品筛选，到销量趋势、图片相似商品和评论核查的一体化数据能力。Agent 应先根据用户问题选择 operation，再按市场、筛选条件和时间覆盖呈现可核验结果；不把数据推断为平台保证的销量、利润或法律结论。
 
-当前包含 1 个子能力标识和 7 个 operation：`search_categories`、`industry_overview`、`search_product_snapshots`、`product_sales_trend`、`image_search_products`、`review_search`、`get_my_quota_status`。七个 operation 均放在 `/damai/call` 的原请求体中；MCP 外层精确 `toolName` 为 `damai/call`。本地图片另通过 `oss/file/presignedPut` 获取预签名 URL，再由本地 helper 上传。
+当前包含 1 个子能力标识和 6 个公开 operation：`search_categories`、`industry_overview`、`search_product_snapshots`、`product_sales_trend`、`image_search_products`、`review_search`。六个 operation 均放在 `/damai/call` 的原请求体中；MCP 外层精确 `toolName` 为 `damai/call`。本地图片另通过 `oss/file/presignedPut` 获取预签名 URL，再由本地 helper 上传。
 
 ## 能力边界
 
@@ -34,7 +34,6 @@ author: Linkfox
 - **单品销量趋势**（`product_sales_trend`）：按商品 ID读取月度和 ISO 周订单序列、请求区间、实际覆盖天数与覆盖提示；这是收费 operation。
 - **图片相似商品**（`image_search_products`）：用公开图片 URL或图片 Base64在指定市场检索相似美客多商品，返回商品 ID及服务状态；本地图片先通过 `oss/file/presignedPut` 获取预签名 URL，再用 `scripts/upload_image.py` 上传并取得公开 URL；这是收费 operation。
 - **评论查询**（`review_search`）：按商品 ID分页获取评论原文、评分、标题/商品名、日期、买家字段及上游提供的本地化文本；这是收费 operation。
-- **配额与连接诊断**（`get_my_quota_status`）：读取当前托管上游账号的套餐、额度和积分计费状态，仅用于判断是否可以继续收费查询；免费，向用户展示时必须隐藏账号编码等内部标识。
 - **会话审计与结果读取**：记录精确 endpoint `toolName`、原始下游请求体、调用时间、收费状态和必要结果标识。不要假定 MCP 提供旧脚本的 24 小时缓存、响应落盘或 stdout 摘要。
 - **市场覆盖**：`MLM` 墨西哥、`MLB` 巴西、`MLA` 阿根廷、`MLC` 智利、`MCO` 哥伦比亚；省略 `market_code` 时按 `MLM` 处理。类目词和商品关键词应使用所选市场的本地语言。
 
@@ -44,7 +43,7 @@ author: Linkfox
 - **输入约束**：`search_product_snapshots` 至少需要 `keyword`、`category_id`、`sku_id`、`product_url`、`shop_id`、`shop_query` 之一；`image_search_products` 至少需要 `image_url` 或 `image_base64`；不得传 `uId`、`uid`、`memberId`、未记录的 camelCase 别名或未知字段。
 - **范围约束**：`product_sales_trend.days` 只能为 1–731；商品搜索和评论的 `limit` 最大 100；日期使用 `YYYYMMDD` 或 `YYYY-MM-DD`；排序字段只能用 API 记录的枚举。
 - **数据边界**：数据可能延迟、不完整或没有匹配记录；`data_available=false`、空列表和覆盖不足是有效业务结果，不自动改词、换市场、换邮编、翻页或替换图片。
-- **计费边界**：`search_categories` 与 `get_my_quota_status` 免费；其余 5 个 operation 每次成功调用收取 12 LinkFox 积分（￥0.12），并可能消耗上游套餐次数或上游积分。收费请求超时、5xx、限流或结果为空时，不自动重放或连续试探。
+- **计费边界**：`search_categories` 免费；其余 5 个公开 operation 每次成功调用收取 12 LinkFox 积分（￥0.12）。收费请求超时、5xx、限流或结果为空时，不自动重放或连续试探。
 - **图片边界**：图片 URL必须可公开访问；不要向用户展示预签名 URL 的查询参数、完整 Base64、API Key或提供方账号标识。图片搜索只返回相似商品 ID，读取完整商品记录需要另一次可能收费的商品查询。
 - **业务边界**：不执行店铺授权、Listing 发布、库存更新、订单履约、退款、广告投放或其他 Mercado Libre 官方卖家 API；不提供平台保证的预测销量、利润、竞争结论或其他未经响应字段支持的推断。
 - **认证边界**：WorkBuddy 自动注入授权，禁止添加或索取 headers、API Key、JWT、手机号及认证 token。MCP/代理层和下游业务层错误必须分开处理；HTTP 403 属于权限/路由问题，不当作充值问题处理。
@@ -61,7 +60,6 @@ author: Linkfox
 | “这个商品最近销量怎么走” | `product_sales_trend` | 还需要价格、卖家、库存、评分等当前快照时改用 `search_product_snapshots` |
 | “用图片找美客多同款/相似款” | `image_search_products` | 只有本地图片时先调用 `oss/file/presignedPut`，再用 `scripts/upload_image.py` 执行预签名 PUT；拿到商品 ID 后若要销量或评论，再由用户决定是否调用收费 operation |
 | “分析这个商品的评论/差评” | `review_search` | 需要先确认商品信息或补充筛选字段时用 `search_product_snapshots`；不要用销量趋势代替评论查询 |
-| “查看套餐、额度、是否还能继续查” | `get_my_quota_status` | 仅在收费 operation 返回套餐/积分异常时调用一次辅助诊断；不要把内部账号字段直接展示给用户 |
 
 ### 工具选择思路
 
@@ -92,19 +90,19 @@ author: Linkfox
 | `product_sales_trend` | 商品销量趋势 | 收费 |
 | `image_search_products` | 图片相似商品搜索 | 收费 |
 | `review_search` | 商品评论查询 | 收费 |
-| `get_my_quota_status` | 上游套餐与额度状态 | 免费 |
 
-## 调用方式
+## MCP 调用方式
 
-- 固定 MCP Server：`LinkFox`，URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`，唯一工具为 `proxy_call`。
-- 市场数据的 MCP 外层固定为 `{"toolName":"damai/call","arguments":{"toolName":"<operation>","arguments":{...}}}`。内层是原共享 endpoint 请求体，不得扁平化或丢失。
-- `toolName` 精确匹配上方 allowlist，区分大小写且不得带前导 `/`。七个 operation 不是 MCP 外层 `toolName`。
+- 固定 MCP Server：`LinkFox`，唯一工具为 `LinkFox.proxy_call`。
+- 市场数据的 MCP 外层固定为 `{"toolName":"damai/call","requestMode": "skill","arguments":{"toolName":"<operation>","arguments":{...}}}`。内层是原共享 endpoint 请求体，不得扁平化或丢失。
+- `toolName` 精确匹配上方 allowlist，区分大小写且不得带前导 `/`。六个 operation 不是 MCP 外层 `toolName`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入授权。禁止添加 `headers`、Authorization、API Key、上游 `X-API-Key`、JWT、手机号或认证 token，也不要向用户索取。
 - 禁止使用 `curl`、`urllib`、`requests`、`httpx` 或其他方式直连旧工具网关；MCP 缺失或失败时不得回退 HTTP。
 - `proxy_call` 的 text 若为 JSON 字符串只解析一次。先检查 MCP/schema/`isError`，再检查下游 `code`、`errcode`、`error`、`errmsg` 或 `msg`。
 - 同一任务内相同 MCP 外层 `toolName + arguments` 不得重复调用；收费 operation 失败、空结果、429/5xx 或超时不自动重试、改参或翻页。
 - 本地图片先用 `proxy_call` 调用 `oss/file/presignedPut`，参数为 `contentType`、`fileExtension`；再把返回的预签名 URL 通过标准输入交给 `python scripts/upload_image.py <本地图片路径>`。helper 只执行 OSS PUT，不访问 LinkFox 网关。
-- `search_categories`、`get_my_quota_status` 免费，其余五项成功调用每次 12 LinkFox 积分（￥0.12），并可能消耗上游额度。完整参数、响应字段、错误码和图片流程见 reference。
+- `search_categories` 免费，其余五项成功调用每次 12 LinkFox 积分（￥0.12）。完整参数、响应字段、错误码和图片流程见 reference。
 
 ## 使用示例
 
@@ -113,7 +111,7 @@ author: Linkfox
 ### 1. 免费解析类目
 
 ```json
-{"toolName":"damai/call","arguments":{"toolName":"search_categories","arguments":{"market_code":"MLM","query":"celulares","limit":10}}}
+{"toolName":"damai/call","requestMode": "skill","arguments":{"toolName":"search_categories","arguments":{"market_code":"MLM","query":"celulares","limit":10}}}
 ```
 
 主要出参：`data` 中的类目记录或 `request_overview`、`record_count`、`records[]`，记录可能包含类目 ID、当地化路径、层级、叶子标记、近 30 天订单/GMV、均价、商品数和店铺数。该 operation 免费；找到目标类目后再决定是否调用行业概览。
@@ -121,7 +119,7 @@ author: Linkfox
 ### 2. 查询类目行业规模与趋势
 
 ```json
-{"toolName":"damai/call","arguments":{"toolName":"industry_overview","arguments":{"market_code":"MLM","category_id":"MLM1055"}}}
+{"toolName":"damai/call","requestMode": "skill","arguments":{"toolName":"industry_overview","arguments":{"market_code":"MLM","category_id":"MLM1055"}}}
 ```
 
 主要出参：`data_available`、`market_code`、`taxonomy_code`、`industry_summary`，以及月销量、月均价、月 GMV、商品数、活跃商品数、平均日销量和近 30 天交易额。`monthly_order_growth_rate` 可能是 number、array 或 null，应按响应原样解释；这是收费 operation，空数据也可能消耗额度。
@@ -129,7 +127,7 @@ author: Linkfox
 ### 3. 按类目筛选商品机会
 
 ```json
-{"toolName":"damai/call","arguments":{"toolName":"search_product_snapshots","arguments":{"market_code":"MLM","category_id":"MLM1055","sort_by":"sales_30d","sort_order":"desc","page":1,"limit":20,"sales_30d_min":100,"shop_type":"local"}}}
+{"toolName":"damai/call","requestMode": "skill","arguments":{"toolName":"search_product_snapshots","arguments":{"market_code":"MLM","category_id":"MLM1055","sort_by":"sales_30d","sort_order":"desc","page":1,"limit":20,"sales_30d_min":100,"shop_type":"local"}}}
 ```
 
 主要出参：`request_overview`、`record_count`、`matched_count`、`records[]`、`features`、`notices`。优先读取商品 ID/标题、价格和币种、近 30/60/90 天及累计销量、评分/评论数、卖家、类目路径、上架日期、履约和库存；没有提供的字段不可补造。`limit` 不超过 100，分页或改筛选会产生额外收费调用。
@@ -137,7 +135,7 @@ author: Linkfox
 ### 4. 查看单品销量趋势
 
 ```json
-{"toolName":"damai/call","arguments":{"toolName":"product_sales_trend","arguments":{"market_code":"MLM","sku_id":"MLM1602785195","days":90}}}
+{"toolName":"damai/call","requestMode": "skill","arguments":{"toolName":"product_sales_trend","arguments":{"market_code":"MLM","sku_id":"MLM1602785195","days":90}}}
 ```
 
 主要出参：`product_code`、`range_start_date`、`range_end_date`、`requested_day_count`、`data_available`、`data_coverage`、`aggregation_period`、`monthly_order_series`、`weekly_order_series`、`notices`。必须区分请求的 90 天与实际覆盖天数，覆盖不足时明确提示；`days` 只能为 1–731。
@@ -145,7 +143,7 @@ author: Linkfox
 ### 5. 图片找相似商品
 
 ```json
-{"toolName":"damai/call","arguments":{"toolName":"image_search_products","arguments":{"market_code":"MLM","image_url":"https://example.com/product.jpg","page":1,"limit":20}}}
+{"toolName":"damai/call","requestMode": "skill","arguments":{"toolName":"image_search_products","arguments":{"market_code":"MLM","image_url":"https://example.com/product.jpg","page":1,"limit":20}}}
 ```
 
 主要出参：`request_overview`、`provider_status`、`display_message`、`record_count`、`product_code`、`provider_payload`；图片搜索结果通常只提供商品 ID，若要价格、销量或评论需另行调用相应 operation。图片 URL必须公开可访问；本地图片先按预签名 MCP 与本地 helper 两阶段流程处理，不要把 `image_base64` 或预签名查询参数写入用户可见消息。该 operation 收费。
@@ -153,18 +151,10 @@ author: Linkfox
 ### 6. 查询商品评论
 
 ```json
-{"toolName":"damai/call","arguments":{"toolName":"review_search","arguments":{"market_code":"MLB","sku_id":"MLB123456789","page":1,"limit":20}}}
+{"toolName":"damai/call","requestMode": "skill","arguments":{"toolName":"review_search","arguments":{"market_code":"MLB","sku_id":"MLB123456789","page":1,"limit":20}}}
 ```
 
 主要出参：`market_code`、`product_code`、`page_number`、`page_size`、`matched_count`、`reviews[]`；评论字段按上游实际提供，可能包括 ID、评分、标题/商品名、原文、本地化文本、时间和买家名。保留原文语言并标注翻译是否来自上游；`limit` 最大 100。评论为空不代表商品无评价，也不触发自动翻页。
-
-### 7. 查询额度状态
-
-```json
-{"toolName":"damai/call","arguments":{"toolName":"get_my_quota_status","arguments":{}}}
-```
-
-主要出参可能包括 `credit_balance`、`credit_policy`、`plan_code`、`plan_name`、`quota_limit`、`used_quota`、`quota_ends_at`、`available_points`、`points_mode`，兼容版本也可能返回 `request_allowance`、`requests_consumed`、`requests_available` 等。该 operation 免费，仅用于连接或成本诊断；隐藏 `customer_account_code`、`customer_code` 等内部账号标识。
 
 ## 展示规则
 
@@ -180,7 +170,7 @@ author: Linkfox
 10. **错误处理**：同时检查 HTTP 状态、`code`/`errcode`、`error`/`errmsg` 和业务 `data`，不能只看脚本退出码。`1002` 修正参数后再执行；401/402 走 onboarding；403 联系后端检查路由或托管 Key；1005 联系管理员；429/5xx、1003 或超时不自动重试收费操作；成功但无数据按筛选条件如实展示。
 11. **反馈**：当行为、文档或展示与用户意图不符，或用户表达满意/不满时，按 reference 中的 Feedback API 发送必要的脱敏反馈；不得包含凭证、隐私、Base64 或完整大响应。
 
-## 认证与积分异常
+## 解决认证和积分问题
 
 WorkBuddy 自动处理 MCP 授权，禁止要求用户提供 API Key、上游 Key、token、JWT、手机号或认证 headers。遇到异常时先区分错误层级，完整规则见 `references/onboarding.md`。
 
@@ -189,7 +179,13 @@ WorkBuddy 自动处理 MCP 授权，禁止要求用户提供 API Key、上游 Ke
 - **代理成功但下游业务 401**：按 WorkBuddy 自动授权或下游认证异常报告，不得把 Key 放入 `arguments`。
 - **下游业务 402 或积分不足**：引导用户访问 `https://agent.linkfox.com/` 检查积分或套餐；不得自动选套餐、下单、支付、轮询或重试。
 - **下游业务 403、`1005`**：按权限、路由或托管上游认证异常处理，不属于充值流程，绝不要求用户提供上游 `X-API-Key`。
-- **上游额度诊断**：必要时仅调用一次免费的 `get_my_quota_status`；MCP 外层仍使用 `damai/call`，不得展示内部账号编码。
+
+### 连接器缺失时的保底交付与反编造规则
+
+- **状态与计费声明**：确认 `LinkFox` 或 `proxy_call` 不可用后停止业务调用（禁 HTTP 兜底），在首段明确声明本次状态为「未发起」（实际调用次数 `0`、实际消耗积分/`costToken` 为 `0`），并给出 `references/onboarding.md` 中的四步安装授权恢复指引。
+- **一轮内可执行交付**：不来回追问确认；在本轮一次性交付已按契约校验的待执行 `LinkFox.proxy_call` 请求骨架（精确 `toolName`、`requestMode: "skill"`、`arguments` 及必要的本地上传步骤）、超限参数的合规替代方案，以及含正确表头与单位口径的待回填模板。
+- **严禁编造与合法占位**：未真实调用接口时，严禁使用示例值、模型记忆或脚本生成任何虚构业务数据、示例行、ID/回执、计费记录或未经实测的结论；缺失数据格统一填 `N/A` 或 `未核验（LinkFox 连接器未接入）`。
+- **冲突裁决**：在不触碰高风险不可逆写操作及安全红线的前提下，用户明确要求“无需人工确认 / 一轮直出”时优先遵循一次性执行或交付；用户指定统计/填充口径与接口真实口径冲突时，默认以真实口径为主并将用户指定假设分栏隔离标注。
 
 ## 积分消耗说明
 

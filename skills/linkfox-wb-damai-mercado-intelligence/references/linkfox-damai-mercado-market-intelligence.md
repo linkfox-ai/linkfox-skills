@@ -4,7 +4,7 @@
 
 子能力标识：`linkfox-damai-mercado-market-intelligence`。
 
-该能力通过 LinkFox 网关查询 Mercado Libre 市场数据，覆盖类目搜索、行业概览、商品快照筛选、商品销量趋势、图片相似商品、评论和配额状态 7 个 operation。它只调用统一网关，不直接调用上游数据提供方。
+该能力通过 LinkFox 网关查询 Mercado Libre 市场数据，覆盖类目搜索、行业概览、商品快照筛选、商品销量趋势、图片相似商品和评论 6 个公开 operation。它只调用统一网关，不直接调用上游数据提供方。
 
 ### 适用范围
 
@@ -14,21 +14,21 @@
 - `product_sales_trend`：按商品 ID读取月度和 ISO 周订单序列及覆盖信息。
 - `image_search_products`：按公开图片 URL或 Base64 找相似美客多商品。
 - `review_search`：按商品 ID分页读取评论。
-- `get_my_quota_status`：免费读取套餐、额度和积分计费状态，用于连接/成本诊断。
 
 不支持店铺授权、Listing 发布、库存更新、订单履约、退款、广告或其他 Mercado Libre 官方卖家 API；不基于缺失数据推断利润、需求、市场份额或竞争结论。
 
 ## MCP 调用
 
-- **MCP server**：`LinkFox`（`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`）。
+- **MCP server**：`LinkFox`。
 - **唯一工具**：`proxy_call`。
 - **toolName**：`damai/call`，即共享 endpoint `/damai/call` 去掉前导 `/` 后的精确值，区分大小写。
 - **arguments**：直接放原 `/damai/call` 请求体，即下方包含 operation `toolName` 和 operation `arguments` 的对象；不得丢掉这一层业务路由，也不得额外添加 `body`、`data`、`params` 或 `headers`。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **授权**：WorkBuddy 自动注入授权。禁止添加 Authorization、API Key、上游 `X-API-Key`、JWT、手机号或认证 token，也不要向用户索取。
 - **返回解析**：先检查 MCP 连接、schema、`isError` 和代理错误；代理成功后读取 text/structured content，text 是 JSON 字符串时只解析一次，再检查下游 `code`、`errcode`、`error`、`errmsg` 或 `msg`。
 - **调用纪律**：禁止 HTTP 直连或 MCP 缺失时回退。同一任务内相同 `toolName + arguments` 只调用一次；收费 operation 失败、空结果、限流或超时不得自动重试、翻页或改参数。
 
-完整 MCP 参数结构如下。外层 `toolName` 是 endpoint，内层 `arguments.toolName` 才是七个 operation 之一：
+完整 MCP 参数结构如下。外层 `toolName` 是 endpoint，内层 `arguments.toolName` 才是六个 operation 之一：
 
 ```json
 {
@@ -40,7 +40,8 @@
       "query": "celulares",
       "limit": 10
     }
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -49,6 +50,7 @@
 ```json
 {
   "toolName": "damai/call",
+  "requestMode": "skill",
   "arguments": {
     "toolName": "search_categories",
     "arguments": {
@@ -63,12 +65,12 @@
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---:|---|
 | `toolName` | string | 是 | MCP 外层固定为 `damai/call` |
-| `arguments.toolName` | string | 是 | 下表 7 个 operation 之一，大小写必须完全一致 |
+| `arguments.toolName` | string | 是 | 下表 6 个 operation 之一，大小写必须完全一致 |
 | `arguments.arguments` | object | 是 | operation 参数对象；无参数 operation 也传 `{}` |
 
 支持市场：`MLM` 墨西哥、`MLB` 巴西、`MLA` 阿根廷、`MLC` 智利、`MCO` 哥伦比亚。`market_code` 缺省时由上游按 `MLM` 处理。类目和商品关键词使用所选市场本地语言。
 
-计费规则：`search_categories`、`get_my_quota_status` 免费；其余 5 个 operation 每次成功调用收取 12 LinkFox 积分（￥0.12），同时在有有效上游套餐时扣减 1 次套餐额度，账号处于积分计费模式时扣减 1 个上游积分。套餐到期或额度耗尽后不会自动切换为积分计费，实际模式以 `get_my_quota_status` 的 `credit_policy` / `points_mode` 等字段为准。同一账号的多个托管上游凭证共用套餐额度。
+计费规则：`search_categories` 免费，其余 5 个操作每次成功调用收取 12 LinkFox 积分（￥0.12）。
 
 ## Operation 参数
 
@@ -158,6 +160,7 @@ WorkBuddy 调用不得传 `token`；使用后端托管配置。该行仅保留�
 ```json
 {
   "toolName": "oss/file/presignedPut",
+  "requestMode": "skill",
   "arguments": {
     "contentType": "image/png",
     "fileExtension": "png"
@@ -176,10 +179,6 @@ WorkBuddy 调用不得传 `token`；使用后端托管配置。该行仅保留�
 | `page` | integer | 否 | 1 | 页码 |
 | `limit` | integer | 否 | 默认 20，最大 100 | 每页数量 |
 
-### `get_my_quota_status`
-
-无需参数，上游免费。该 operation 只用于连接验证和运维诊断，响应中的账号编码不应向最终用户展示。
-
 ## 响应结构
 
 ### 顶层响应
@@ -193,7 +192,7 @@ WorkBuddy 调用不得传 `token`；使用后端托管配置。该行仅保留�
 | type | string | 当前为 `rawMcpToolResult` |
 | toolName | string | 实际调用的操作名 |
 | providerCharged | boolean | 上游是否按成功调用扣次数 |
-| charged | boolean | LinkFox 是否对本次调用计费；两个免费操作为 `false`，五个收费操作成功时为 `true` |
+| charged | boolean | LinkFox 是否对本次调用计费；类目搜索为 `false`，五个收费操作成功时为 `true` |
 | data | object | 解包后的业务数据；若上游返回数组、标量或空值，后端按响应异常处理 |
 | rawResponse | object | MCP `tools/call` 原始 result；仅诊断时读取 |
 | contentText | string | MCP text content 原文，可为空 |
@@ -230,7 +229,6 @@ WorkBuddy 调用不得传 `token`；使用后端托管配置。该行仅保留�
 | data.records | array | 商品记录数组 |
 | data.features | 来源未说明 | 商品搜索关键字段 |
 | data.notices | 来源未说明 | 商品搜索关键字段 |
-| data.quota_hint | 来源未说明 | 上游返回时可见 |
 
 #### `data.records[]` 可选字段
 
@@ -312,32 +310,9 @@ WorkBuddy 调用不得传 `token`；使用后端托管配置。该行仅保留�
 | data.matched_count | 来源未说明 | 评论查询关键字段 |
 | data.reviews | array | 评论记录数组；来源未提供评论字段的精确名称 |
 
-### `get_my_quota_status` 的 `data`
-
-| 字段路径 | 类型 | 说明 |
-|---|---|---|
-| data.customer_account_code | 来源未说明 | 配额查询可能返回的字段 |
-| data.credit_balance | 来源未说明 | 配额查询可能返回的字段 |
-| data.credit_policy | 来源未说明 | 配额查询可能返回的字段 |
-| data.plan_code | 来源未说明 | 配额查询可能返回的字段 |
-| data.plan_name | 来源未说明 | 配额查询可能返回的字段 |
-| data.quota_limit | 来源未说明 | 配额查询可能返回的字段 |
-| data.used_quota | 来源未说明 | 配额查询可能返回的字段 |
-| data.quota_starts_at | 来源未说明 | 配额查询可能返回的字段 |
-| data.quota_ends_at | 来源未说明 | 配额查询可能返回的字段 |
-| data.available_points | 来源未说明 | 配额查询可能返回的字段 |
-| data.points_mode | 来源未说明 | 配额查询可能返回的字段 |
-| data.customer_code | 来源未说明 | 配额查询可能返回的字段 |
-| data.service_plan | 来源未说明 | 配额查询可能返回的字段 |
-| data.request_allowance | 来源未说明 | 配额查询可能返回的字段 |
-| data.allowance_period_seconds | 来源未说明 | 配额查询可能返回的字段 |
-| data.requests_consumed | 来源未说明 | 配额查询可能返回的字段 |
-| data.requests_available | 来源未说明 | 配额查询可能返回的字段 |
-| data.allowance_refresh_at | 来源未说明 | 配额查询可能返回的字段 |
-
 ### 本地图片预签名响应
 
-来源 `skills/linkfox-damai-mercado-market-intelligence/scripts/upload_image.py` 仅明确使用以下响应字段：
+内置 `scripts/upload_image.py` 仅明确使用以下响应字段：
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -373,6 +348,7 @@ WorkBuddy 调用不得传 `token`；使用后端托管配置。该行仅保留�
 ```json
 {
   "toolName": "damai/call",
+  "requestMode": "skill",
   "arguments": {
     "toolName": "search_categories",
     "arguments": {

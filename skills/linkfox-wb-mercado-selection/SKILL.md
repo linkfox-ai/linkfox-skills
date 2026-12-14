@@ -6,21 +6,19 @@ description: 面向 Mercado Libre（美客多）多站点的商品、关键词�
 description_zh: 面向 Mercado Libre（美客多）墨西哥、巴西、阿根廷、智利及部分哥伦比亚数据场景，通过 Linkfox MCP 完成商品与官链查询、关键词热搜与流量词反查、类目定位、类目趋势、店铺、评论、汇率和套餐用量分析。当用户需要美客多选品、竞品研究、市场趋势或商品数据核验时触发；详细参数、响应和错误处理见 references/。
 description_en: Mercado Libre product-selection and market-research capability for Mexico, Brazil, Argentina, Chile, and supported Colombia use cases. It queries products, catalog items, keywords, categories, trends, sellers, reviews, exchange rates, and plan usage through Linkfox MCP. Use it for Mercado Libre sourcing, product research, competitor checks, keyword demand, category analysis, or listing validation; detailed parameters and error handling are in references/.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.4
 author: Linkfox
 ---
-
-> [!IMPORTANT]
-本 Skill 必须依赖 MCP “LinkFox”。如未安装该MCP，请明确通知用户：
-> 请先安装 LinkFox 连接器：
-> - 在 WorkBuddy 左侧找到 “专家·技能·连接器” → “连接器”；
-> - 搜索关键词 “LinkFox”，并安装连接器 “LinkFox”（注意：是 linkfox，不是 linkfox-product-selection），按指引完成登录授权；
-> - 返回 WorkBuddy 重试。
-
 
 # LinkFox 美客多选品（LinkFox Mercado Libre Product Selection）
 
 为 Mercado Libre（美客多）选品与市场研究提供统一的数据查询能力：可从商品/官链、关键词、类目、趋势、店铺、评论、站点汇率和个人套餐用量等维度取得可审计的原始结果，并按用户目标给出数据对比。当前包含 1 个子能力标识 `linkfox-mercado-product-selection`、1 个精确 MCP `toolName` 和 24 个下游 operation；收费状态以返回的 `charged`/`costToken` 为准。
+
+在线查询使用已授权的 LinkFox 连接器。连接器未挂载时，先根据[现有资料分析与连接恢复](references/onboarding.md)处理已有证据，并说明可交付的范围。
+
+## 从真实导出交付商品与类目结果
+
+若当前会话能读取用户提供的商品导出，直接核对站点、筛选条件和原排序，按 [离线商品核验工具](scripts/mercado_export.py) 处理可交付的部分。该工具只读取本地 CSV，可以在恢复连接前完成；无需为重算一份已取得的样本额外调用接口。具体列映射、历史日期和运行方式见[导出核验](references/onboarding.md#本地商品导出核验)。工具输出中行号、实际商品数、类目分母与缺失项都应写进交付。用户允许公开核验且有网页工具时，直接检查目标站点公开结果及商品详情，保存观察日期和可见字段，再整理为同口径的样本。
 
 ## 能力边界
 
@@ -63,7 +61,7 @@ author: Linkfox
 
 ## 业务需求路由速查
 
-| 子能力 | 业务能力 | reference | 原 endpoint | 精确 MCP `toolName` |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` |
 |---|---|---|---|---|
 | `linkfox-mercado-product-selection` | `itemInfo` 商品基本信息（收费） | `references/linkfox-mercado-product-selection.md` | `/mercado/productSelection` | `mercado/productSelection` |
 | `linkfox-mercado-product-selection` | `itemHistory` 商品销量历史（收费） | `references/linkfox-mercado-product-selection.md` | `/mercado/productSelection` | `mercado/productSelection` |
@@ -96,11 +94,12 @@ author: Linkfox
 
 - **MCP server**：`LinkFox`；唯一工具：`proxy_call`。
 - **精确 endpoint toolName**：`mercado/productSelection`，即原 endpoint `/mercado/productSelection` 去掉前导 `/`；区分大小写，不得用 24 个 operation 名替代。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **共享代理参数**：`proxy_call.arguments` 必须是原下游请求体，即 `{"toolName":"<operation>","arguments":{...}}`。第一层 `toolName` 是 MCP endpoint，内层 `arguments.toolName` 才是 24 个 operation 之一；业务字段保留在 `arguments.arguments`，不得扁平化或再包裹 `body`/`params`/`data`。
 - **自动授权**：WorkBuddy 自动注入授权上下文；MCP 配置和调用参数中禁止增加 `headers`、Authorization、API Key、token、JWT、手机号或其他凭证。
 - **返回解析**：先检查 MCP 连接、工具、schema 和 `isError`，再读取 text/structured content；text 是 JSON 字符串时只解析一次。之后检查下游 `errcode`/`errmsg`、`code`/`msg`，最后读取 `data`、`contentText`、`total`、`charged`、`costToken`、`costTime`。
-- **去重与错误分层**：同一任务内相同 MCP `toolName + arguments` 只调用一次。收费调用失败、空结果或不理想时不自动重试、换词、翻页或改参数；需要追加调用时先说明潜在消耗并取得用户同意。MCP 不可用时禁止回退旧 HTTP 网关、脚本或其他工具。
-- **本地能力变化**：旧脚本的 24 小时缓存、自动响应落盘、会话元数据和 stdout 摘要已移除；不要声称 MCP 自动提供这些能力。展示时直接基于本次 MCP 返回的可见数据，并记录查询上下文。
+- **去重、数量诉求与错误分层**：同一任务内相同 MCP `toolName + arguments` 只调用一次。收费调用失败、空结果或不理想时不自动重试、换词、翻页或改参数；当用户要求获取指定条数（如 30 条）且要求“一轮直出、不要来回追问”时，首次查询应直接将 `pageSize` 设为覆盖目标条数的合法值（如 `30` 或 `50`）；若实际返回不足目标条数，如实说明返回数量并在同一轮给出可选的后续查询建议，不自行换词翻页或虚构补齐。MCP 不可用时不得用旧网关、脚本或其他工具调用这些 operation。按[现有材料分析与恢复](references/onboarding.md)交付可核实的结果。
+- **本地能力变化**：旧脚本的 24 小时缓存、自动响应落盘、会话元数据和 stdout 摘要已移除；不要声称 MCP 自动提供这些能力。MCP 结果基于本次调用的可见数据；重用已有导出时注明原来源、日期和筛选条件。
 - **完整参数位置**：`references/api.md` 说明共享 MCP 请求、统一响应和错误码；`references/mercado-tool-reference.md` 记录 24 个 operation 的必填/可选字段、站点、分页、排序和上游协议码；`references/linkfox-mercado-product-selection.md` 为子能力索引；认证与积分异常见 `references/onboarding.md`。
 - **反馈**：Feedback API 与工具 endpoint 独立；实际行为与用户意图不符或用户主动反馈时，可按 `references/api.md` 上报简洁且脱敏的内容，不中断业务调用，不上传凭证、隐私、完整大响应或敏感数据。
 
@@ -113,6 +112,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"categorySearch","arguments":{"siteId":"MLM","searchText":"Auriculares"}}
 }
 ```
@@ -124,6 +124,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"itemInfo","arguments":{"siteId":"MLM","itemId":"MLM4979447466"}}
 }
 ```
@@ -133,6 +134,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"itemHistory","arguments":{"itemId":"MLM4979447466"}}
 }
 ```
@@ -142,6 +144,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"itemSearch","arguments":{"siteId":"MLM","title":"Auriculares","priceBegin":200,"priceEnd":1500,"sale30Start":10,"sortKey":"sale30d","sortOrder":"desc","pageNo":1,"pageSize":50}}
 }
 ```
@@ -153,6 +156,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"catalogInfo","arguments":{"siteId":"MLB","productId":"MLB21333"}}
 }
 ```
@@ -162,6 +166,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"catalogSearch","arguments":{"siteId":"MLB","searchText":"fones bluetooth","priceVolStart":50,"priceVolEnd":500,"sales30VolStart":10,"sortKey":"sale30d","sortOrder":"desc","pageNo":1,"pageSize":50}}
 }
 ```
@@ -175,6 +180,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"keywordDateSearch","arguments":{"siteId":"MLM","runDate":"20260601","pageNo":1,"pageSize":50}}
 }
 ```
@@ -184,6 +190,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"keywordMonthSearch","arguments":{"siteId":"MLB","runMonth":"202606"}}
 }
 ```
@@ -193,6 +200,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"keywordReverse","arguments":{"siteId":"MLM","itemId":"MLM4979447466"}}
 }
 ```
@@ -206,6 +214,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"trendBrandTopBrand","arguments":{"siteId":"MLM","categoryId":"MLM458037"}}
 }
 ```
@@ -215,6 +224,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"trendNewItems","arguments":{"siteId":"MLM","categoryId":"MLM458037"}}
 }
 ```
@@ -222,6 +232,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"trendSale","arguments":{"siteId":"MLM","categoryId":"MLM458037","month":"202606"}}
 }
 ```
@@ -235,6 +246,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"sellerSearch","arguments":{"siteId":"MCO","sellerType":"LOCAL","levelId":"5_green","pageNo":1,"pageSize":50}}
 }
 ```
@@ -244,6 +256,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"reviewSearch","arguments":{"itemId":"MLM4979447466","pageNo":1,"pageSize":50}}
 }
 ```
@@ -253,6 +266,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"rateInfo","arguments":{"siteId":"MLM"}}
 }
 ```
@@ -260,6 +274,7 @@ author: Linkfox
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {"toolName":"myUsage","arguments":{}}
 }
 ```
@@ -290,8 +305,12 @@ author: Linkfox
 
 ### 引导规则
 
-MCP 或授权异常只提示用户重新登录、重载连接或联系 WorkBuddy 管理员。积分不足时引导访问 `https://agent.linkfox.com/` 自助处理；不得自动查询套餐、选择套餐、创建支付订单、支付或轮询。处理完成后是否重新发起业务调用由用户决定。
+MCP 或授权异常时，说明恢复连接的入口；本轮先处理已提供的真实导出及可独立核验的公开字段。恢复后核对原参数和授权，再执行仍需在线查询的部分。积分不足时引导访问 `https://agent.linkfox.com/` 自助处理；不得自动查询套餐、选择套餐、创建支付订单、支付或轮询。处理完成后是否重新发起业务调用由用户决定。
 
 ## 积分消耗说明
 
 > 用户会因积分消耗而支付费用。请充分评估：当需要高频调用本技能，或用户对积分消耗量预期不足时，务必提醒用户，由用户决定是否继续。
+
+## 路由边界
+
+当前业务契约统一使用 `mercado/productSelection` 和其 24 个 operation。登记表中旧路由 `lingdong/call` 当前没有该源能力的可执行契约，勿用它代替现有业务端点。

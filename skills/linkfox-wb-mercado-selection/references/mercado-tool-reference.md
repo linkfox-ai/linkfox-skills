@@ -6,6 +6,10 @@
 
 ---
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## MCP 调用
 
 - MCP server：`LinkFox`
@@ -13,6 +17,7 @@
 - 原 endpoint：`/mercado/productSelection`
 - 精确 `toolName`：`mercado/productSelection`
 - `arguments`：`{"toolName":"<本页 operation>","arguments":{<本页参数>}}`。外层 endpoint `toolName` 与内层 operation selector 不得混淆；业务字段必须放在内层 `arguments.arguments`。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入授权；禁止传 `headers`、Authorization、API Key、token、JWT、手机号或上游凭证。
 - 先检查 MCP/schema/`isError`，再读取 text/structured content；text JSON 只解析一次，之后检查下游 `errcode`/`errmsg` 和 `code`/`msg`。
 - 同一任务内相同 MCP `toolName + arguments` 不得重复调用；收费失败、空结果或不理想结果不得自动重试。MCP 不可用时禁止 HTTP fallback。
@@ -22,6 +27,7 @@
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {
     "toolName": "itemInfo",
     "arguments": {
@@ -532,7 +538,7 @@
 
 ## 统一响应字段
 
-响应字段来源：`skills/linkfox-mercado-product-selection/references/api.md`。24 个 operation 共用下表包络。来源说明 `data` 多数是格式化文本，也可能是解析后的 JSON 数组或对象，但没有定义统一的 operation 专属子字段；因此不得根据文本标签或常识补造嵌套结构。
+响应字段来源：本文件归档的响应字段章节。24 个 operation 共用下表包络。来源说明 `data` 多数是格式化文本，也可能是解析后的 JSON 数组或对象，但没有定义统一的 operation 专属子字段；因此不得根据文本标签或常识补造嵌套结构。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

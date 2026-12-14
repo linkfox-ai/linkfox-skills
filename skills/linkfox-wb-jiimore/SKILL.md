@@ -6,21 +6,15 @@ description: 面向亚马逊选品与市场研究的极目市场洞察能力，�
 description_zh: 面向亚马逊选品、竞品研究和市场评估的统一极目洞察能力。支持按关键词发现细分市场和商品、按 ASIN 分析所属市场与同细分竞品、按 nicheId 查询市场级深度指标，以及提取细分市场正负面评论主题。覆盖 US、JP、DE 站点，提供可分页筛选的需求、销量、搜索、转化、价格、品牌集中度、广告、新品、退货、毛利、评论和趋势数据；当用户需要上述市场情报、潜力商品、竞品列表、消费者痛点或市场机会判断时触发。
 description_en: Unified Jiimore intelligence for Amazon product research, market evaluation, and competitor discovery. It supports keyword-based niche and product discovery, ASIN-based niche analysis and same-niche competitor mining, nicheId-level market deep dives, and positive/negative review-topic insights across the US, JP, and DE marketplaces. Use it when the user needs demand, sales, search, conversion, pricing, brand concentration, advertising, launches, returns, margin, review, or trend data for Amazon market decisions.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.3
 author: Linkfox
 ---
-
-> [!IMPORTANT]
-本 Skill 必须依赖 MCP “LinkFox”。如未安装该MCP，请明确通知用户：
-> 请先安装 LinkFox 连接器：
-> - 在 WorkBuddy 左侧找到 “专家·技能·连接器” → “连接器”；
-> - 搜索关键词 “LinkFox”，并安装连接器 “LinkFox”（注意：是 linkfox，不是 linkfox-product-selection），按指引完成登录授权；
-> - 返回 WorkBuddy 重试。
-
 
 # LinkFox 亚马逊极目市场洞察（LinkFox Amazon Jiimore Market Intelligence）
 
 面向亚马逊选品、竞品研究和市场评估，按用户提供的关键词、ASIN 或细分市场 ID 返回可核验的市场数据与结构化洞察。可用于发现高需求细分市场和潜力商品、分析某个商品所在的市场、挖掘同细分竞品、查看市场级消费者正负面主题，以及对指定 niche 做价格、竞争、广告、库存、新品和盈利指标的深度查看。当前覆盖 6 个子能力和 6 个只读 API operation，业务调用统一由 LinkFox MCP 完成。
+
+在线查询使用已授权的 LinkFox 连接器。连接器未挂载时，先根据[现有资料分析与连接恢复](references/onboarding.md)处理已有证据，并说明可交付的范围。
 
 ## 能力边界
 
@@ -69,26 +63,27 @@ author: Linkfox
 
 ## 业务需求路由速查
 
-| 子能力 | reference | 精确 `toolName` | 风险 |
-|---|---|---|---|
-| 关键词细分市场发现 | `references/linkfox-jiimore-get-niche-info-by-keyword.md` | `jiimore/getNicheInfoByKeyword` | 收费只读 |
-| ASIN 细分市场分析 | `references/linkfox-jiimore-get-niche-info-by-asin.md` | `jiimore/getNicheInfoByAsin` | 收费只读 |
-| 指定 niche 深度洞察 | `references/linkfox-jiimore-get-niche-info.md` | `jiimore/getNicheInfo` | 收费只读 |
-| 关键词评论洞察 | `references/linkfox-jiimore-get-niche-review-from-keyword.md` | `jiimore/getNicheReviewFromKeyword` | 收费只读 |
-| 关键词商品发掘 | `references/linkfox-jiimore-product-discovery.md` | `jiimore/productDiscovery` | 收费只读 |
-| ASIN 同细分竞品 | `references/linkfox-jiimore-page-asins-by-asin.md` | `jiimore/pageAsinsByAsin` | 收费只读 |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` | 风险 |
+|---|---|---|---|---|---|
+| `linkfox-jiimore-get-niche-info-by-keyword` | 关键词细分市场发现 | `references/linkfox-jiimore-get-niche-info-by-keyword.md` | `/jiimore/getNicheInfoByKeyword` | `jiimore/getNicheInfoByKeyword` | 收费只读 |
+| `linkfox-jiimore-get-niche-info-by-asin` | ASIN 细分市场分析 | `references/linkfox-jiimore-get-niche-info-by-asin.md` | `/jiimore/getNicheInfoByAsin` | `jiimore/getNicheInfoByAsin` | 收费只读 |
+| `linkfox-jiimore-get-niche-info` | 指定 niche 深度洞察 | `references/linkfox-jiimore-get-niche-info.md` | `/jiimore/getNicheInfo` | `jiimore/getNicheInfo` | 收费只读 |
+| `linkfox-jiimore-get-niche-review-from-keyword` | 关键词评论洞察 | `references/linkfox-jiimore-get-niche-review-from-keyword.md` | `/jiimore/getNicheReviewFromKeyword` | `jiimore/getNicheReviewFromKeyword` | 收费只读 |
+| `linkfox-jiimore-product-discovery` | 关键词商品发掘 | `references/linkfox-jiimore-product-discovery.md` | `/jiimore/productDiscovery` | `jiimore/productDiscovery` | 收费只读 |
+| `linkfox-jiimore-page-asins-by-asin` | ASIN 同细分竞品 | `references/linkfox-jiimore-page-asins-by-asin.md` | `/jiimore/pageAsinsByAsin` | `jiimore/pageAsinsByAsin` | 收费只读 |
 
 无本地辅助脚本；所有工具网关业务调用只使用 MCP。
 
-## 调用方式
+## MCP 调用方式
 
 - MCP server：`LinkFox`
-- URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
-- 唯一工具：`proxy_call`
+- 唯一工具：`LinkFox.proxy_call`
 - allowlist：`jiimore/getNicheInfoByKeyword`、`jiimore/getNicheInfoByAsin`、`jiimore/getNicheInfo`、`jiimore/getNicheReviewFromKeyword`、`jiimore/productDiscovery`、`jiimore/pageAsinsByAsin`。
-- 调用结构：`{"toolName":"<精确 endpoint>","arguments":{<原请求参数>}}`。`toolName` 区分大小写，`arguments` 不加额外包装。
+- 调用结构：`{"toolName":"<精确 endpoint>","requestMode": "skill","arguments":{<原请求参数>}}`。`toolName` 区分大小写，`arguments` 不加额外包装。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入 Authorization；配置和参数不得加入 headers、API Key、token、JWT、手机号或其他凭证。
-- 禁止 curl、`urllib`、`requests`、`httpx` 等直连工具网关；MCP 或 `proxy_call` 缺失时停止，不得 HTTP fallback。
+- 禁止 curl、`urllib`、`requests`、`httpx` 等直连工具网关；MCP 或 `proxy_call` 缺失时停止业务调用，不得 HTTP fallback。按[已有市场报表的分析方法](references/onboarding.md)处理真实导出，不按经验估算缺失指标。
+- **越界诉求拆分交付**：当用户要求将多个 `nicheId` 合并进单次请求、或要求输出接口未提供的字段（如单品月销量）时，明确说明接口单 `nicheId` 限制与实际返回字段范围，同时直接拆分为合规的逐个调用方案（以及同市场商品的 `productDiscovery` / `pageAsinsByAsin` 替代口径），不凭经验补猜缺失指标。
 - 新链路不提供旧脚本的 24 小时缓存、自动落盘或 stdout 摘要。以当前任务内 `toolName + arguments` 去重，并保留查询参数摘要和必要结果 ID 追溯。
 - 先检查 MCP/schema/`isError`，再读取代理内容；text JSON 只解析一次；最后检查下游业务错误字段。
 - 完整参数、响应、错误和示例只从路由表对应 reference 读取。

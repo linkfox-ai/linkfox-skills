@@ -96,7 +96,7 @@ def load_catalog(kind, biz_type, allowed=None):
     path = "/image/model/config/list" if kind == "image" else "/image/video/model/config/list"
     result = {"source": "remote", "bizType": biz_type, "entry": kind}
     try:
-        request = Request(base + path + "?bizType=" + str(biz_type), headers={"Referer": "https://wiki.linkfox.com/", "User-Agent": "LinkFox-Skill/2.0"})
+        request = Request(base + path + "?bizType=" + str(biz_type), headers={"Referer": "https://wiki.linkfox.com/", "User-Agent": "LinkFox-Skill/2.0", "REQUEST_MODE": "skill"})
         with urlopen(request, timeout=5) as response:
             payload = json.loads(response.read().decode("utf-8"))
         if not isinstance(payload, dict) or payload.get("code") not in (200, "200") or not isinstance(payload.get("data"), list):

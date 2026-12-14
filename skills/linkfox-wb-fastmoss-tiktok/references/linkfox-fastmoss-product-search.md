@@ -7,10 +7,10 @@
 ## MCP 调用
 
 - MCP Server：`LinkFox`
-- Server URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
 - MCP Tool：`proxy_call`
 - `toolName`：`fastmoss/productSearch`
 - `arguments`：直接传下述业务请求对象，不增加包装层。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入授权信息；调用参数中不得添加认证字段或凭据。
 - 先检查 MCP/schema/`isError`，再读取 text/structured content；text 为 JSON 字符串时只解析一次，最后检查下游 `errcode`/`errmsg`、`code`/`msg`。
 - MCP/代理错误与下游业务错误必须分层；禁止回退旧 HTTP 网关或旧脚本。
@@ -41,6 +41,7 @@
 ```json
 {
   "toolName": "fastmoss/productSearch",
+  "requestMode": "skill",
   "arguments": {
     "keyword": "beauty",
     "region": "US",
@@ -55,7 +56,7 @@
 
 ## 响应字段
 
-字段定义仅来自 `skills/linkfox-fastmoss-product-search/references/api.md` 的响应部分。
+字段定义仅以本节及本文件归档的响应契约为准。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

@@ -1,6 +1,6 @@
 ---
 name: linkfox-aigc-textgen
-description: AI 生文与图片理解，支持商品标题、五点描述、营销文案、翻译和数据总结。支持 GEM_3_1_PRO、GEM_3_7_FLASH、GEM_4_A、GT_6_1_S、GT_6_1_T、GT_6_L、GT_6_A；兼容旧模型别名。创建后查询同一任务，展示文本并以 count 读取 AI 实扣；不用于图片或视频生成。
+description: AI 生文与图片理解，支持商品标题、五点描述、营销文案、翻译和数据总结。通过 --list-models 动态获取当前环境的可用模型与能力；兼容旧模型别名。创建后查询同一任务，展示文本并以 count 读取 AI 实扣；不用于图片或视频生成。
 ---
 # AI 生文与图片理解
 
@@ -14,6 +14,7 @@ description: AI 生文与图片理解，支持商品标题、五点描述、营�
 
 | 操作 | 端点 | 实现 |
 |---|---|---|
+| 查询模型能力 | GET /image/text/model/config/list | scripts/aigc_textgen.py --list-models --inline |
 | 创建任务 | POST /aigc/textGenAsync | scripts/aigc_textgen.py |
 | 查询已有任务 | POST /aigc/textTaskQuery | scripts/aigc_textgen.py |
 | 本地图片上传 | POST /oss/getStsVoucherByAPI | scripts/upload_file.py |
@@ -22,20 +23,14 @@ description: AI 生文与图片理解，支持商品标题、五点描述、营�
 
 ## 模型与参数
 
-| 标准 model 编码 | 场景 | thinkingLevel |
-|---|---|---|
-| GEM_3_1_PRO | 高质量生成、复杂分析；接口默认模型 | low / medium / high |
-| GEM_3_7_FLASH | 常规文案、翻译、图片理解 | minimal / low / medium / high |
-| GEM_4_A | 复杂推理、代码与高质量长文 | low / medium / high |
-| GT_6_1_S | 复杂分析、文本生成 | low / medium / high / xhigh / max |
-| GT_6_1_T | 图片理解、自然文本写作 | none / low / medium / high / xhigh / max |
-| GT_6_L | 轻量、高频生文 | none / low / medium / high / xhigh / max |
-| GT_6_A | 深度分析、高难度生成 | low / medium / high / xhigh / max |
+~~~bash
+python scripts/aigc_textgen.py --list-models --inline
+~~~
 
-- 仅 prompt 必填，最多100000字符。model建议显式传入；不传仍默认GEM_3_1_PRO，不是Flash。可用模型以环境实际部署版本和模型开通为准；新版接口的新建任务统一走AI生文计费。不可用时报告真实错误，不自动换模型试收费。
+- 选模型、回答可用档位或准备新任务前，先查同环境目录。按 `code` 原样传 `model`，只选择 `thinkingLevels` 返回的档位；提供图片和 `systemPrompt` 前分别核对 `imageSupported`、`systemPromptSupported`。返回空列表就是没有公开模型；查询失败应报告，不用静态清单替代。恢复已有 `taskId` 不查模型目录。
+- 仅 prompt 必填，最多100000字符。建议显式传所选模型；不传仍按工具旧约定默认GEM_3_1_PRO。目录的 `defaultModel` 指 AI 生文目录默认项，不等同工具默认值；要选目录默认项时显式传其 `code`。不可用时报告真实错误，不自动换模型试收费。
 - 兼容 LF_GEM_1→GEM_3_FLASH、LF_GEM_2→GEM_3_1_PRO；GEM_3_FLASH仅作旧调用兼容，不把LF_GEM_1重定向到3.7。未知model报错，不静默回退。
-- thinkingLevel可选，非法组合不自动降级。GT不传为medium；GEM不传交模型处理。GT不接受minimal/ultra；none仅GT_6_1_T、GT_6_L支持。
-- systemPrompt仅GT支持。GEM应把指令放进prompt。
+- thinkingLevel可选，省略依模型配置的默认策略；非法组合不自动降级。不支持 systemPrompt 的模型应把指令放进prompt。
 - imageUrlList为标准图片字段，可省略或传[]；最多10张HTTP(S)图片。兼容旧imageUrls，两个字段同时传入时内容必须一致。
 
 ## 安全执行流程
@@ -74,9 +69,9 @@ python scripts/aigc_textgen.py --stdin --poll-timeout 1800 < params.json
 
 ## 请求示例
 
-快速文案（明确指定支持minimal的模型）：
+快速文案（示例编码与档位需以当前目录为准）：
 ~~~json
-{"prompt":"写三条无线音箱卖点","model":"GEM_3_7_FLASH","thinkingLevel":"minimal","imageUrlList":[]}
+{"prompt":"写三条无线音箱卖点","model":"GEM_3_7_FLASH","thinkingLevel":"low","imageUrlList":[]}
 ~~~
 
 图片分析：
@@ -86,7 +81,7 @@ python scripts/aigc_textgen.py --stdin --poll-timeout 1800 < params.json
 
 GT系统指令：
 ~~~json
-{"prompt":"生成三条商品卖点","model":"GT_6_L","thinkingLevel":"none","systemPrompt":"使用中文，每条一句话","imageUrlList":[]}
+{"prompt":"生成三条商品卖点","model":"GT_6_L","thinkingLevel":"low","systemPrompt":"使用中文，每条一句话","imageUrlList":[]}
 ~~~
 
 ## 认证、额度与反馈

@@ -1,10 +1,23 @@
 # 商品标题分词分析 API 参考
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 调用规范
 
 - **请求地址**：`${LINKFOX_TOOL_GATEWAY}/product/titleAnalyze`
 - **请求方式**：POST，Content-Type: application/json
 - **认证方式**：Header `Authorization: <api_key>`，api_key 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取（如未配置 按 SKILL.md 的 **## 解决认证和算力问题** 处理）
+- **请求头**（直接调用或编写批量脚本时，必须完整携带以下全部请求头；对应环境变量未设置时传空字符串 `""`）
+  - `REQUEST_MODE: skill`
+  - `Content-Type: application/json`
+  - `User-Agent: LinkFox-Skill/2.0`
+  - `Authorization: <api_key>`（`<api_key>` 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取，未配置则按 `SKILL.md` 的 **## 解决认证和算力问题** 处理）
+  - `SESSION_ID: <env SESSION_ID>`（从环境变量 `SESSION_ID` 透传，未设置传 `""`）
+  - `MESSAGE_ID: <env MESSAGE_ID>`（从环境变量 `MESSAGE_ID` 透传，未设置传 `""`）
+  - `MODE_ID: <env MODE_ID>`（从环境变量 `MODE_ID` 透传，未设置传 `""`）
+  - `APP_NAME: <env APP_NAME>`（从环境变量 `APP_NAME` 透传，未设置传 `""`）
 
 ## 请求参数
 
@@ -75,9 +88,13 @@ POST Body（JSON）：
 ## curl 示例
 
 ```bash
-curl -X POST https://tool-gateway.linkfox.com/product/titleAnalyze \
+curl -H 'REQUEST_MODE: skill' -X POST https://tool-gateway.linkfox.com/product/titleAnalyze \
   -H "Authorization: $LINKFOXAGENT_API_KEY" \
   -H "Content-Type: application/json" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{"tokenizationAndCountingRequest": "统计 商品标题 中出现的 场景词", "outputMode": "MULTIPLE_RECORDS"}'
 ```
 

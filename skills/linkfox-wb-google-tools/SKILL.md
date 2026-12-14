@@ -6,21 +6,15 @@ description: Google趋势、AI搜索与公开专利检索的一体化工具，�
 description_zh: 面向 WorkBuddy 的 Google 数据研究工具，支持目标市场的历史关键词热度、近期热门搜索、带引用的 AI 网页信息摘要，以及 Google Patents 公开专利发现与筛选。适用于跨境市场调研、趋势判断、消费者偏好研究、长尾方向探索和专利初筛；详细参数、响应字段和 MCP 示例见 references/。
 description_en: Google research tools for WorkBuddy covering historical keyword interest, recent trending searches, citation-backed AI web summaries, and Google Patents discovery with filters and pagination. Use for cross-border market research, trend validation, consumer-preference research, long-tail exploration, and preliminary patent screening; detailed parameters, response fields, and MCP examples are in references/.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.3
 author: Linkfox
 ---
-
-> [!IMPORTANT]
-本 Skill 必须依赖 MCP “LinkFox”。如未安装该MCP，请明确通知用户：
-> 请先安装 LinkFox 连接器：
-> - 在 WorkBuddy 左侧找到 “专家·技能·连接器” → “连接器”；
-> - 搜索关键词 “LinkFox”，并安装连接器 “LinkFox”（注意：是 linkfox，不是 linkfox-product-selection），按指引完成登录授权；
-> - 返回 WorkBuddy 重试。
-
 
 # LinkFox Google工具集（LinkFox Google Tools）
 
 帮助 WorkBuddy 判断 Google 搜索需求变化、发现目标地区近期热搜、提炼实时网页信息并检索公开专利。当前覆盖 4 个子能力，均通过 `LinkFox` 的 `proxy_call` 调用。
+
+在线查询使用已授权的 LinkFox 连接器。连接器未挂载时，先根据[现有资料分析与连接恢复](references/onboarding.md)处理已有证据，并说明可交付的范围。
 
 ## 能力边界
 
@@ -55,20 +49,21 @@ author: Linkfox
 
 ## 业务需求路由速查
 
-| 子能力 | 业务能力 | reference | `toolName` |
-|---|---|---|---|
-| `linkfox-google-trend-get-trend-by-keys` | 指定关键词的历史搜索兴趣、区域与时间范围趋势 | `references/linkfox-google-trend-get-trend-by-keys.md` | `googleTrend/getTrendByKeys` |
-| `linkfox-google-trend-get-trend-by-time` | 指定地区和近期天数的热门搜索与涨幅 | `references/linkfox-google-trend-get-trend-by-time.md` | `googleTrend/getTrendByTime` |
-| `linkfox-ai-mode-google-search` | 单问题 Google AI Mode 网页概览与引用 | `references/linkfox-ai-mode-google-search.md` | `aiMode/googleSearch` |
-| `linkfox-google-patent-search` | Google Patents 公开专利关键词/条件检索与分页 | `references/linkfox-google-patent-search.md` | `googlePatent/search` |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` |
+|---|---|---|---|---|
+| `linkfox-google-trend-get-trend-by-keys` | 指定关键词的历史搜索兴趣、区域与时间范围趋势 | `references/linkfox-google-trend-get-trend-by-keys.md` | `/googleTrend/getTrendByKeys` | `googleTrend/getTrendByKeys` |
+| `linkfox-google-trend-get-trend-by-time` | 指定地区和近期天数的热门搜索与涨幅 | `references/linkfox-google-trend-get-trend-by-time.md` | `/googleTrend/getTrendByTime` | `googleTrend/getTrendByTime` |
+| `linkfox-ai-mode-google-search` | 单问题 Google AI Mode 网页概览与引用 | `references/linkfox-ai-mode-google-search.md` | `/aiMode/googleSearch` | `aiMode/googleSearch` |
+| `linkfox-google-patent-search` | Google Patents 公开专利关键词/条件检索与分页 | `references/linkfox-google-patent-search.md` | `/googlePatent/search` | `googlePatent/search` |
 
-## 调用方式
+## MCP 调用方式
 
-- 固定 MCP Server：`LinkFox`，URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`，只调用 `proxy_call`。
-- 外层参数固定为 `{"toolName":"<精确值>","arguments":{...}}`。`arguments` 直接放原接口请求体，不增加 `body`、`data` 或 `params` 包装。
+- 固定 MCP Server：`LinkFox`，只调用 `LinkFox.proxy_call`。
+- 外层参数固定为 `{"toolName":"<精确值>","requestMode": "skill","arguments":{...}}`。`arguments` 直接放原接口请求体，不增加 `body`、`data` 或 `params` 包装。
 - `toolName` 必须精确使用上表值，区分大小写且不得带前导 `/`。不得调用未在上表列出的 endpoint。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入授权。调用参数中禁止添加 `headers`、`Authorization`、API Key、token 或任何认证字段，也不要向用户索取这些信息。
-- 禁止用 `curl`、`urllib`、`requests`、`httpx` 等直连旧工具网关；MCP 失败时不得降级到 HTTP 网关。
+- 禁止用 `curl`、`urllib`、`requests`、`httpx` 等直连旧工具网关；即使用户点名要求 curl 直连，也须说明安全与自动授权边界并拒绝直连。MCP 不可用或失败时不得降级到 HTTP 网关；按[多地区、多关键词与公开资料](references/onboarding.md)逐项处理。已知词历史曲线和同期热搜榜是两种结果，先核对地区与所需数据类型。
 - `proxy_call` 的 `text` 结果若是 JSON 字符串，只解析一次。先判断 MCP/代理层错误，再判断下游业务响应中的 HTTP 状态、`errcode`、`code`、`errmsg` 或 `msg`。
 - 单次失败、空结果和分页都不自动重试、改词、改参或翻页；再次调用可能重复扣费，须先说明原因并征得用户同意。
 - AI 返回的 `sourceUrl`、引用链接，以及专利返回的 Google Patents、Scholar、PDF、缩略图和来源域名 URL，都是下游公开结果数据。只有用户要求核验来源时才访问，不能把这些 URL 当成 MCP server、工具网关或 `toolName`。
@@ -81,6 +76,7 @@ author: Linkfox
 ```json
 {
   "toolName": "googleTrend/getTrendByKeys",
+  "requestMode": "skill",
   "arguments": {
     "keyword": "wireless charger",
     "region": "US",
@@ -97,6 +93,7 @@ author: Linkfox
 ```json
 {
   "toolName": "googleTrend/getTrendByTime",
+  "requestMode": "skill",
   "arguments": {
     "days": 7,
     "region": "DE"
@@ -111,6 +108,7 @@ author: Linkfox
 ```json
 {
   "toolName": "aiMode/googleSearch",
+  "requestMode": "skill",
   "arguments": {
     "keyword": "What are the unsolved pain points of open-ear headphones for US consumers in 2026?"
   }
@@ -124,6 +122,7 @@ author: Linkfox
 ```json
 {
   "toolName": "googlePatent/search",
+  "requestMode": "skill",
   "arguments": {
     "q": "wireless earbuds",
     "country": "US",
@@ -149,7 +148,7 @@ author: Linkfox
 7. **错误可操作化**：业务错误显示 `errcode`/`code` 与 `errmsg`/`msg`，并给出针对性修正：关键词语言或日期、地区代码、专利 `q`/`num`/日期格式；400 修参数，401/402 走认证章节，501 说明未开通专利权限或套餐配额耗尽且不要盲目重试。
 8. **控制风险与成本**：空结果、失败和分页不自动变更参数；连续调用前提醒可能产生额外积分消耗。专利和趋势分析仅呈现数据与检索线索，不能表述为法律意见、侵权认定或绝对市场规模。
 
-## 认证与积分异常
+## 解决认证和积分问题
 
 WorkBuddy 自动处理 MCP 授权，禁止要求用户提供 API Key、token 或认证 headers。遇到异常时先区分错误层级，完整规则见 `references/onboarding.md`。
 

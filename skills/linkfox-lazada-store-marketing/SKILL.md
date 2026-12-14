@@ -63,7 +63,6 @@ description: 查询和管理已授权 Lazada 店铺的优惠券、包邮、组�
 | `createSponsoredMaxCampaign` | `POST /lazada/marketing` → `POST /sponsor/solution/smax/addSMaxAASolution` | [接口说明](references/api.md#接口createsponsoredmaxcampaign) | `scripts/marketing_api.py createSponsoredMaxCampaign` | 写入 |
 | `updateSponsoredMaxCampaign` | `POST /lazada/marketing` → `POST /sponsor/solution/smax/updateSmaxCampaign` | [接口说明](references/api.md#接口updatesponsoredmaxcampaign) | `scripts/marketing_api.py updateSponsoredMaxCampaign` | 写入 |
 | `setSponsoredMaxCampaignStatus` | `POST /lazada/marketing` → `POST /sponsor/solution/smax/updateSmaxStatusWithoutAd` | [接口说明](references/api.md#接口setsponsoredmaxcampaignstatus) | `scripts/marketing_api.py setSponsoredMaxCampaignStatus` | 写入 |
-| 查询写入状态 `operationStatus` | `POST /lazada/operationStatus` | [写入与续查](references/api.md#接口查询写入状态operationstatus) | `scripts/marketing_api.py operationStatus` | 只读 |
 
 ## 前置条件
 
@@ -74,7 +73,7 @@ description: 查询和管理已授权 Lazada 店铺的优惠券、包邮、组�
 - **直接调用接口**：接口端点、完整参数、响应和错误码见 `references/api.md` 及接口清单中的对应文档。
 - **脚本调用（推荐）**：使用 Python 3.9+，`python <脚本路径> '<JSON 参数>' [--inline] [--no-cache]`。
 - **业务操作入口**：`python scripts/marketing_api.py <操作> '<JSON 参数>' [--inline] [--no-cache]`，也可用 `--params-file <UTF-8 JSON 文件>` 提供参数。
-- **成本约束**：本技能不消耗算力，业务调用通过输出预检后实时请求一次，不启用 24 小时响应缓存。按用户任务范围分页或查询原申请／写记录，不因失败或空结果自动扩大范围或重放写入。
+- **成本约束**：本技能不消耗算力，业务调用通过输出预检后实时请求一次，不启用 24 小时响应缓存。按用户任务范围分页或核对目标业务状态，不因失败或空结果自动扩大范围或重放写入。
 
 本地输入、默认值、构参映射及保存结果见 [脚本使用说明](references/script-usage.md)。
 
@@ -93,12 +92,12 @@ description: 查询和管理已授权 Lazada 店铺的优惠券、包邮、组�
 ### 操作流程
 
 1. 查看当前活动、状态、适用 SKU 和规则。包邮活动按店铺读取区域及配送选项。广告报表先确定日期范围和报表指标。
-2. 写入前向用户列明店铺、站点、活动或 SKU、实际变更及折扣或预算影响。取得明确授权后生成 UUID 并提交对应操作。
-3. 保存原写入 UUID。超时、部分失败或状态不明时，查询原 `operationStatus` 并核对平台状态。广告或促销的业务生效以平台显示和后续查询为准。
+2. 写入前向用户列明店铺、站点、活动或 SKU、实际变更及折扣或预算影响。取得明确授权后提交对应操作。
+3. 超时、部分失败或状态不明时，查询对应活动或广告的当前状态，不自动重试。广告或促销的业务生效以平台显示和后续查询为准。
 
 ### 算力消耗
 
-本 Skill 的营销查询、写入及写入状态查询均为 0 算力/次。
+本 Skill 的营销查询和写入均为 0 算力/次。
 
 **声明**：算力消耗以实际扣除为准；如因需要调整算力消耗标准，恕不另行通知。最终解释权归 LinkFox 官方所有。广告预算属于店铺广告成本。
 

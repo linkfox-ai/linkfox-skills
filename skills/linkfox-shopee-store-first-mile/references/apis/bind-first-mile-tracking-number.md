@@ -1,5 +1,9 @@
 # 绑定头程运单号 接口说明
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -130,7 +134,7 @@ POST 只使用 `body`、`requestBody` 或注册表 `body_fields` 指定的字段
 以下仅为网关封装结构示例，空 body 不能替代实际业务必填字段，必须补齐上游所需条件后使用。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-${SHOPEE_API_BASE_URL:-https://tool-gateway.linkfox.com}}/shopee/developerProxy" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-${SHOPEE_API_BASE_URL:-https://tool-gateway.linkfox.com}}/shopee/developerProxy" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \

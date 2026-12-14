@@ -4,6 +4,7 @@
 
 - 这是按需流程地图，不是自动执行的完整闭环。
 - 每次调用都使用 `LinkFox.proxy_call` 和 `references/api.md` 中的精确 `toolName`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - 除授权链接与授权状态外，业务调用前先检查 `authorizedStores`；无 ACTIVE 且未过期授权时停止。
 - 查询、预览、下单、支付链接、履约、取消、收货和开票可以独立触发；不要自动串联、重试或轮询。
 - 创建订单、获取支付链接、取消订单、确认收货和申请开票分别需要紧邻调用前的单独中文确认。
@@ -49,7 +50,11 @@
 
 ## 7. 获取支付链接
 
-创建订单成功不代表用户同意获取支付链接。再次复述具体订单并取得单独确认后，调用 `alibaba1688/paymentUrl`，加入 `confirmGetPaymentUrl=true`。链接只展示给用户手动打开，不自动打开或支付，也不重复获取或展示。
+获取支付链接需要单独确认。先遍历 `orderList` 逐单确认 `success` 和字符串 `orderId`，只选择已创建成功的订单。部分成功时保留已确认订单并披露失败项。再次复述具体订单并取得单独确认后，调用 `alibaba1688/paymentUrl`，加入 `confirmGetPaymentUrl=true`。链接只展示给用户手动打开，不自动打开或支付，也不重复获取或展示。
+
+## 订单列表和详情
+
+先检查 `authorizedStores`。`alibaba1688/orderList` 按当前买家权限查询单页，`isHis` 控制当前表或历史表，使用 `hasNext` 判断是否还有数据。若分别查询两表，按字符串 `aliOrderId` 去重。`alibaba1688/orderDetail` 按正整数字符串订单号查询。授权范围内，订单可以直接在 1688 下单。详情金额单位为元，联系方式及地址按需脱敏。
 
 ## 8. 订单状态与物流
 

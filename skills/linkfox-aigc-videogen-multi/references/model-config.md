@@ -1,5 +1,9 @@
 # 多参考图视频模型目录 接口说明
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -156,7 +160,7 @@ A+ 等业务版位的 1464:600、970:600、600:450 按业务流程传递；这�
 ### curl 示例
 
 ```bash
-curl -sS --max-time 5 -X GET "${LINKFOX_AI_API_URL:-https://ai-api.linkfox.com}/image/video/model/config/list?bizType=88" \
+curl -H 'REQUEST_MODE: skill' -sS --max-time 5 -X GET "${LINKFOX_AI_API_URL:-https://ai-api.linkfox.com}/image/video/model/config/list?bizType=88" \
   -H "Referer: https://wiki.linkfox.com/" \
   -H "User-Agent: LinkFox-Skill/2.0"
 ```

@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -101,6 +102,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/voucher/add_voucher",
     "method": "POST",
@@ -116,7 +118,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-voucher/references/apis/add-voucher.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -162,6 +164,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/voucher/delete_voucher",
     "method": "POST",
@@ -177,7 +180,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-voucher/references/apis/delete-voucher.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -223,6 +226,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/voucher/end_voucher",
     "method": "POST",
@@ -238,7 +242,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-voucher/references/apis/end-voucher.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -284,6 +288,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/voucher/get_voucher",
     "method": "GET",
@@ -299,7 +304,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-voucher/references/apis/get-voucher.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -345,6 +350,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/voucher/get_voucher_list",
     "method": "GET",
@@ -360,7 +366,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-voucher/references/apis/get-voucher-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -406,6 +412,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/voucher/update_voucher",
     "method": "POST",
@@ -421,7 +428,7 @@ Voucher 模块索引：[v2.voucher.add_voucher](https://open.shopee.com/document
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-voucher/references/apis/update-voucher.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

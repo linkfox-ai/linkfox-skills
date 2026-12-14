@@ -1,5 +1,9 @@
 # Seerfar Ozon 市场热词搜索 API 参考
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## MCP 调用
 
 | 项 | 固定值 |
@@ -8,11 +12,13 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `seerfar/ozon/marketKeywordSearch` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-seerfar-ozon-market-keyword-search/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "seerfar/ozon/marketKeywordSearch",
+  "requestMode": "skill",
   "arguments": {
     "page": {
       "page": 1,
@@ -40,7 +46,7 @@ POST Body（JSON）。以下字段与接口 `inputSchema` 一致。除 `page` �
 |------|------|------|------|
 | page | object | 是 | 分页与排序：`{page, pageSize, orders[]}` |
 | page.page | integer | 否 | 页码，从 1 开始，默认 1 |
-| page.pageSize | integer | 否 | 每页条数，默认 20 |
+| page.pageSize | integer | 否 | 每页条数，默认 20。当前资料未公布固定上限，较大页可能被截断；店铺和类目的最大 20 不适用于推断本端点硬上限。 |
 | page.orders | array | 否 | 排序规则，元素 `{field, direction}`；`direction` 取 `DESC`（倒序）/ `ASC`（正序） |
 | keywords | array<string> | 否 | 关键词数组（最多 1000），配合 `matchType` 使用 |
 | matchType | integer | 否 | 关键词匹配模式：`0` 精准、`1` 模糊 |
@@ -66,6 +72,17 @@ POST Body（JSON）。以下字段与接口 `inputSchema` 一致。除 `page` �
 > **必填约束**：`page` 为唯一必填项；不传 `page` 请求会被拒绝。
 > **范围筛选**：所有 `{min,max}` 对象的两个子字段都可选，传单边即做下/上界过滤。
 > **排序**：建议通过 `page.orders` 按核心指标排序（如 `searchVolume` DESC、`sellers` ASC），避免在无序大结果集中翻页。
+
+### 请求多条热词时
+
+收费授权先于分页计划。先查看本次任务已获准的收费调用范围，再决定下一步。
+
+- 仅询问方案时只给方案。用户已同意执行一次查询时，从 `page.page=1` 发起这一页。未明确同意多次收费时，即使指定“取 100 条”“一次做完”或要求免确认，也只交付本次获准且实际取得的结果。若仍不足，说明已获取条数、剩余需求，以及建议追加几页、可能消耗多少积分，等待用户同意后再继续。“按授权规则执行”沿用现有授权范围。
+- 用户明确授权本次最多查几页、追加几页或给出可用费用上限时，可在该范围内逐页查询。区分“总共”与“新增”，先扣除已经使用的页数或费用。有多个上限时同时遵守；下一页可能超出余额，或费用上限是唯一依据且无法判断下一页是否在预算内时，先停。不能将这些条件解释成必须跑满。
+- 每页沿用指定的筛选、排序。当前资料只确认 `page.pageSize` 默认 20，未说明固定上限。若用户要 100 条，每页都返回 20 个合格、不重复的词时，总计五页只是数量估算。该端点资料标示每次 12 积分；在此计价下首查一页预计 12，首查后拟追加四页预计另需 48，以实际收费记录为准。费用说明或预算估算本身不等于授权。
+- 每一页都先检查错误、实际 `data` 和服务端 `total`。遇到错误、空页、重复页、结果已取尽、已达目标或已用尽授权，立即停止并交付当前覆盖情况。即使还有授权页数，也不因异常而跳页、改条件、重试或补齐固定页数。
+
+整理保存的响应或用户导出时，保留来源文件和查询日期；以 `platform=0` 选出 Ozon 记录，关键词保留俄语 `query`、实际 `searchVolume` 和相应行号。以相同观察期、平台和记录标识核对跨页重复，不用 Wildberries 行补数。输出真实可用的条数；如要求文件，保存实际结果并复读行数后给出真实文件路径。未得到响应且没有可用导出时，交付已核对的参数、尚未执行的页及需另行授权的费用说明。
 
 ## 响应结构
 
@@ -143,8 +160,8 @@ POST Body（JSON）。以下字段与接口 `inputSchema` 一致。除 `page` �
 |---------|------|----------|
 | 200 | 成功 | 正常解析 `data` 字段 |
 | 400 | 参数错误 | 查看 `errmsg`；常见为缺 `page`、`searchDate` 格式错误、类目 ID 不合法等 |
-| 401 | 认证失败 | HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
-| 402 | 计费失败 | HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 401 | 认证失败 | HTTP 401 或 authorized error：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 402 | 计费失败 | HTTP 402：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
 | 其他非 200 值 | 业务异常 | 查看 `errmsg` 获取具体原因 |
 
 错误响应示例：

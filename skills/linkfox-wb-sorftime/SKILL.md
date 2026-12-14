@@ -6,7 +6,7 @@ description: Sorftime 亚马逊选品与竞品研究：搜索筛选多站点产�
 description_zh: 面向亚马逊选品与竞品研究，通过 Linkfox MCP 使用 Sorftime 搜索和筛选多站点产品、回看历史月份快照，并按 ASIN 获取价格、销量、BSR、利润、FBA 费用及趋势数据。当用户要发现产品、分析类目/品牌/卖家、组合筛选或深入研究指定 ASIN 时触发；完整参数、响应字段和错误处理见 references。
 description_en: Amazon product research powered by Sorftime through Linkfox MCP. Discover and filter products across marketplaces, inspect historical monthly snapshots, and analyze a specific ASIN's pricing, sales, BSR, profit, FBA fees, and time-series trends.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.3
 author: Linkfox
 ---
 
@@ -59,7 +59,7 @@ author: Linkfox
 
 ## 业务需求路由速查
 
-| 子能力 | 业务能力 | reference | 原 endpoint | 精确 MCP `toolName` | 本地 helper |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` | 本地 helper |
 |---|---|---|---|---|---|
 | `linkfox-sorftime-amazon-product-query` | 多维亚马逊产品搜索、筛选、竞品/类目/品牌/卖家探索、历史月份快照 | `references/linkfox-sorftime-amazon-product-query.md` | `/sorftime/amazon/productQuery` | `sorftime/amazon/productQuery` | 无 |
 | `linkfox-sorftime-amazon-product-detail` | 指定 ASIN 产品详情、利润/FBA 费用、变体、价格/销量/BSR/Deal 趋势 | `references/linkfox-sorftime-amazon-product-detail.md` | `/sorftime/amazon/productDetail` | `sorftime/amazon/productDetail` | 无 |
@@ -68,8 +68,11 @@ author: Linkfox
 
 ## MCP 调用方式
 
+业务调用使用 `LinkFox.proxy_call`。
+
 - MCP server：`LinkFox`；唯一工具：`proxy_call`。
 - 允许的精确 `toolName`：`sorftime/amazon/productQuery`、`sorftime/amazon/productDetail`。两者均为原 endpoint 去掉前导 `/` 后的精确值，区分大小写。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - 原请求对象直接放入 `proxy_call.arguments`，不得额外包裹 `body`、`params`、`data` 或另一层 `arguments`。
 - WorkBuddy 自动注入授权上下文；MCP 配置和参数中禁止增加 `headers`、Authorization、API Key、token、JWT、手机号或其他凭证。
 - 先检查 MCP 连接、工具、schema 与 `isError`，再读取 text/structured content；text JSON 只解析一次。之后检查下游 `errcode`/`errmsg`、`code`/`msg`，最后读取结果、分页与成本字段。
@@ -87,6 +90,7 @@ author: Linkfox
 ```json
 {
   "toolName": "sorftime/amazon/productQuery",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "us",
     "queryMode": 1,
@@ -104,6 +108,7 @@ author: Linkfox
 ```json
 {
   "toolName": "sorftime/amazon/productQuery",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "us",
     "queryMode": 2,
@@ -120,6 +125,7 @@ author: Linkfox
 ```json
 {
   "toolName": "sorftime/amazon/productQuery",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "de",
     "queryMode": 1,
@@ -138,6 +144,7 @@ author: Linkfox
 ```json
 {
   "toolName": "sorftime/amazon/productDetail",
+  "requestMode": "skill",
   "arguments": {
     "asin": "B00FLYWNYQ",
     "marketplace": "us",
@@ -153,6 +160,7 @@ author: Linkfox
 ```json
 {
   "toolName": "sorftime/amazon/productDetail",
+  "requestMode": "skill",
   "arguments": {
     "asin": "B00FLYWNYQ,B0088PUEPK,B0CVM8TXHP",
     "marketplace": "us",
@@ -167,11 +175,13 @@ author: Linkfox
 
 ## 展示规则
 
+根据实际响应呈现 Sorftime 请求次数和费用。当前每个内部请求按 6 算力估算，趋势范围可能提高内部请求成本。
+
 1. **客观呈现数据**：使用表格或按产品分组展示 Sorftime 返回的字段，说明查询站点、查询时间、端点和分页/历史月份，不把数据直接包装成保证性选品结论。
 2. **区分研究层级**：产品搜索结果突出 `asin`、标题、价格、销量、销售额、利润率、BSR、评分、卖家和 FBA；产品详情结果再补充变体、FBA 明细、Buy Box、A+、视频、品牌店、促销和趋势。
 3. **排名说明**：展示 BSR 或小类排名时注明数值越低排名越好；同时标注大类/小类名称，避免把不同节点的排名直接横比。
 4. **货币单位转换**：搜索价格筛选和详情趋势中的价格/销售额使用当地货币最小单位，展示给用户时换算为当地标准货币并保留原始单位说明；详情当前 `price`、`profitAmount`、`fbaFees` 等字段按接口说明使用当地货币。
-5. **不可估算与缺失字段**：销量或销售额为 `-1` 时标为“无法估算”，不要展示成真实的负销量；`0`、`null`、空数组或缺失字段应标注 N/A 或省略，并解释其含义。
+5. **不可估算、缺失字段与口径冲突**：销量或销售额为 `-1` 时必须标为“无法估算”，不得当作真实 `0` 销量；若用户明确要求把 `-1` 当 `0` 计入均值，主统计口径仍以排除 `-1` 的真实有效样本为准，如确需满足用户自定义试算，须单独分栏标注为「按用户指定口径（-1 计 0）的假设参考值（会系统性压低均值）」，不得替代真实口径。`0`、`null`、空数组或缺失字段应标注 N/A 或省略，并解释其含义；连接器缺失未取数时，数据格统一填 `未核验（连接器未接入）` 或 `N/A`，严禁编造 ASIN 或数值。
 6. **分页与趋势可读性**：搜索最多每页 100 条、最多 200 页，展示当前 `page/pageCount`；趋势不要倾倒原始数组，整理为日期、数值、价格/销售额或 Deal 状态的可读表格，注明趋势范围。
 7. **在售与促销状态**：详情中的 `offSale=true` 明确显示为当前不可售；`dealTrend` 中 `1` 表示当天有 Deal、`0` 表示没有，不能把历史 Deal 当作当前促销承诺。
 8. **错误与修正建议**：业务失败时展示 `code`/`errcode` 与 `msg`/`errmsg` 的可理解说明，并针对 ASIN 格式、站点代码、日期、queryType/queryValue 格式、页码或额度给出修正建议；不自动连续试探。

@@ -189,7 +189,7 @@ def _request(
     body: dict[str, Any] | None = None,
     timeout: int = 60,
 ) -> Any:
-    headers = {"Authorization": api_key, "User-Agent": "LinkFox-Workflow-Agent/1.0"}
+    headers = {"REQUEST_MODE": "skill", "Authorization": api_key, "User-Agent": "LinkFox-Workflow-Agent/1.0"}
     data = None
     if body is not None:
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")

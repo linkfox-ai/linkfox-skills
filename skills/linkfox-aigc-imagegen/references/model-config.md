@@ -1,5 +1,9 @@
 # 图片模型目录 接口说明
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -116,7 +120,7 @@
 ### curl 示例
 
 ```bash
-curl -sS -X GET "${LINKFOX_AI_API_URL:-https://ai-api.linkfox.com}/image/model/config/list?bizType=201" \
+curl -H 'REQUEST_MODE: skill' -sS -X GET "${LINKFOX_AI_API_URL:-https://ai-api.linkfox.com}/image/model/config/list?bizType=201" \
   -H "Referer: https://wiki.linkfox.com/" \
   -H "User-Agent: LinkFox-Skill/2.0"
 ```
@@ -221,7 +225,7 @@ curl -sS -X GET "${LINKFOX_AI_API_URL:-https://ai-api.linkfox.com}/image/model/c
 ### curl 示例
 
 ```bash
-curl -sS -X GET "${LINKFOX_AI_API_URL:-https://ai-api.linkfox.com}/image/video/model/config/list?bizType=88" \
+curl -H 'REQUEST_MODE: skill' -sS -X GET "${LINKFOX_AI_API_URL:-https://ai-api.linkfox.com}/image/video/model/config/list?bizType=88" \
   -H "Referer: https://wiki.linkfox.com/" \
   -H "User-Agent: LinkFox-Skill/2.0"
 ```

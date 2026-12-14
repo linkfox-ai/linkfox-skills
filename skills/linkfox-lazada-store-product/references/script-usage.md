@@ -13,7 +13,6 @@
 | `connectionId` | 字符串 | 从当前用户店铺列表原样取值，不复用其他用户连接。 |
 | `params` | 对象 | 业务操作默认 `{}`，有必填业务参数时仍须提供；原生对象／数组不转换为字符串，明确要求 JSON／XML 文本的字段除外。 |
 | `queryParams` | 对象 | 商品／订单只读脚本默认 `{}`，按操作校验必填查询条件；不接受 `params` 别名。 |
-| `requestId` | 字符串 | 写入或续查须提供带连字符 UUID，脚本转成小写；不自动生成，不用于只读业务查询。 |
 | `--params-file` | CLI 选项 | 仅带操作名的入口支持，读取 UTF-8／UTF-8 BOM JSON；不上传参数文件本身。 |
 | `--inline` | CLI 开关 | 默认关闭，开启时打印全部可保存数据，同时仍保存文件。 |
 | `--no-cache` | CLI 开关 | 所有业务调用均实时执行，无缓存读写；保留此兼容选项，不允许重试或跳过保存。 |
@@ -28,8 +27,7 @@
 |---|---|---|
 | `data` | 对象、数组或操作允许的标量／null | 去除可选网关外层包装后的业务结果，保留内层层次和类型；凭据与不应展示的敏感字段被移除。 |
 | `requestId` | 字符串或 null | 上游请求标识。 |
-| `clientRequestId` | 字符串 | 写入／续查使用的原 UUID，异常时仍尽可能保留。 |
-| `status` | 字符串 | 原写记录或授权申请状态，不与 HTTP 状态混用。 |
+| `status` | 字符串 | 本次写入的业务结果，不与 HTTP 状态混用。 |
 | `success` | 布尔值 | CLI 调用结果。写入仅 `SUCCEEDED` 为 true；成功查询状态时仍须检查原 `status`。 |
 | `httpStatus`、`errcode`、`errorCode`、`code` | 整数或字符串，可缺省 | 失败时可保留的网关传输诊断；不等于上游 HTTP。 |
 | `error` | 字符串，可缺省 | 本地错误分类。 |
@@ -37,7 +35,7 @@
 
 响应不超过 8000 字节时打印完整脱敏 JSON；较大响应打印顶层字段、诊断和最大列表的长度及最多前三项样本。以 `Saved full response:` 后的实际路径为准。`--inline` 不解除脱敏。业务失败、HTTP／网关／结构异常为非零退出；本地参数／输出预检失败通常为 2，远程失败为 1，成功为 0。原始错误正文、Key 和店铺令牌不保存。
 
-`REAUTHORIZATION_REQUIRED` 先核对店铺授权，`LAZADA_PROXY_FORBIDDEN` 核对代理出口；`SellerNotVerified` 表示卖家未验证；范围和权限问题不当作 LinkFox 登录或计费故障。写入结果不明时仅用原 UUID 查询状态，核对目标实际状态后再决定下一步。
+`REAUTHORIZATION_REQUIRED` 先核对店铺授权，`LAZADA_PROXY_FORBIDDEN` 核对代理出口；`SellerNotVerified` 表示卖家未验证；范围和权限问题不当作 LinkFox 登录或计费故障。写入结果不明时，查询对应资源的实际状态，不自动重试。
 
 ## 接口：商品列表（listProducts）
 
@@ -182,7 +180,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口刊登商品createproduct)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=createProduct`，不接受输入额外覆盖。
 
@@ -190,7 +187,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口刊登商品createproduct) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口刊登商品createproduct) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：更新商品（updateProduct）
 
@@ -202,7 +199,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口更新商品updateproduct)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=updateProduct`，不接受输入额外覆盖。
 
@@ -210,7 +206,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口更新商品updateproduct) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口更新商品updateproduct) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：更新价格和库存（updatePriceQuantity）
 
@@ -222,7 +218,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口更新价格和库存updatepricequantity)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=updatePriceQuantity`，不接受输入额外覆盖。
 
@@ -230,7 +225,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口更新价格和库存updatepricequantity) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口更新价格和库存updatepricequantity) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：设定可售库存（updateSellableQuantity）
 
@@ -242,7 +237,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口设定可售库存updatesellablequantity)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=updateSellableQuantity`，不接受输入额外覆盖。
 
@@ -250,7 +244,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口设定可售库存updatesellablequantity) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口设定可售库存updatesellablequantity) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：增减可售库存（adjustSellableQuantity）
 
@@ -262,7 +256,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口增减可售库存adjustsellablequantity)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=adjustSellableQuantity`，不接受输入额外覆盖。
 
@@ -270,7 +263,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口增减可售库存adjustsellablequantity) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口增减可售库存adjustsellablequantity) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：迁移公开图片 URL（migrateImage）
 
@@ -282,7 +275,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口迁移公开图片-urlmigrateimage)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=migrateImage`，不接受输入额外覆盖。
 
@@ -290,7 +282,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口迁移公开图片-urlmigrateimage) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口迁移公开图片-urlmigrateimage) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：下架商品或 SKU（deactivateProduct）
 
@@ -302,7 +294,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口下架商品或-skudeactivateproduct)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=deactivateProduct`，不接受输入额外覆盖。
 
@@ -310,7 +301,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口下架商品或-skudeactivateproduct) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口下架商品或-skudeactivateproduct) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：删除指定 SKU（removeProduct）
 
@@ -322,7 +313,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口删除指定-skuremoveproduct)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=removeProduct`，不接受输入额外覆盖。
 
@@ -330,7 +320,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口删除指定-skuremoveproduct) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口删除指定-skuremoveproduct) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：批量迁移公开图片（migrateImages）
 
@@ -342,7 +332,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口批量迁移公开图片migrateimages)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=migrateImages`，不接受输入额外覆盖。
 
@@ -350,7 +339,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口批量迁移公开图片migrateimages) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口批量迁移公开图片migrateimages) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：批量迁移结果（getImageMigrationResult）
 
@@ -381,7 +370,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口本地图片上传uploadimage)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=uploadImage`，不接受输入额外覆盖。
 
@@ -391,7 +379,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口本地图片上传uploadimage) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口本地图片上传uploadimage) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：创建视频上传任务（initVideoUpload）
 
@@ -403,7 +391,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口创建视频上传任务initvideoupload)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=initVideoUpload`，不接受输入额外覆盖。
 
@@ -411,7 +398,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口创建视频上传任务initvideoupload) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口创建视频上传任务initvideoupload) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：上传视频分块（uploadVideoBlock）
 
@@ -423,7 +410,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口上传视频分块uploadvideoblock)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=uploadVideoBlock`，不接受输入额外覆盖。
 
@@ -433,7 +419,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口上传视频分块uploadvideoblock) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口上传视频分块uploadvideoblock) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：完成视频上传（completeVideoUpload）
 
@@ -445,7 +431,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口完成视频上传completevideoupload)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=completeVideoUpload`，不接受输入额外覆盖。
 
@@ -453,7 +438,7 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口完成视频上传completevideoupload) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
+按 [接口响应结构](product-operations.md#接口完成视频上传completevideoupload) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
 
 ## 接口：视频详情（getVideo）
 
@@ -503,7 +488,6 @@
 |---|---|---|
 | `connectionId` | 字符串 | 是，原样发送。 |
 | `params` | 对象 | 默认 `{}`，本操作必填项、类型及分页默认值见 [接口请求参数](product-operations.md#接口删除视频removevideo)；不展开为顶层字段。 |
-| `requestId` | UUID 字符串 | 是，原 UUID 转小写发送。 |
 
 脚本固定填入 `operation=removeVideo`，不接受输入额外覆盖。
 
@@ -511,22 +495,4 @@
 
 ### 脚本输出与业务结果
 
-按 [接口响应结构](product-operations.md#接口删除视频removevideo) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存原 `clientRequestId` 和 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。
-
-## 接口：查询写入状态（operationStatus）
-
-### 脚本输入与构参
-
-`python scripts/products_api.py operationStatus '<JSON 参数>' [--inline] [--no-cache]`。
-
-| 输入 | 类型 | 必填／构参 |
-|---|---|---|
-| `connectionId` | 字符串 | 是，原样发送。 |
-| `requestId` | UUID 字符串 | 是，原写入 UUID 转小写发送；不传 `operation` 和 `params`。 |
-
-
-网关及上游映射为 `POST /lazada/operationStatus`。参数约束与业务字段见 [接口说明](product-operations.md#接口查询写入状态operationstatus)。
-
-### 脚本输出与业务结果
-
-保存原 `clientRequestId`、上游 `requestId`、`status`、`data` 和 `success`。状态查询完成即可 `success=true`；原写入仍可能 `REJECTED`、`PARTIAL` 或 `UNKNOWN`。
+按 [接口响应结构](product-operations.md#接口删除视频removevideo) 保留业务 `data` 路径；去除可选外层网关包装，补充本地 `success`。保存本次写入的 `status`，仅 `SUCCEEDED` 返回退出码 0；其余状态保留结果并非零退出。

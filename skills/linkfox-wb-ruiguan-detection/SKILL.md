@@ -6,7 +6,7 @@ description: 面向电商上架前的图片与 Listing 文本知识产权、政�
 description_zh: 当用户需要检查商品图片或 Listing 文本的版权、图形商标、文字商标、外观专利、实用新型或发明专利、以及图片政策合规风险时，使用本能力调用睿观检测服务，返回相似度、权利人、法律状态、TRO 维权史、雷达判定与匹配详情，并按数据结果给出可审计的风险提示。支持公开图片 URL、本地图片预签名上传、指定国家或地区和标题描述上下文；完整参数见 references，业务调用使用 Linkfox LinkFox MCP。
 description_en: Use this capability for pre-listing e-commerce checks of image and Listing-text risks involving copyright, graphic trademarks, text trademarks, design patents, utility or invention patents, and image policy compliance. It calls Ruiguan detection services and returns similarity, rights holders, validity, TRO history, radar findings, and matched records for an auditable risk review. It supports public image URLs, presigned local-image upload, target regions, and title or description context; see references for complete parameters, and use Linkfox LinkFox MCP for business calls.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.4
 author: Linkfox
 ---
 
@@ -20,16 +20,19 @@ author: Linkfox
 
 # LinkFox 睿观合规检测（LinkFox Ruiguan Compliance Detection）
 
-面向商品上架前的统一知识产权与图片政策风险排查：根据用户给出的图片、标题、描述和目标市场，选择合适的检测路径，返回可追溯的匹配记录、相似度、权利人或申请人、法律状态、TRO 维权史、雷达结果及 `costToken`。本能力覆盖 6 个检测子能力和 1 个图片预签名支持 operation；完整请求参数、响应字段、错误码与 MCP 示例归档在对应 `references/<子能力标识>.md`。
+面向商品上架前的统一知识产权与图片政策风险排查：根据用户给出的图片、标题、描述和目标市场，选择合适的检测路径，返回可追溯的匹配记录、相似度、权利人或申请人、法律状态、TRO 维权史、雷达结果及 `costToken`。本能力覆盖 6 个检测子能力和 1 个图片预签名支持 operation；完整请求参数、响应字段、错误码与 MCP 示例归档在下方业务路由表列出的六份参考文档。
 
-## MCP 调用
+## MCP 调用方式
+
+业务调用使用 `LinkFox.proxy_call`。
 
 | 项 | 固定值 |
 |---|---|
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` allowlist | `ruiguan/copyrightDetection`、`ruiguan/trademarkGraphicDetection`、`ruiguan/textTrademarkDetection`、`ruiguan/detectionPatentDesign`、`ruiguan/utilityPatentDetection`、`ruiguan/gunPartsSearch`、`oss/file/presignedPut` |
-| 调用结构 | `{"toolName":"<精确 endpoint>","arguments":{...}}`；原请求体直接作为 `arguments` |
+| 调用结构 | `{"toolName":"<精确 endpoint>","requestMode": "skill","arguments":{...}}`；原请求体直接作为 `arguments` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 - `toolName` 必须从 allowlist 选择，精确匹配且区分大小写。
 - WorkBuddy 自动注入 MCP Authorization；MCP 配置、文档和 `arguments` 中不得增加 `headers`、API Key、token、JWT、手机号或其他凭证。
@@ -52,6 +55,8 @@ author: Linkfox
 
 ## 能力边界
 
+若任务只需从图片查相似外观登记，可请用户在 WorkBuddy 技能面板选择 LinkFox SIF 合规检测。当前源服务该图片检索标价为 0 算力，按实际响应结算。
+
 ### ✅ 能力范围
 
 - **图片版权风险检测**：将公开图片 URL 与已登记版权作品库进行视觉比对，返回 `similarity`、`rightsOwner`、版权标识、来源、TRO 维权史和 `subRadarResult`；使用 `ruiguan/copyrightDetection`。
@@ -60,7 +65,7 @@ author: Linkfox
 - **外观设计专利风险检测**：用产品图片及可选标题描述检索多国外观设计专利，支持实物图、线稿图和混合模式、LOC 分类、有效性筛选、TRO 与 AI 雷达分析；使用 `ruiguan/detectionPatentDesign`。
 - **实用新型 / 发明专利风险检测**：根据产品标题、功能结构描述和目标地区检索相似功能性专利，返回中英文标题、摘要、权利要求、说明书、有效性、到期日、TRO 标记和分类信息；使用 `ruiguan/utilityPatentDetection`，当前地区只支持 `US`。
 - **图片政策合规检测**：将产品图片与已知违规或禁售商品库做视觉相似度检索，返回匹配图片、英文及中文标题和 `cosine`；使用 `ruiguan/gunPartsSearch`。
-- **图片输入准备与审计留痕**：图片类路径仅使用可公开访问的 URL；本地文件先由 `oss/file/presignedPut` 取得上传 URL，再用 `scripts/upload_image.py` PUT 到该预签名 URL。公开 URL 原流程有效期约 24 小时。
+- **图片输入准备与审计留痕**：图片类路径仅使用可公开访问的 URL。图形商标 `imageUrl` 最长 1000 字符，服务端负责转换。本地文件先由 `oss/file/presignedPut` 取得上传 URL，再用 `scripts/upload_image.py` PUT 到该预签名 URL。公开 URL 原流程有效期约 24 小时。
 
 ### ❌ 边界与限制
 
@@ -87,14 +92,14 @@ author: Linkfox
 
 ## 业务需求路由速查
 
-| 子能力 | 业务能力 | reference | `toolName` | 本地辅助 |
-|---|---|---|---|---|
-| `linkfox-ruiguan-copyright-detection` | 图片版权作品相似度、权利人、TRO 与雷达检测 | `references/linkfox-ruiguan-copyright-detection.md` | `ruiguan/copyrightDetection` | 本地图片使用 `scripts/upload_image.py` |
-| `linkfox-ruiguan-trademark-graphic-detection` | 产品图片图形商标 / Logo 检测 | `references/linkfox-ruiguan-trademark-graphic-detection.md` | `ruiguan/trademarkGraphicDetection` | 本地图片使用 `scripts/upload_image.py` |
-| `linkfox-ruiguan-gun-parts-search` | 图片政策违规 / 禁售商品相似检索 | `references/linkfox-ruiguan-gun-parts-search.md` | `ruiguan/gunPartsSearch` | 本地图片使用 `scripts/upload_image.py` |
-| `linkfox-ruiguan-detection-patent-design` | 图片外观设计专利相似度、有效性、TRO 与雷达检测 | `references/linkfox-ruiguan-detection-patent-design.md` | `ruiguan/detectionPatentDesign` | 本地图片使用 `scripts/upload_image.py` |
-| `linkfox-ruiguan-text-trademark-detection` | Listing 标题和文本的文字商标风险检测 | `references/linkfox-ruiguan-text-trademark-detection.md` | `ruiguan/textTrademarkDetection` | 无 |
-| `linkfox-ruiguan-utility-patent-detection` | 标题描述驱动的实用新型 / 发明专利检测 | `references/linkfox-ruiguan-utility-patent-detection.md` | `ruiguan/utilityPatentDetection` | 无 |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` | 本地辅助 |
+|---|---|---|---|---|---|
+| `linkfox-ruiguan-copyright-detection` | 图片版权作品相似度、权利人、TRO 与雷达检测 | [接口说明](references/linkfox-ruiguan-copyright-detection.md) | `/ruiguan/copyrightDetection` | `ruiguan/copyrightDetection` | 本地图片使用 `scripts/upload_image.py` |
+| `linkfox-ruiguan-trademark-graphic-detection` | 产品图片图形商标 / Logo 检测 | [接口说明](references/linkfox-ruiguan-trademark-graphic-detection.md) | `/ruiguan/trademarkGraphicDetection` | `ruiguan/trademarkGraphicDetection` | 本地图片使用 `scripts/upload_image.py` |
+| `linkfox-ruiguan-gun-parts-search` | 图片政策违规 / 禁售商品相似检索 | [接口说明](references/linkfox-ruiguan-gun-parts-search.md) | `/ruiguan/gunPartsSearch` | `ruiguan/gunPartsSearch` | 本地图片使用 `scripts/upload_image.py` |
+| `linkfox-ruiguan-detection-patent-design` | 图片外观设计专利相似度、有效性、TRO 与雷达检测 | [接口说明](references/linkfox-ruiguan-detection-patent-design.md) | `/ruiguan/detectionPatentDesign` | `ruiguan/detectionPatentDesign` | 本地图片使用 `scripts/upload_image.py` |
+| `linkfox-ruiguan-text-trademark-detection` | Listing 标题和文本的文字商标风险检测 | [接口说明](references/linkfox-ruiguan-text-trademark-detection.md) | `/ruiguan/textTrademarkDetection` | `ruiguan/textTrademarkDetection` | 无 |
+| `linkfox-ruiguan-utility-patent-detection` | 标题描述驱动的实用新型 / 发明专利检测 | [接口说明](references/linkfox-ruiguan-utility-patent-detection.md) | `/ruiguan/utilityPatentDetection` | `ruiguan/utilityPatentDetection` | 无 |
 
 支持 operation：`oss/file/presignedPut` 使用 `{"contentType":"image/png","fileExtension":"png"}` 取得预签名 URL；`scripts/upload_image.py` 只检查文件或向该 URL PUT。认证与积分规则见 `references/onboarding.md`。
 
@@ -148,7 +153,7 @@ author: Linkfox
 }
 ```
 
-使用 `ruiguan_text_trademark_detection.py`，不需要图片。先读取 `textTrademarkRadar`（`0` 低风险、`1` 待人工核查、`2` 高风险）和 `blacklistTrademarks`，再展示 `data[]` 的商标词、地区、`highestModeScore`（0 到 5）、状态、权利人、申请号、著名/活跃维权标记；`whitelistTrademarks` 作为豁免或安全提示。标题和附加文本各不得超过 1000 字符。
+按[文字商标检测接口说明](references/linkfox-ruiguan-text-trademark-detection.md)通过 `LinkFox.proxy_call` 调用 `ruiguan/textTrademarkDetection`，传入待检测文本。先读取 `textTrademarkRadar`（`0` 低风险、`1` 待人工核查、`2` 高风险）和 `blacklistTrademarks`，再展示 `data[]` 的商标词、地区、`highestModeScore`（0 到 5）、状态、权利人、申请号、著名/活跃维权标记；`whitelistTrademarks` 作为豁免或安全提示。标题和附加文本各不得超过 1000 字符。
 
 ### 4. 外观设计专利检测
 

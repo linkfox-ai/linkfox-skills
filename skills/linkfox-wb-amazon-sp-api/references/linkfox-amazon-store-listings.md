@@ -13,6 +13,7 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `spApi/developerProxy` |
 | `arguments` | 直接使用本 reference 对应的网关请求对象 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
@@ -23,7 +24,8 @@
     "path": "listings/2021-08-01/items/{sellerId}/{sku}",
     "method": "GET",
     "queryString": "<按本 reference 的参数规则编码；无查询参数时省略>"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -31,7 +33,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-amazon-store-listings/references/api.md`。仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
+本文件归档的响应契约：仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -93,7 +95,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 | **搜索 Product Type** | `definitions/2020-09-01/productTypes` + Query | `search_definitions_product_types` 操作 |
 | **获取 Product Type 定义** | `definitions/2020-09-01/productTypes/{productType}` + Query；**marketplaceIds 仅 1 个** | `get_definitions_product_type` 操作 |
 
-**searchListingsItems** 下 `identifiers` / `variationParentSku` / `packageHierarchySku` **三者互斥**（仅该接口；见 **`references/api.md`**）。**searchDefinitionsProductTypes** 下 **`keywords`** 与 **`itemName`** **互斥**。
+**searchListingsItems** 下 `identifiers` / `variationParentSku` / `packageHierarchySku` **三者互斥**（仅该接口；见 本文归档的 API 章节）。**searchDefinitionsProductTypes** 下 **`keywords`** 与 **`itemName`** **互斥**。
 
 ---
 
@@ -107,7 +109,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 | region | 是 | `NA` / `EU` / `FE` |
 | sku | 是 | **卖家 SKU**（非 ASIN） |
 | marketplaceIds | 是 | 建议仅 **一个** marketplace id |
-| includedData / issueLocale | 否 | 见 `references/api.md` |
+| includedData / issueLocale | 否 | 见 本文归档的 API 章节 |
 
 ### searchListingsItems（列表）
 
@@ -118,7 +120,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 | marketplaceIds | 是 | 建议仅 **一个** marketplace id |
 | identifiers + identifiersType | 否 | 最多 **20** 个；与 `variationParentSku`、`packageHierarchySku` **不能同用** |
 | variationParentSku / packageHierarchySku | 否 | 与 identifiers **互斥** |
-| 时间窗 / 状态 / 排序 / 分页 | 否 | `createdAfter`、`lastUpdatedBefore`、`withStatus`、`sortBy`、`pageSize`（≤20）、`pageToken` 等，见 **`references/api.md`** |
+| 时间窗 / 状态 / 排序 / 分页 | 否 | `createdAfter`、`lastUpdatedBefore`、`withStatus`、`sortBy`、`pageSize`（≤20）、`pageToken` 等，见 本文归档的 API 章节 |
 
 ### patchListingsItem（部分更新）
 
@@ -130,7 +132,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 | marketplaceIds | 是 | 数组或逗号字符串；脚本拼入 Query |
 | productType | 是 | Amazon product type |
 | patches | 是 | **至少 1 条** JSON Patch（`op`、`path` 等） |
-| includedData / mode / issueLocale | 否 | 见 **`references/api.md`** |
+| includedData / mode / issueLocale | 否 | 见 本文归档的 API 章节 |
 
 ### putListingsItem（创建 / 全量更新）
 
@@ -143,7 +145,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 | productType | 是 | Amazon product type |
 | requirements | 是 | `LISTING` \| `LISTING_PRODUCT_ONLY` \| `LISTING_OFFER_ONLY` |
 | attributes | 是 | 须符合该 product type schema |
-| includedData / mode / issueLocale | 否 | 见 **`references/api.md`** |
+| includedData / mode / issueLocale | 否 | 见 本文归档的 API 章节 |
 
 ### deleteListingsItem（删除）
 
@@ -153,7 +155,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 | region | 是 | `NA` / `EU` / `FE` |
 | sku | 是 | **卖家 SKU** |
 | marketplaceIds | 是 | **恰好一个** marketplace id |
-| issueLocale | 否 | 见 **`references/api.md`** |
+| issueLocale | 否 | 见 本文归档的 API 章节 |
 
 ### getListingsRestrictions
 
@@ -163,7 +165,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 | region | 是 | `NA` / `EU` / `FE` |
 | asin | 是 | 目录 ASIN |
 | marketplaceIds | 是 | 数组或逗号字符串 |
-| conditionType / reasonLocale | 否 | 见 **`references/api.md`** |
+| conditionType / reasonLocale | 否 | 见 本文归档的 API 章节 |
 
 ### searchDefinitionsProductTypes
 
@@ -173,7 +175,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 | region | 是 | `NA` / `EU` / `FE` |
 | marketplaceIds | 是 | 数组或逗号字符串 |
 | keywords **或** itemName | 否 | **二者不可同时传**（非空时互斥） |
-| locale / searchLocale | 否 | 见 **`references/api.md`** |
+| locale / searchLocale | 否 | 见 本文归档的 API 章节 |
 
 ### getDefinitionsProductType
 
@@ -184,7 +186,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 | productType | 是 | 如 `LUGGAGE`（写入 path） |
 | marketplaceIds | 是 | **恰好一个** id |
 | querySellerId | 否 | 若需上游 Query **`sellerId`**（卖家专属 schema），传入；常与 `sellerId` 相同 |
-| productTypeVersion / requirements / requirementsEnforced / locale | 否 | 见 **`references/api.md`** |
+| productTypeVersion / requirements / requirementsEnforced / locale | 否 | 见 本文归档的 API 章节 |
 
 ---
 
@@ -218,7 +220,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 
 ## Important Limitations
 
-- **marketplaceIds**：**get** / **searchListingsItems** 脚本对多 id 常仅取第一个；**put** / **delete** / **getDefinitionsProductType** 多于 1 个即报错；**patch**、**restrictions**、**searchDefinitionsProductTypes** 行为见 **`references/api.md`**。
+- **marketplaceIds**：**get** / **searchListingsItems** 脚本对多 id 常仅取第一个；**put** / **delete** / **getDefinitionsProductType** 多于 1 个即报错；**patch**、**restrictions**、**searchDefinitionsProductTypes** 行为见 本文归档的 API 章节。
 - **searchListingsItems**：`pageSize` **≤ 20**；`identifiers` **≤ 20**。
 - **patch**：`patches` 至少 1 条；JSON Patch 的 **`delete`** 与 **deleteListingsItem** 接口不同；Vendor 对部分 patch 可能 **400**。
 - **put**：**LISTING_OFFER_ONLY** 对 Vendor **400**。
@@ -244,7 +246,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 
 不消耗积分。
 
-**Feedback：** 见 `references/api.md` 中 Feedback API，`skillName`：`linkfox-amazon-store-listings`。
+**Feedback：** 见 本文归档的 API 章节 中 Feedback API，`skillName`：`linkfox-amazon-store-listings`。
 
 ---
 *更多跨境 skill：[LinkFox Skills](https://skill.linkfox.com/)*
@@ -271,7 +273,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
 
 ## 通用接口：`proxy_call` 的 `spApi/developerProxy`
 
-与 `linkfox-amazon-store-report` 的 `references/api.md` 中 **Developer Proxy** 定义相同。
+与 `linkfox-amazon-store-report` 的 本文归档的 API 章节 中 **Developer Proxy** 定义相同。
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
@@ -303,7 +305,7 @@ description: 亚马逊卖家 Listing 刊登与商品类型定义管理。用于�
   - **`listings/2021-08-01/restrictions`**：`getListingsRestrictions`（**无** path 变量，固定 `.../restrictions`）；
   - **`definitions/2020-09-01/productTypes`**：`searchDefinitionsProductTypes` 与 **`getDefinitionsProductType`**（后者 path 含 **`/{productType}`** 段）。
 - 网关须允许 **`PATCH`**、**`PUT`**、**`DELETE`**（及已有 **GET**）转发。
-- 其它 **`errcode`** / **`httpStatus`** 含义与处置与 `linkfox-amazon-store-report` 的 `references/api.md` 中 **Error Codes** / **Developer Proxy 上游状态码** 表格一致（400 参数、403 令牌/权限、404 无此 SKU 等）。
+- 其它 **`errcode`** / **`httpStatus`** 含义与处置与 `linkfox-amazon-store-report` 的 本文归档的 API 章节 中 **Error Codes** / **Developer Proxy 上游状态码** 表格一致（400 参数、403 令牌/权限、404 无此 SKU 等）。
 - HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。
 - HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。
 

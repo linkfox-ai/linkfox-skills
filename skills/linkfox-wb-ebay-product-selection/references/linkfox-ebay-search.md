@@ -9,10 +9,10 @@
 ## MCP 调用
 
 - MCP Server：`LinkFox`
-- Server URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
 - 唯一工具：`proxy_call`
 - `toolName`：`ebay/search`
 - `arguments`：直接使用下述请求参数对象，不增加包装层。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入授权信息；调用参数中不得添加认证字段或凭据。
 - 禁止 HTTP fallback。失败、空结果或结果不理想时不得自动换关键词、放宽筛选、翻页或重复收费调用；同一任务内相同 `toolName + arguments` 只调用一次。
 - 先检查 MCP 层，再检查代理层；代理结果中的 text 是 JSON 字符串时只解析一次，最后检查下游业务状态。
@@ -113,6 +113,7 @@
 ```json
 {
   "toolName": "ebay/search",
+  "requestMode": "skill",
   "arguments": {
     "keyword": "iPhone 15 Pro",
     "ebayDomain": "ebay.com",
@@ -126,7 +127,7 @@
 
 ## 响应字段
 
-字段定义仅来自 `skills/linkfox-ebay-search/references/api.md` 的响应部分。
+字段定义仅来自 本文件归档的响应契约章节 的响应部分。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

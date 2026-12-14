@@ -1,10 +1,22 @@
 # Sorftime TikTok 品牌查询 API 参考
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 调用规范
 
 - 请求地址：`POST ${LINKFOX_TOOL_GATEWAY}/sorftime/tk/brandSearchFromName`，JSON Body。脚本缺省网关为 `https://tool-gateway.linkfox.com`。
 - 认证：Header `Authorization: <api_key>`；优先从 `LINKFOX_AGENT_API_KEY` 读取，回退 `LINKFOXAGENT_API_KEY`。不要添加 `Bearer` 前缀或回显 Key。
-- 请求头：`Content-Type: application/json`、`User-Agent: LinkFox-Skill/2.0`；透传 `SESSION_ID`、`MESSAGE_ID`、`MODE_ID`、`APP_NAME`，缺省为空字符串。
+- **请求头**（直接调用或编写批量脚本时，必须完整携带以下全部请求头；对应环境变量未设置时传空字符串 `""`）
+  - `REQUEST_MODE: skill`
+  - `Content-Type: application/json`
+  - `User-Agent: LinkFox-Skill/2.0`
+  - `Authorization: <api_key>`（`<api_key>` 从环境变量 `LINKFOX_AGENT_API_KEY` 或 `LINKFOXAGENT_API_KEY` 读取，未配置则按 `SKILL.md` 的 **## 解决认证和算力问题** 处理）
+  - `SESSION_ID: <env SESSION_ID>`（从环境变量 `SESSION_ID` 透传，未设置传 `""`）
+  - `MESSAGE_ID: <env MESSAGE_ID>`（从环境变量 `MESSAGE_ID` 透传，未设置传 `""`）
+  - `MODE_ID: <env MODE_ID>`（从环境变量 `MODE_ID` 透传，未设置传 `""`）
+  - `APP_NAME: <env APP_NAME>`（从环境变量 `APP_NAME` 透传，未设置传 `""`）
 - Python 3.9+，入口脚本只依赖标准库，HTTP 超时 150 秒。
 - 请求头配置不得含CR/LF，且须能由HTTP客户端编码；非法Key或透传头在缓存、落盘和网络请求前退出1，仅指出字段名，不回显值。
 - 供应商鉴权仅由服务端管理。服务端调用 `https://standardapi.sorftime.com/api/BrandSearchFromName?domain=<站点编号>`，消费者无需提供 Sorftime Key。
@@ -117,7 +129,7 @@
 ## curl 示例
 
 ```bash
-curl --request POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/sorftime/tk/brandSearchFromName" \
+curl -H 'REQUEST_MODE: skill' --request POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/sorftime/tk/brandSearchFromName" \
   --max-time 150 \
   --header "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   --header "Content-Type: application/json" \

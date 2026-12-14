@@ -35,6 +35,10 @@
 
 ---
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## BusinessStart（业务开始）
 
 | 字段 | 值 |

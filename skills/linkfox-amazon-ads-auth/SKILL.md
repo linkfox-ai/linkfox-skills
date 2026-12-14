@@ -4,6 +4,8 @@ description: 管理亚马逊广告（Amazon Ads）账号的授权连接，支持
 ---
 # Amazon Ads 授权与广告账户管理
 
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 适用范围
 
 ### 适用

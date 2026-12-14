@@ -13,6 +13,7 @@
 | 唯一工具 | `proxy_call` |
 | `toolName` | `spApi/developerProxy` |
 | `arguments` | 直接使用本 reference 对应的网关请求对象 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 
 ```json
 {
@@ -23,7 +24,8 @@
     "path": "products/pricing/v0/price",
     "method": "GET",
     "queryString": "<按本 reference 的参数规则编码；无查询参数时省略>"
-  }
+  },
+  "requestMode": "skill"
 }
 ```
 
@@ -31,7 +33,7 @@
 
 ## 来源响应字段表
 
-来源：`skills/linkfox-amazon-store-pricing/references/api.md`。仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
+本文件归档的响应契约：仅转录来源响应章节明确给出的字段或响应 JSON；未说明属性不作推断。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -111,7 +113,7 @@ description: 亚马逊商品报价与竞争定价查询。用于按 ASIN 或卖�
 
 - **getPricing / getCompetitivePricing**：`sellerId`、`region`、`marketplaceId`（或 `marketplaceIds` 取首）、`itemType`、`asins` 或 `skus`（≤20）；getPricing 另有 `itemCondition`、`offerType`；getCompetitivePricing 另有 `customerType`。
 - **getListingOffers / getItemOffers**：`sku`+path 或 **`asin`**+path；**`itemCondition` 必填**；可选 `customerType`。
-- **Item / Listing Offers Batch**：`requests` 数组，默认每项为简化对象（见 `references/api.md`）；**1～20** 条（FOEP 批量脚本为 **最多 40** 条）。
+- **Item / Listing Offers Batch**：`requests` 数组，默认每项为简化对象（见 本文归档的 API 章节）；**1～20** 条（FOEP 批量脚本为 **最多 40** 条）。
 - **getCompetitiveSummary 批量**：每项需 **`asin`**、**`marketplaceId`**、**`includedData`**（非空字符串数组）；可选 **`lowestPricedOffersInputs`**。
 - **getFeaturedOfferExpectedPriceBatch**：每项需 **`marketplaceId`**、**`sku`**、**`segment`**（对象，结构以官方为准）。
 
@@ -141,7 +143,7 @@ description: 亚马逊商品报价与竞争定价查询。用于按 ASIN 或卖�
 
 - 权限：**Product Pricing** 及相关角色；部分 2022-05-01 能力可能另有应用内配置要求，以 Amazon 为准。
 - **FOEP 批量**：`segment` 须符合官方模型；条数上限脚本按 **40** 校验（与文档「up to 40」一致）。
-- 返回结构以 Amazon schema 为准；详见 **`references/api.md`**。
+- 返回结构以 Amazon schema 为准；详见 本文归档的 API 章节。
 
 ## Amazon SP-API 接口保护与重试指引
 
@@ -163,7 +165,7 @@ description: 亚马逊商品报价与竞争定价查询。用于按 ASIN 或卖�
 
 不消耗积分。
 
-**Feedback：** 见 `references/api.md`，`skillName`：`linkfox-amazon-store-pricing`。
+**Feedback：** 见 本文归档的 API 章节，`skillName`：`linkfox-amazon-store-pricing`。
 
 ---
 *更多跨境 skill：[LinkFox Skills](https://skill.linkfox.com/)*
@@ -195,7 +197,7 @@ description: 亚马逊商品报价与竞争定价查询。用于按 ASIN 或卖�
 | path | string | 是 | 不含主机名。示例：**`products/pricing/v0/price`**、**`products/pricing/v0/items/{Asin}/offers`**、**`batches/products/pricing/v0/itemOffers`**、**`batches/products/pricing/2022-05-01/items/competitiveSummary`** 等（见各节） |
 | method | string | 是 | **`GET`** 或 **`POST`**（与上游一致） |
 | queryString | string | 视操作 | **无 `?` 前缀**。GET 定价类多 **必填**；POST 批量通常 **无** query，以 Amazon 为准 |
-| body | string | 视操作 | **POST** 时多为 **JSON 字符串**（与 `put_listings_item` 相同，见 listings `references/api.md`） |
+| body | string | 视操作 | **POST** 时多为 **JSON 字符串**（与 `put_listings_item` 相同，见 listings 本文归档的 API 章节） |
 | contentType | string | 视操作 | POST 带 `body` 时一般为 **`application/json`** |
 
 **网关响应**：`errcode`、`errmsg`、`httpStatus`、`contentType`、`body`（字符串）。先 **`errcode`**，再 **`httpStatus`**，再解析 **`body`**。

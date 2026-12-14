@@ -47,6 +47,7 @@ description: 在已同步到本地库的 Temu 类目数据中按关键词检索�
 - 检索 **toolName**：`ehunt/temu/temuCategorySearch`
 - 同步 **toolName**：`ehunt/temu/syncTemuCategory`
 - **arguments**：检索直接使用下表参数对象；同步无业务参数，必须传 `{}`。不得增加 `body`、`data`、`params` 或凭证字段。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入 Authorization；配置和 `arguments` 不得加入 headers、API Key、token、JWT 或手机号。
 - 先检查 MCP/schema/`isError`，再读取代理内容；text JSON 只解析一次，最后检查下游 `errcode`、`code`、`errmsg`、`msg`。
 - MCP 缺失或失败时停止，不得 HTTP fallback；每一步相同 `toolName + arguments` 不得重复调用，失败、空结果或返回不理想时不得自动重试。
@@ -100,6 +101,7 @@ description: 在已同步到本地库的 Temu 类目数据中按关键词检索�
 ```json
 {
   "toolName": "ehunt/temu/syncTemuCategory",
+  "requestMode": "skill",
   "arguments": {}
 }
 ```
@@ -109,6 +111,7 @@ description: 在已同步到本地库的 Temu 类目数据中按关键词检索�
 ```json
 {
   "toolName": "ehunt/temu/temuCategorySearch",
+  "requestMode": "skill",
   "arguments": {
     "keyword": "kitchen",
     "page": 1,

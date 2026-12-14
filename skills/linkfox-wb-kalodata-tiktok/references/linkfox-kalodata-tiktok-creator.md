@@ -5,9 +5,9 @@
 ## MCP 调用规范
 
 - MCP Server：`LinkFox`
-- MCP URL：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
 - MCP 工具：`proxy_call`
 - 精确 `toolName`：榜单为 `kalodata/creator/rank`，详情为 `kalodata/creator/detail`
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - `arguments` 直接传原业务请求体，不增加 `headers`、`Authorization`、token 或其他认证字段；WorkBuddy 自动完成授权。
 - 每次调用都可能产生积分消耗。默认不自动重试、不自动翻页、不因空结果改参数重复调用。
 ## 请求参数
@@ -109,6 +109,7 @@
 ```json
 {
   "toolName": "kalodata/creator/rank",
+  "requestMode": "skill",
   "arguments": {"region":"US","dateRange":"last7Day","currency":"USD","pageSize":10,"pageNumber":1,"sortField":{}}
 }
 ```
@@ -118,6 +119,7 @@
 ```json
 {
   "toolName": "kalodata/creator/detail",
+  "requestMode": "skill",
   "arguments": {"creatorId":"7153432386608251946","region":"US","dateRange":"last7Day","currency":"USD"}
 }
 ```
@@ -127,7 +129,7 @@
 - 榜单按市场/时间浏览，不是昵称、handle 或关键词搜索；没有 `total` 时按 `data.length` 判断分页，最多第 5 页。
 - `creator_followers`、`content_views` 是字符串，比较前解析；所有销量使用 `sales_volumn`。空联系方式表示未提供，不应编造或输出空的联系方式组。
 - 501 若指向 Kalodata HTTP 554 上游错误，向用户说明后停止；只有用户明确同意时才可同参重试。页码越界或 `creatorId` 缺失/无效按 `errmsg` 修正。
-- 401/402 读取 `references/onboarding.md`，并先区分 MCP 层与下游业务层；不支持的 sortField 回退默认 revenue 排序，不试探其他字段。数据可能 T+1，金额标明币种/地区/时间窗。
+- 401/402 读取 `onboarding.md`，并先区分 MCP 层与下游业务层；不支持的 sortField 回退默认 revenue 排序，不试探其他字段。数据可能 T+1，金额标明币种/地区/时间窗。
 -
 
 ## Feedback API

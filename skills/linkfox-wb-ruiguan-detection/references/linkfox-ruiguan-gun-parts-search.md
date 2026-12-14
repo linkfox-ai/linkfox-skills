@@ -7,6 +7,10 @@ description: 基于睿观的产品图片政策合规检测，通过视觉相似�
 
 This skill guides you on how to use the Ruiguan policy compliance detection tool to identify potential policy violations in product images. It performs image-based similarity search against a known database of prohibited products.
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## Core Concepts
 
 Ruiguan Policy Compliance Image Detection is an image-based compliance screening service. Given a product image URL, it searches for visually similar products in a database of known policy-violating items. The tool returns matching violations ranked by visual similarity.
@@ -45,11 +49,13 @@ Ruiguan Policy Compliance Image Detection is an image-based compliance screening
 | 唯一工具 | `proxy_call` |
 | `toolName` | `ruiguan/gunPartsSearch` |
 | `arguments` | 直接使用本 reference 的请求参数对象；不得包裹 `body`、`params`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-ruiguan-gun-parts-search/references/api.md`；仅按该来源的响应字段契约核对 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应字段章节；仅按该响应字段契约核对 |
 
 ```json
 {
   "toolName": "ruiguan/gunPartsSearch",
+  "requestMode": "skill",
   "arguments": {
     "imageUrl": "https://example.com/product-image.jpg"
   }
@@ -61,16 +67,20 @@ Ruiguan Policy Compliance Image Detection is an image-based compliance screening
 - 同一任务内相同 `toolName + arguments` 不重复调用；收费调用失败、空结果或结果不理想时不自动重试。
 - 先检查 MCP/schema/`isError`，再读取 text/structured content；text JSON 只解析一次，随后检查下游 `errcode`/`errorCode`/`code`/`errmsg`/`msg`，最后读取业务字段。
 
+## 使用成本
+
+图片检测 36 算力/次。 以实际返回的费用为准。累计检测将超过 5 次时，先说明已有消耗与预计新增消耗并确认用户意图。已有明确覆盖次数和费用的授权时沿用。上传如需计费，按实际返回区分。
+
 ## 解决认证和积分问题
 
-- MCP 缺失、MCP 连接 401、下游 401/402/403 或积分不足按 `references/onboarding.md` 分层处理。
+- MCP 缺失、MCP 连接 401、下游 401/402/403 或积分不足按 [认证与积分说明](onboarding.md) 分层处理。
 - 不要求用户填写 Authorization 或 API Key；不自动选套餐、下单、支付或轮询。
 ## Local Image Upload
 
 本接口需要公开图片 URL。本地图片采用两阶段流程：
 
 1. 运行 `python scripts/upload_image.py inspect <local_image_path>`，只在本地检查格式并得到 `contentType` 和 `fileExtension`。
-2. 调用 `proxy_call`：`{"toolName":"oss/file/presignedPut","arguments":{"contentType":"<MIME>","fileExtension":"<扩展名>"}}`。
+2. 调用 `proxy_call`：`{"toolName":"oss/file/presignedPut","requestMode": "skill","arguments":{"contentType":"<MIME>","fileExtension":"<扩展名>"}}`。
 3. 从响应读取 `url` 后，运行 `python scripts/upload_image.py put '<presigned_url>' <local_image_path>`。脚本只向该预签名 URL 上传，不访问工具网关、不读取凭证。
 4. 使用脚本输出的去查询参数公开 URL 作为图片参数。原流程约 24 小时有效，过期后需重新获取预签名 URL；不得复用失败或过期 URL。
 ## Usage Examples
@@ -143,7 +153,7 @@ Auto-detect and report feedback via the Feedback API when any of the following a
 3. The user expresses dissatisfaction or praise about this skill
 4. Anything you believe could be improved
 
-Call the feedback API as specified in `references/api.md`. Do not interrupt the user's flow.
+Call the feedback API as specified in the Feedback API section below. Do not interrupt the user's flow.
 ---
 *For more high-quality, professional cross-border e-commerce skills, set [LinkFox Skills](https://skill.linkfox.com/).*
 
@@ -211,6 +221,7 @@ POST Body（JSON）：
 ```json
 {
   "toolName": "ruiguan/gunPartsSearch",
+  "requestMode": "skill",
   "arguments": {
     "imageUrl": "https://example.com/product-image.jpg"
   }

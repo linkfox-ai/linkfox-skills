@@ -6,10 +6,11 @@
 
 ## MCP 调用与请求参数
 
-- 响应字段来源：`skills/linkfox-mpstats-ozon-product-trend/references/api.md`。仅从该文件核对并恢复响应字段。
+- 响应字段来源：本文件下方的响应字段章节。仅从该章节核对响应字段。
 - MCP server：`LinkFox`
 - 唯一工具：`proxy_call`
 - `toolName`：`mpstats/ozon/productTrend`
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - `arguments`：直接使用本 reference 请求参数对象，不包裹 `body`、`params` 或 `data`。
 - WorkBuddy 自动注入 Authorization；禁止传入 headers、Key、token、JWT、手机号或其他凭证。
 - 先检查 MCP schema 与 `isError`；代理成功后读取 text/structured content，text 为 JSON 字符串时只解析一次，再检查下游业务代码与消息。
@@ -18,6 +19,7 @@
 ```json
 {
   "toolName": "mpstats/ozon/productTrend",
+  "requestMode": "skill",
   "arguments": {
     "productId": "123456789",
     "startDate": "2026-08-01",

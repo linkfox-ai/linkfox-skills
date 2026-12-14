@@ -21,6 +21,7 @@ SLUG = "linkfox-sellersprite-market-research"
 def _call_market_api(api_path, params):
     """保留 HTTP 状态，避免 JSON 错误体被误作正常市场结果。"""
     headers = {
+        "REQUEST_MODE": "skill",
         "Authorization": call_api.get_api_key(),
         "Content-Type": "application/json",
         "User-Agent": "LinkFox-Skill/2.0",

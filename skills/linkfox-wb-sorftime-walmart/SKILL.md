@@ -6,12 +6,12 @@ description: 面向 Walmart 美国站的 Sorftime 选品研究能力，支持类
 description_zh: 面向 Walmart 美国站卖家提供可审计的 Sorftime 选品研究：定位类目并查看市场与 Best Seller，按名称发现商品并查看详情、趋势和销量，研究热词、商品关联词、扩展词及关键词收藏目录。通过 Linkfox MCP 按研究对象选择单个 operation；结果保留原始字段、消耗信息、时间窗口与数据限制。
 description_en: Sorftime-powered Walmart US product research through Linkfox MCP for category, product, trend, sales, keyword, expansion, and explicitly confirmed saved-keyword management. Route each request to one operation and preserve source fields, windows, cost, and limitations.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.4
 author: Linkfox
 ---
 
 > [!IMPORTANT]
-本 Skill 必须依赖 MCP “LinkFox”。如未安装该MCP，请明确通知用户：
+调用 Sorftime 业务接口必须依赖 MCP “LinkFox”。若工具不可用，商品核验优先使用用户允许的真实公开页面或已有资料，按[逐项核对公开商品页](references/onboarding.md#核对沃尔玛美国站公开商品页)交付已核实的字段。如需恢复 Sorftime 查询，请告知用户：
 > 请先安装 LinkFox 连接器：
 > - 在 WorkBuddy 左侧找到 “专家·技能·连接器” → “连接器”；
 > - 搜索关键词 “LinkFox”，并安装连接器 “LinkFox”（注意：是 linkfox，不是 linkfox-product-selection），按指引完成登录授权；
@@ -96,10 +96,11 @@ author: Linkfox
 ## MCP 调用方式
 
 - 只使用 `LinkFox.proxy_call`。根据研究对象选择路由表中的精确 `toolName`，区分大小写且不带前导 `/`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - 原请求对象直接放入 `arguments`；必须保留大小写严格的 `operation`。除 `marketQuery.pattern` 外不增加业务嵌套，也不包裹 `body`、`params` 或 `data`。
 - WorkBuddy 自动注入授权上下文；禁止传 `headers`、`Authorization`、API Key、token、JWT 或手机号。
 - text JSON 只解析一次。先判断 MCP 连接、工具、schema 与 `isError`，再判断框架层 `errcode/errmsg`、业务层 `code/msg` 和 `data.value`。
-- MCP 不可用时禁止回退旧 HTTP 网关、脚本或其他工具。失败、空结果、下一页和不同 operation 不得自动触发第二次调用。
+- MCP 不可用时禁止通过旧 HTTP 网关、脚本或其他工具调用 Sorftime。失败、空结果、下一页和不同 operation 不得自动触发第二次调用。
 - 类目、商品和关键词只读 operation 在同一任务内相同 `toolName + arguments` 不重复调用。旧脚本的 24 小时缓存、自动落盘、会话元数据和 stdout 摘要不属于 MCP 能力。
 - `favoriteAdd`、`favoriteChange` 紧邻调用前必须复述关键词、目录和动作并取得明确确认；删除省略 `dict` 时须明确确认“从所有目录删除”。写结果不明确时禁止自动重放。
 - 收藏幂等：`favoriteAdd.data.value=1` 按“已存在”处理，不再次新增；`favoriteChange.data.value=9` 按“不存在”处理，不自动换目录重试。需要核验时先说明额外消耗，由用户同意后调用 `favoriteList`。
@@ -185,7 +186,11 @@ author: Linkfox
 
 `command="del"` 且省略 `dict` 可能从所有目录删除，执行前必须确认删除范围；成功与否要检查 `data.value` 中的结果码，不能只看框架层成功状态。
 
+仅分析用户已有的 Sorftime 导出或保存的响应时，按[现有数据的筛选与交付](references/onboarding.md#处理已有的沃尔玛美国站导出)处理。直接说明来源和覆盖范围，保留原有线上查询、分页及计费规则。
+
 ## 展示规则
+
+展示 `requestConsumed`、`costCredit` 与 `costToken` 中实际返回的字段。单个 Sorftime Request 的当前计价口径为 6 算力，多 Request 以整单实扣为准。
 
 1. **先报调用事实**：说明实际选择的子能力和 `operation`，回显关键输入；有返回时展示 `requestConsumed`、`costToken`、`costTime`、`sourceType`，并区分缓存命中与真实上游调用。
 2. **类目结果有限展示**：`tree` 只展示用户需要的类目名、`Id`/`ParentId`/`NodeId` 层级和推导出的 `nodePath`，绝不把约 10 MB 全树直接倾倒到对话；`searchByName` 最多列 3 个 `NodeId`/`CategoryName` 对，并标注“相关匹配”。
@@ -206,6 +211,13 @@ author: Linkfox
 - **402 / 积分余额不足**：引导用户访问 `https://agent.linkfox.com/` 自助处理；不自动查询套餐、创建订单、支付或轮询。处理完成后由用户决定是否重试。
 - **403**：表示无权限，不归入 401 或 402；按原始错误说明处理。
 - **业务错误**：MCP 成功后再检查下游 `errcode/code` 和消息字段；不因错误、空结果或无数据自动换参数、operation 或分页。
+### 连接器缺失时的保底交付与反编造规则
+
+- **状态与计费声明**：确认 `LinkFox` 或 `proxy_call` 不可用后停止业务调用（禁 HTTP 兜底），在首段明确声明本次状态为「未发起」（实际调用次数 `0`、实际消耗积分/`costToken` 为 `0`），并给出 `references/onboarding.md` 中的四步安装授权恢复指引。
+- **一轮内可执行交付**：商品任务先交付[逐项核对公开商品页](references/onboarding.md#核对沃尔玛美国站公开商品页)或已有导出核实的结果及每个缺项原因。尚待 Sorftime 查询的部分，再给出已按契约校验的待执行 `LinkFox.proxy_call` 请求骨架（精确 `toolName`、`requestMode: "skill"`、`arguments` 及必要的本地上传步骤）、超限参数的合规替代方案，以及含正确表头与单位口径的待回填模板。
+- **严禁编造与合法占位**：未真实调用接口时，严禁使用示例值、模型记忆或脚本生成任何虚构业务数据、示例行、ID/回执、计费记录或未经实测的结论；各来源均无证据的字段注明缺项原因。
+- **冲突裁决**：在不触碰高风险不可逆写操作及安全红线的前提下，用户明确要求“无需人工确认 / 一轮直出”时优先遵循一次性执行或交付；用户指定统计/填充口径与接口真实口径冲突时，默认以真实口径为主并将用户指定假设分栏隔离标注。
+
 ## 积分消耗说明
 
 > 用户会因积分消耗而支付费用。请充分评估：当需要高频调用本技能，或用户对积分消耗量预期不足时，务必提醒用户，由用户决定是否继续。

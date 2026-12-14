@@ -8,6 +8,8 @@
 | 列已授权店铺 | `LinkFox` | `proxy_call` | `shopee/authorizedStores` | `{}` |
 | 查询授权状态 | `LinkFox` | `proxy_call` | `shopee/storeTokens` | 本节请求参数对象 |
 
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 `toolName` 必须精确匹配并区分大小写。WorkBuddy 自动注入 Authorization；禁止在 MCP 配置或 `arguments` 中传 `headers`、API Key、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，禁止 HTTP fallback。相同 `toolName + arguments` 不重复调用；失败、空结果或不理想时不自动重试。返回 text 为 JSON 字符串时只解析一次，并依次处理 MCP、代理和下游业务错误。
 
 ## 请求参数与响应字段
@@ -21,7 +23,7 @@
 | `appType` | string | 否 | `erp` | `erp` / `ad` |
 
 ```json
-{"toolName":"shopee/authorizeUrl","arguments":{"shopName":"Example Shop","region":"cn","appType":"erp"}}
+{"toolName":"shopee/authorizeUrl","requestMode": "skill","arguments":{"shopName":"Example Shop","region":"cn","appType":"erp"}}
 ```
 
 | 响应字段路径 | 类型 | 说明 |
@@ -32,7 +34,7 @@
 ### `shopee/authorizedStores`
 
 ```json
-{"toolName":"shopee/authorizedStores","arguments":{}}
+{"toolName":"shopee/authorizedStores","requestMode": "skill","arguments":{}}
 ```
 
 | 响应字段路径 | 类型 | 说明 |
@@ -57,7 +59,7 @@
 | `appType` | string | 否 | `erp` | `erp` / `ad` |
 
 ```json
-{"toolName":"shopee/storeTokens","arguments":{"shopId":"67890","appType":"ad"}}
+{"toolName":"shopee/storeTokens","requestMode": "skill","arguments":{"shopId":"67890","appType":"ad"}}
 ```
 
 | 响应字段路径 | 类型 | 说明 |
@@ -70,7 +72,7 @@
 | `expireIn` | number | access token 剩余有效秒数，通常 14400 |
 | `status` | string | 授权状态 |
 
-响应字段来源：`skills/linkfox-shopee-store-auth/references/api.md`。上表覆盖来源三个公开接口示例的全部顶层、父数组及嵌套字段；没有补猜来源未给出的可空性或约束。
+响应字段本文件归档的响应契约：上表覆盖来源三个公开接口示例的全部顶层、父数组及嵌套字段；没有补猜来源未给出的可空性或约束。
 
 ## 授权业务规则
 
@@ -96,3 +98,7 @@
 ## Feedback API
 
 Feedback API 与工具网关分离，不迁移为 `proxy_call`。仅在功能与描述不符、结果偏离意图、用户表达反馈或发现改进点时，按原 Feedback 契约向 `https://skill-api.linkfox.com/api/v1/public/feedback` 报告，不中断当前流程。
+
+## 授权响应兼容
+
+授权接口需验证外层代理状态与独立业务结果。成功兼容 `errcode` 未提供、null、空白、2xx 的整数或数字字符串，以及旧版的数字 `0` 或字符串 `"0"`。布尔值 `false` 不表示成功。浏览器 OAuth 回调使用 `shopee/oauth/tokenCallback`，由 WorkBuddy 授权流程完成，勿以业务请求手动触发或传授权码。

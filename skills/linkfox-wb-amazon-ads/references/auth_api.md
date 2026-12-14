@@ -1,6 +1,6 @@
 # Amazon Ads 授权 API
 
-来源响应契约：`skills/linkfox-amazon-ads-auth/references/api.md`，由以下五个精确 endpoint 与原调用脚本确认。
+本文件归档 Amazon Ads 授权接口的响应契约，对应下列精确 endpoint。
 
 ## MCP 调用
 
@@ -8,6 +8,7 @@
 - 唯一工具：`proxy_call`
 - WorkBuddy 自动注入 Authorization；禁止传 `headers`、API Key、token、JWT 或手机号。
 - `arguments` 直接使用各操作的请求对象；无参数也传 `{}`。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - 禁止 HTTP fallback。同一任务内相同 `toolName + arguments` 不重复调用；失败或空结果不自动重试。
 - 先检查 MCP/代理错误；代理成功后，text JSON 只解析一次，再检查下游 `errcode` / `errmsg`。
 
@@ -25,7 +26,7 @@
 | `accountName` | string | 是 | 非空账户显示名 |
 
 ```json
-{"toolName":"amazonAds/authorizeUrl","arguments":{"region":"NA","accountName":"我的美国广告账号"}}
+{"toolName":"amazonAds/authorizeUrl","requestMode": "skill","arguments":{"region":"NA","accountName":"我的美国广告账号"}}
 ```
 
 | 响应字段路径 | 类型 | 说明 |
@@ -131,3 +132,27 @@ OAuth 回调由系统内部处理，不是公开接口。
 ## Feedback API
 
 Feedback 使用独立的 `POST https://skill-api.linkfox.com/api/v1/public/feedback`，不通过 `proxy_call`；仅在用户明确要求时调用。
+
+## 解除广告连接
+
+只在用户确认具体广告连接及解绑影响后调用 `amazonAds/cancelAuthorization`。目标是当前 WorkBuddy 授权所代表的成员的整份本地连接。已发出的请求和仍在进行的 OAuth 回调不受影响，后者可能恢复绑定。失去回执时先回查授权记录，避免重复解绑或自动重新授权。
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| authRecordId | string | 是 | 授权记录ID的正整数文本，匹配^[1-9][0-9]{0,18}$，数值不超过9223372036854775807；解绑整份授权连接。 |
+
+```json
+{"toolName":"amazonAds/cancelAuthorization","requestMode":"skill","arguments":{"authRecordId":"1234567890123456789"}}
+```
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| success | boolean | 本地解绑业务结果；只有 true 才表示已解除或原本不存在。 |
+| authRecordId | integer（Long） | 本次解绑的授权记录 ID。 |
+| removedBindings | integer | 移除绑定数；未绑定或重复解绑为 0，成功示例为 1。 |
+| affectedProfileIds | array<integer（Long）> | 被移除连接覆盖的 profile 列表；未绑定或重复解绑为空数组。其他授权仍可能提供相同 profile 访问。 |
+| localAuthorizationRevoked | boolean | 固定 false；保留 token 与 profile 快照。 |
+| amazonRevoked | boolean | 固定 false；未撤销 Amazon 官方授权。 |
+| message | string | 结果说明，例如“已解除当前用户的指定广告授权绑定；token 与其他用户绑定保留，未撤销 Amazon 授权”。 |
+
+业务成功以 `success=true` 为准。未绑定或重复解绑返回 `removedBindings=0` 和空数组；同一 profile 可能通过其他授权继续可用。需要在 Amazon 侧撤销时，由原授权人在 Amazon Ads 中移除第三方应用。

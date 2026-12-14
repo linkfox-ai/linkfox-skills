@@ -7,6 +7,10 @@ description: 提供亚马逊类目节点的市场统计看板，快速评估头�
 
 本业务能力通过卖家精灵按亚马逊类目节点输出市场统计看板，帮助快速判断某类目的市场质量与竞争格局；完整参数与响应字段见本文后部的 API 参考章节。
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## 能力边界
 
 ### ✅ 能力范围
@@ -34,10 +38,12 @@ description: 提供亚马逊类目节点的市场统计看板，快速评估头�
 - 唯一工具：`proxy_call`
 - 精确 `toolName`：`sellersprite/market/statistics`（区分大小写）
 - `arguments` 直接使用本 reference 请求参数对象，不额外包裹 `body`、`params` 或 `data`，不传 headers、API Key、token、JWT 或手机号。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ```json
 {
   "toolName": "sellersprite/market/statistics",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "US",
     "nodeIdPath": "172282:281407",
@@ -96,6 +102,7 @@ MCP/`proxy_call` 缺失、MCP 401、下游 401、下游 402 与 403 按 `onboard
 ```json
 {
   "toolName": "sellersprite/market/statistics",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "US",
     "nodeIdPath": "172282:281407",

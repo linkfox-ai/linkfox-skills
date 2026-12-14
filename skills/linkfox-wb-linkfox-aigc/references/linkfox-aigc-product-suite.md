@@ -1,6 +1,6 @@
 # LinkFox 商品营销套图
 
-子能力标识 `linkfox-aigc-product-suite`。创建 endpoint 为 `/aigc/productMarketMaterial`，精确 `toolName` 为 `aigc/productMarketMaterial`；查询 endpoint 为 `/aigc/taskQuery`，精确 `toolName` 为 `aigc/taskQuery`。素材辅助 endpoint `/aigc/uploadByBase64`，精确 `toolName` 为 `aigc/uploadByBase64`。
+子能力标识 `linkfox-aigc-product-suite`。创建 endpoint 为 `/aigc/productMarketMaterial`，精确 `toolName` 为 `aigc/productMarketMaterial`；查询 endpoint 为 `/aigc/taskQuery`，精确 `toolName` 为 `aigc/taskQuery`。外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。素材辅助 endpoint `/aigc/uploadByBase64`，精确 `toolName` 为 `aigc/uploadByBase64`。
 
 调用前读取 [material-common.md](material-common.md) 的原生请求外层、响应、模型显示名称及状态机；素材按 [aigc-upload.md](aigc-upload.md) 上传。通过 `LinkFox.proxy_call` 调用，业务字段放在 `arguments.params`，外层字段为 `requestId`、`chatId`、`messageId`、`title`、`params`。不增加其他包装、不传凭证。
 
@@ -56,3 +56,5 @@
 结果 `type` 可见 `A+`、`APlusPro`、`APlusHasPhone`、`sellPoint`、`scene`、`closeUp`、`closeUpWhite`、`whiteBg`，分别为普通A+、高级A+、手机版A+、卖点、场景、特写、白底特写及白底。按实际返回分类，不读取未透出的 `extendField`。
 
 认证、权限、积分及业务错误按 [onboarding.md](onboarding.md) 分层处理；失败不自动重建或换模型。成功返回的URL可直接交付，下载失败只补下载。
+
+按当前入口对应的 [模型计费配置](billing-reference.md#product-suite) 估算，实际费用以终态响应为准。

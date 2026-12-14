@@ -6,7 +6,7 @@ description: 沃尔玛商品搜索、筛选和单品深度调研能力，用于�
 description_zh: 面向沃尔玛市场的商品选品与竞品调研能力：按关键词或类目检索当前商品列表，比较价格、评分、卖家、库存与配送信息，并按指定 Item ID 深查商品属性、Listing 质量、销量估算、历史价格和销量走势。当用户要做沃尔玛选品、竞品发现、价格对比、单品机会判断或趋势核查时触发；完整参数、响应字段与错误处理见 references/。
 description_en: Walmart product selection and competitor-research capability for discovering and evaluating current listings, comparing price, ratings, sellers, stock and shipping, and deep-diving into a specified Item ID for product attributes, listing quality, estimated sales, historical prices and sales trends. Use it for Walmart product research, competitor discovery, price comparison, opportunity evaluation, or trend checks; full parameters, response fields, and error handling are in references/.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.2
 author: Linkfox
 ---
 
@@ -74,8 +74,11 @@ author: Linkfox
 
 ## MCP 调用方式
 
-- **MCP server**：`LinkFox`，类型 `streamableHttp`，URL 为 `https://mcp-tool-gateway.linkfox.com/mcp/any-tool`。
-- **唯一工具**：`proxy_call`。调用结构固定为 `{"toolName":"<精确 endpoint>","arguments":{...}}`；`arguments` 直接使用对应 reference 的请求参数对象，不额外包裹 `body`、`params`、`data` 或第二层 `arguments`。
+业务调用使用 `LinkFox.proxy_call`。
+
+- **MCP server**：`LinkFox`，类型 `streamableHttp`。
+- **唯一工具**：`proxy_call`。调用结构固定为 `{"toolName":"<精确 endpoint>","requestMode": "skill","arguments":{...}}`；`arguments` 直接使用对应 reference 的请求参数对象，不额外包裹 `body`、`params`、`data` 或第二层 `arguments`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **自动授权**：Authorization 由 WorkBuddy 自动注入。MCP 配置、文档和 `arguments` 均不得加入 `headers`、API Key、token、JWT、手机号或其他凭证。
 - **禁止直连**：不得使用 curl、`urllib`、`requests`、`httpx` 或其他方式访问工具网关；MCP 或 `proxy_call` 缺失时停止，不得静默回退 HTTP。
 - **返回解析**：先检查 MCP 连接、schema、`isError` 和代理层状态；代理成功后读取 text/structured content。text 为 JSON 字符串时只解析一次，再检查下游 `errorCode`、`errcode`、`code`、`errmsg` 或 `msg`。
@@ -91,7 +94,7 @@ author: Linkfox
 **1. 关键词搜索并按畅销排序**
 
 ```json
-{"toolName":"walmart/search","arguments":{"keyword":"wireless earbuds","sort":"best_seller","page":1}}
+{"toolName":"walmart/search","requestMode": "skill","arguments":{"keyword":"wireless earbuds","sort":"best_seller","page":1}}
 ```
 
 从 `products[]` 读取 `title`、`price`、`currency`、`rating`、`reviews`、`sellerName`、`usItemId`、`productPageUrl`、`outOfStock` 和 `sponsored`；同时展示 `total` 与 `costToken`。`best_seller` 是当前结果排序，不能当作历史销量证明。
@@ -99,7 +102,7 @@ author: Linkfox
 **2. 价格带和分页筛选**
 
 ```json
-{"toolName":"walmart/search","arguments":{"keyword":"laptop stand","minPrice":10,"maxPrice":50,"sort":"price_low","page":1}}
+{"toolName":"walmart/search","requestMode": "skill","arguments":{"keyword":"laptop stand","minPrice":10,"maxPrice":50,"sort":"price_low","page":1}}
 ```
 
 用 `wasPrice` 判断是否存在划线价，用 `shippingPrice`、`freeShipping` 和 `twoDayShipping` 补充到手条件；结果较多时依据 `total` 建议用户继续指定 `page`，页码范围为 1–100。
@@ -107,7 +110,7 @@ author: Linkfox
 **3. 类目或门店场景**
 
 ```json
-{"toolName":"walmart/search","arguments":{"categoryId":"976759_976787","page":2,"device":"desktop","nextDayEnabled":true}}
+{"toolName":"walmart/search","requestMode": "skill","arguments":{"categoryId":"976759_976787","page":2,"device":"desktop","nextDayEnabled":true}}
 ```
 
 `keyword` 和 `categoryId` 至少一个必填；需要店铺限定时增加 `storeId`，需要特定展示端时使用 `desktop`、`tablet` 或 `mobile`。facet 使用 `key:value||key:value` 格式，具体字段不要凭空扩展。
@@ -117,7 +120,7 @@ author: Linkfox
 **4. 查询单个 Item ID 的详情和历史**
 
 ```json
-{"toolName":"wallysmarter/productDetail","arguments":{"productId":5177343351,"includeStats":true}}
+{"toolName":"wallysmarter/productDetail","requestMode": "skill","arguments":{"productId":5177343351,"includeStats":true}}
 ```
 
 读取 `products[0]` 的 `title`、`price`、`wasPrice`、`brand`、`rating`、`reviews`、`salesEstimate`、`revenue`、`sellerName`、`fulfillmentType`、`listingScore`、`contentScore`、`outOfStock` 和 `stats`。`stats.price`/`stats.sales` 是 UTC 日期升序序列，应分别概括价格和销量变化，并注明是估算/历史数据；历史数据是否存在取决于跟踪覆盖。
@@ -125,7 +128,7 @@ author: Linkfox
 **5. 只看当前属性**
 
 ```json
-{"toolName":"wallysmarter/productDetail","arguments":{"productId":5169493923,"includeStats":false}}
+{"toolName":"wallysmarter/productDetail","requestMode": "skill","arguments":{"productId":5169493923,"includeStats":false}}
 ```
 
 此模式适合只核验当前商品属性、卖家、配送和 Listing 分。响应中的 `stats` 应按 `null` 或不可用字段展示，不要据此推断趋势；详情一次只能查一个数值 Item ID。
@@ -137,7 +140,7 @@ author: Linkfox
 先用列表请求筛出候选，再从结果的数值 `usItemId` 或 Walmart 商品 URL `/ip/<数字>` 取得详情请求的 `productId`：
 
 ```json
-{"toolName":"walmart/search","arguments":{"keyword":"water bottle","minPrice":15,"maxPrice":40,"sort":"best_match","page":1}}
+{"toolName":"walmart/search","requestMode": "skill","arguments":{"keyword":"water bottle","minPrice":15,"maxPrice":40,"sort":"best_match","page":1}}
 ```
 
 随后对用户选定的单个候选调用示例 4 或 5，并把列表当前字段与详情字段分列展示。不要把搜索结果中的字母数字 `productId` 误当成详情所需的数值 Item ID；每增加一个详情候选都可能增加调用和积分消耗。
@@ -165,6 +168,13 @@ author: Linkfox
 - 代理成功但下游 JSON 为 401：按自动授权或下游业务认证失败处理，不得把 Key、token、JWT、手机号或 `headers` 放入 `arguments`。
 - 下游 JSON 为 402 或积分不足：引导用户访问 `https://agent.linkfox.com/`，不得自动选套餐、下单、支付、轮询或重试收费调用。
 - 403 和其他错误：按业务 reference 原文处理，不得错误归类为 401/402。
+
+### 连接器缺失时的保底交付与反编造规则
+
+- **状态与计费声明**：确认 `LinkFox` 或 `proxy_call` 不可用后停止业务调用（禁 HTTP 兜底），在首段明确声明本次状态为「未发起」（实际调用次数 `0`、实际消耗积分/`costToken` 为 `0`），并给出 `references/onboarding.md` 中的四步安装授权恢复指引。
+- **一轮内可执行交付**：不来回追问确认；在本轮一次性交付已按契约校验的待执行 `LinkFox.proxy_call` 请求骨架（精确 `toolName`、`requestMode: "skill"`、`arguments` 及必要的本地上传步骤）、超限参数的合规替代方案，以及含正确表头与单位口径的待回填模板。
+- **严禁编造与合法占位**：未真实调用接口时，严禁使用示例值、模型记忆或脚本生成任何虚构业务数据、示例行、ID/回执、计费记录或未经实测的结论；缺失数据格统一填 `N/A` 或 `未核验（LinkFox 连接器未接入）`。
+- **冲突裁决**：在不触碰高风险不可逆写操作及安全红线的前提下，用户明确要求“无需人工确认 / 一轮直出”时优先遵循一次性执行或交付；用户指定统计/填充口径与接口真实口径冲突时，默认以真实口径为主并将用户指定假设分栏隔离标注。
 
 ## 积分消耗说明
 

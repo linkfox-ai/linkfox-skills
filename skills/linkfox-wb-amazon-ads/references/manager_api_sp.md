@@ -1,13 +1,15 @@
 # Sponsored Products v3 实体管理
 
-来源：`skills/linkfox-amazon-ads-manager/references/api/sp.md`。来源列出的旧脚本过滤、自动分页、本地 ASIN/SKU 过滤及合成输出不属于 `developerProxy`。
+本文件归档该接口的响应字段与参数契约。来源列出的旧脚本过滤、自动分页、本地 ASIN/SKU 过滤及合成输出不属于 `developerProxy`。
 
 ## MCP 调用
 
 统一使用 `LinkFox.proxy_call`，精确 `toolName=amazonAds/developerProxy`。`arguments` 直接传 `region`、`profileId`、`path`、`method`、可选 `body` / `contentType`。WorkBuddy 自动授权；禁止 headers、token 和 HTTP fallback。写操作先确认，同参数不重复调用。
 
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ```json
-{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"sp/campaigns/list","method":"POST","body":"{}","contentType":"application/vnd.spCampaign.v3+json"}}
+{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"sp/campaigns/list","method":"POST","body":"{}","contentType":"application/vnd.spCampaign.v3+json"},"requestMode": "skill"}
 ```
 
 ## 资源路径

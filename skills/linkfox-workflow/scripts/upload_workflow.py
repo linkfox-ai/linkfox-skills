@@ -191,6 +191,7 @@ def _linkfox_headers(
     source_key: str | None = None,
 ) -> dict[str, str]:
     headers = {
+        "REQUEST_MODE": "skill",
         "Authorization": linkfox_api_key,
         "User-Agent": "LinkFox-Workflow-Agent/1.0",
     }

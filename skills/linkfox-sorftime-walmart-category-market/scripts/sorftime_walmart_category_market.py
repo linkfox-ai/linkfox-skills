@@ -167,11 +167,22 @@ def _load_cache(path):
 
 
 def _save_cache(path, payload):
+    created = False
     try:
-        with open(path, "w", encoding="utf-8") as stream:
+        temporary = os.path.join(os.path.dirname(os.fspath(path)), f".{os.urandom(12).hex()}.tmp")
+        with open(temporary, "x", encoding="utf-8") as stream:
+            created = True
             json.dump(payload, stream, ensure_ascii=False, indent=2)
+        os.replace(temporary, path)
+        created = False
     except OSError:
         pass
+    finally:
+        if created:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
 
 
 def summarize(result):

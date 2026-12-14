@@ -5,6 +5,8 @@ description: 读写智能表格（LinkFox 在线多维表格/数据表）的全�
 
 # 智能表格（LinkFox 在线多维表格）
 
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 一条统一入口，27 个操作。**先在下面的功能索引里找到操作，再读它对应的 `references/*.md`**；参数、出参、坑点都在那里。
 
 ```bash
@@ -71,7 +73,7 @@ python scripts/create_app.py create --template amazon-search --name 我的选品
 
 # 3. 本地启动（pnpm dev，Node server；未登录走 SSO）
 python scripts/create_app.py dev --dir ./linkfox-apps/amazon-search-aplXxx
-#    浏览器打开 http://localhost:3000，用 LinkFox 账号登录后看效果；改代码也在这里改
+#    等 Next.js 就绪后，打开启动日志中的 localhost 地址，用 LinkFox 账号登录预览
 
 # 4. 用户明确要发布到线上后，再发布（复用同一个 sessionId）
 python scripts/create_app.py publish --dir ./linkfox-apps/amazon-search-aplXxx
@@ -81,6 +83,8 @@ python scripts/create_app.py publish --dir ./linkfox-apps/amazon-search-aplXxx
 python scripts/create_app.py apps --name 关键词
 python scripts/create_app.py status --dir ./linkfox-apps/amazon-search-aplXxx
 ```
+
+本地预览默认在 `3000–3099` 中从低到高选择可用端口。需要固定端口时传 `--port`，指定端口不可用时会报错。
 
 > 默认工作目录是 `./linkfox-apps/<templateId>-<applicationId>`（纯英文）；
 > 应用名可以是中文，但目录名不会用中文，避免 pnpm / tar / Windows 路径问题。

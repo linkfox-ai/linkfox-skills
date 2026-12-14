@@ -6,6 +6,7 @@
 - **唯一工具**：`proxy_call`
 - **原 endpoint**：`/mercado/productSelection`
 - **精确 `toolName`**：`mercado/productSelection`（区分大小写，不带前导 `/`）
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **`arguments`**：直接使用原请求体 `{ "toolName": "<operation>", "arguments": { ... } }`。外层 MCP `toolName` 与内层 operation selector 同名但职责不同；不得把内层对象扁平化，也不得额外包裹 `body`、`params` 或 `data`。
 - **认证**：WorkBuddy 自动注入授权上下文。禁止在 MCP 配置或参数中加入 `headers`、Authorization、API Key、token、JWT、手机号或任何上游凭证。
 - **解析与错误**：先检查 MCP 连接、schema 和 `isError`，再读取 text/structured content；text JSON 只解析一次，之后判断下游 `errcode`/`errmsg` 与 `code`/`msg`。MCP 缺失或失败时禁止回退旧 HTTP 网关或脚本。
@@ -18,6 +19,7 @@
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {
     "toolName": "categorySearch",
     "arguments": {
@@ -84,7 +86,7 @@
 
 ## 响应结构
 
-响应字段来源：`skills/linkfox-mercado-product-selection/references/api.md`。下表按来源的响应示例及字段说明恢复；来源没有定义 `data` 内文本或动态 JSON 的统一子字段，因此不得臆造 operation 专属响应字段。
+响应字段来源：本文件归档的响应字段章节。下表按来源的响应示例及字段说明恢复；来源没有定义 `data` 内文本或动态 JSON 的统一子字段，因此不得臆造 operation 专属响应字段。
 
 正常响应示例（以 `myUsage` 为例；多数工具以文本返回业务结果，`data` 常为字符串）：
 
@@ -130,6 +132,7 @@
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {
     "toolName": "categorySearch",
     "arguments": {
@@ -145,6 +148,7 @@
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {
     "toolName": "itemInfo",
     "arguments": {
@@ -160,6 +164,7 @@
 ```json
 {
   "toolName": "mercado/productSelection",
+  "requestMode": "skill",
   "arguments": {
     "toolName": "myUsage",
     "arguments": {}

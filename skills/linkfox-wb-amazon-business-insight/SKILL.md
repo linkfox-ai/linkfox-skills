@@ -6,7 +6,7 @@ description: 面向亚马逊卖家的商业洞察能力，支持搜索词分析�
 description_zh: 面向亚马逊卖家的统一 WorkBuddy 商业洞察能力：分析 ABA 搜索词热度、趋势、点击份额和转化份额，生成美国站单关键词市场机会报告，按市场规模、增长、竞争、价格、人群、产品特征和评论痛点反向筛选赛道，并查询亚马逊政策资讯列表与正文。支持站点和时间范围参数、CSV 下载链接和安全展示；不覆盖广告投放管理、Listing 优化、具体 ASIN 详情/评论拆解、销量估算或法律/经营最终结论。
 description_en: A unified WorkBuddy business-insight capability for Amazon sellers. Analyze ABA search-term popularity, trends, click share, and conversion share; generate US keyword market-opportunity reports; screen niches by market size, growth, competition, price bands, audience attributes, product features, and review pain points; and query Amazon policy feed lists and full policy articles. It supports marketplace and date-range parameters, CSV download links, and safe result presentation; it does not cover ad campaign management, listing optimization, specific ASIN details or review analysis, sales estimation, or final legal/business decisions.
 icon: icons/logo.png
-version: 2.1.0
+version: 2.1.2
 author: Linkfox
 ---
 
@@ -55,25 +55,25 @@ author: Linkfox
 
 ## 业务需求路由速查
 
-| 子能力 | 业务能力 | reference | 精确 `toolName` | 本地脚本 |
-|---|---|---|---|---|
-| `linkfox-aba-intelligent-query` | ABA 搜索词智能查询、趋势与点击/转化份额分析 | `references/linkfox-aba-intelligent-query.md` | `aba/intelligentQuery` | 无 |
-| `linkfox-amazon-opportunity-report-by-keyword` | 单关键词六维市场机会报告 | `references/linkfox-amazon-opportunity-report-by-keyword.md` | `amazon/opportunity/reportByKeyword` | 无 |
-| `linkfox-amazon-opportunity-search-by-metrics` | 按商业指标反向筛选关键词/赛道 | `references/linkfox-amazon-opportunity-search-by-metrics.md` | `amazon/opportunity/searchByMetrics` | 无 |
-| `linkfox-amazon-policy-feed` | 政策法规资讯列表、站点/时间筛选与分页 | `references/linkfox-amazon-policy-feed.md` | `amazon/policyFeed` | 无 |
-| `linkfox-amazon-policy-feed` | 单条政策资讯全文 | `references/linkfox-amazon-policy-feed.md` | `amazon/policyFeedDetail` | 无 |
+| 子能力 | 业务能力 | reference | 原 endpoint | 精确 `toolName` | 本地脚本 |
+|---|---|---|---|---|---|
+| `linkfox-aba-intelligent-query` | ABA 搜索词智能查询、趋势与点击/转化份额分析 | `references/linkfox-aba-intelligent-query.md` | `/aba/intelligentQuery` | `aba/intelligentQuery` | 无 |
+| `linkfox-amazon-opportunity-report-by-keyword` | 单关键词六维市场机会报告 | `references/linkfox-amazon-opportunity-report-by-keyword.md` | `/amazon/opportunity/reportByKeyword` | `amazon/opportunity/reportByKeyword` | 无 |
+| `linkfox-amazon-opportunity-search-by-metrics` | 按商业指标反向筛选关键词/赛道 | `references/linkfox-amazon-opportunity-search-by-metrics.md` | `/amazon/opportunity/searchByMetrics` | `amazon/opportunity/searchByMetrics` | 无 |
+| `linkfox-amazon-policy-feed` | 政策法规资讯列表、站点/时间筛选与分页 | `references/linkfox-amazon-policy-feed.md` | `/amazon/policyFeed` | `amazon/policyFeed` | 无 |
+| `linkfox-amazon-policy-feed` | 单条政策资讯全文 | `references/linkfox-amazon-policy-feed.md` | `/amazon/policyFeedDetail` | `amazon/policyFeedDetail` | 无 |
 
 公共认证引导见 `references/onboarding.md`。
 
 ## MCP 调用方式
 
 - **MCP server**：`LinkFox`
-- **URL**：`https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
-- **唯一工具**：`proxy_call`
-- **调用结构**：`{"toolName":"<allowlist 中的精确值>","arguments":{...}}`。`arguments` 直接使用 reference 定义的请求参数对象，不增加 `body`、`params`、`data` 或另一层 `arguments`。
+- **唯一工具**：`LinkFox.proxy_call`
+- **调用结构**：`{"toolName":"<allowlist 中的精确值>","requestMode": "skill","arguments":{...}}`。`arguments` 直接使用 reference 定义的请求参数对象，不增加 `body`、`params`、`data` 或另一层 `arguments`。
+- 外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **allowlist**：`aba/intelligentQuery`、`amazon/opportunity/reportByKeyword`、`amazon/opportunity/searchByMetrics`、`amazon/policyFeed`、`amazon/policyFeedDetail`。精确匹配并区分大小写，不得使用展示名或改写命名。
 - **认证**：WorkBuddy 自动注入 Authorization。MCP 配置、文档和 `arguments` 不得加入 headers、API Key、token、JWT、手机号或其他凭证。
-- **禁止直连**：不得使用 curl、`urllib`、`requests`、`httpx` 或其他方式直连工具网关；MCP 或 `proxy_call` 缺失时停止，不得 HTTP fallback。
+- **禁止直连与缺连接器交付**：不得使用 curl、`urllib`、`requests`、`httpx` 或其他方式直连工具网关；MCP 或 `proxy_call` 缺失时停止业务调用，不得 HTTP fallback，按 `references/onboarding.md` 声明「未发起（调用 0 次、`costToken: 0`）」并在一轮内交付合规待执行请求骨架、表头结构与连接器恢复指引，严禁编造 ABA 排名、市场报告或政策记录。
 - **响应处理**：先检查 MCP 连接、schema 和 `isError`，再读取 text/structured content；text 为 JSON 字符串时只解析一次，最后检查下游 `errcode`、`errorCode`、`code`、`errmsg` 或 `msg`。
 - **调用去重**：收费调用失败、空结果或返回不理想时不得自动重试；同一任务内相同 `toolName + arguments` 不得重复调用。新链路不提供旧脚本的 24 小时缓存、响应落盘或 stdout 摘要，保留参数摘要、结果标识和积分字段用于追溯。
 - **读数据建议**：报告接口优先展示 `stdout` Markdown；ABA 查看 `tables`/`downloadUrl`；指标筛选查看 `data` 与过滤条件；政策列表查看 `data[].id` 后再读取详情。不要把大 JSON 全量复制进上下文。

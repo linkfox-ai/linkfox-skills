@@ -12,6 +12,7 @@
 - **唯一工具**：`proxy_call`
 - **toolName**：`dld/productSearch`，即原 endpoint 去掉前导 `/` 后的精确值，区分大小写。
 - **arguments**：直接传下方请求参数对象，不添加 `body`、`params`、`data`、`headers`、Authorization、API key 或 token；WorkBuddy 自动注入授权。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **返回解析**：先检查 MCP/`isError`，代理成功后读取 text 或 structured content；text 为 JSON 时只解析一次，再按响应字段处理下游状态。
 - **调用纪律**：禁止 HTTP 直连或 MCP 缺失时回退；同一任务内相同 `toolName + arguments` 只调用一次。失败、空结果或结果不理想时不得自动重试或改参数探测。
 ### 请求参数
@@ -102,6 +103,7 @@
 ```json
 {
   "toolName": "dld/productSearch",
+  "requestMode": "skill",
   "arguments": {
     "keyWord": "瑜伽垫",
     "cycle": "30",

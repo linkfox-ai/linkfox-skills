@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -125,6 +126,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/batch_ship_order",
     "method": "POST",
@@ -140,7 +142,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/batch-ship-order.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -186,6 +188,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/batch_update_tpf_warehouse_tracking_status",
     "method": "POST",
@@ -201,7 +204,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/batch-update-tpf-warehouse-tracking-status.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -247,6 +250,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/check_polygon_update_status",
     "method": "GET",
@@ -262,7 +266,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/check-polygon-update-status.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -308,6 +312,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/create_booking_shipping_document",
     "method": "POST",
@@ -323,7 +328,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/create-booking-shipping-document.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -369,6 +374,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/create_shipping_document",
     "method": "POST",
@@ -384,7 +390,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/create-shipping-document.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -430,6 +436,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/create_shipping_document_job",
     "method": "POST",
@@ -445,7 +452,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/create-shipping-document-job.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -491,6 +498,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/delete_address",
     "method": "POST",
@@ -506,7 +514,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/delete-address.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -552,6 +560,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/delete_special_operating_hour",
     "method": "POST",
@@ -567,7 +576,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/delete-special-operating-hour.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -613,6 +622,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/download_booking_shipping_document",
     "method": "GET",
@@ -628,7 +638,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/download-booking-shipping-document.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -674,6 +684,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/download_shipping_document",
     "method": "GET",
@@ -689,7 +700,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/download-shipping-document.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -735,6 +746,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/download_shipping_document_job",
     "method": "GET",
@@ -750,7 +762,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/download-shipping-document-job.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -796,6 +808,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/download_to_label",
     "method": "GET",
@@ -811,7 +824,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/download-to-label.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -857,6 +870,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_address_list",
     "method": "GET",
@@ -872,7 +886,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-address-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -918,6 +932,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_booking_shipping_document_data_info",
     "method": "GET",
@@ -933,7 +948,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-booking-shipping-document-data-info.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -979,6 +994,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_booking_shipping_document_parameter",
     "method": "GET",
@@ -994,7 +1010,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-booking-shipping-document-parameter.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1040,6 +1056,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_booking_shipping_document_result",
     "method": "GET",
@@ -1055,7 +1072,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-booking-shipping-document-result.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1101,6 +1118,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_booking_shipping_parameter",
     "method": "GET",
@@ -1116,7 +1134,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-booking-shipping-parameter.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1162,6 +1180,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_booking_tracking_info",
     "method": "GET",
@@ -1177,7 +1196,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-booking-tracking-info.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1223,6 +1242,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_booking_tracking_number",
     "method": "GET",
@@ -1238,7 +1258,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-booking-tracking-number.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1284,6 +1304,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_channel_list",
     "method": "GET",
@@ -1299,7 +1320,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-channel-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1345,6 +1366,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_mart_packaging_info",
     "method": "GET",
@@ -1360,7 +1382,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-mart-packaging-info.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1406,6 +1428,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_mass_shipping_parameter",
     "method": "POST",
@@ -1421,7 +1444,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-mass-shipping-parameter.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1467,6 +1490,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_mass_tracking_number",
     "method": "POST",
@@ -1482,7 +1506,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-mass-tracking-number.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1528,6 +1552,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_operating_hour_restrictions",
     "method": "GET",
@@ -1543,7 +1568,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-operating-hour-restrictions.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1589,6 +1614,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_operating_hours",
     "method": "GET",
@@ -1604,7 +1630,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-operating-hours.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1650,6 +1676,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_pause_status",
     "method": "GET",
@@ -1665,7 +1692,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-pause-status.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1711,6 +1738,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_shipping_document_data_info",
     "method": "GET",
@@ -1726,7 +1754,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-shipping-document-data-info.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1772,6 +1800,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_shipping_document_job_status",
     "method": "GET",
@@ -1787,7 +1816,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-shipping-document-job-status.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1834,6 +1863,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_shipping_document_parameter",
     "method": "GET",
@@ -1849,7 +1879,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-shipping-document-parameter.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1895,6 +1925,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_shipping_document_result",
     "method": "GET",
@@ -1910,7 +1941,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-shipping-document-result.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1957,6 +1988,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_shipping_parameter",
     "method": "GET",
@@ -1972,7 +2004,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-shipping-parameter.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2018,6 +2050,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_tracking_info",
     "method": "GET",
@@ -2033,7 +2066,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-tracking-info.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2080,6 +2113,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/get_tracking_number",
     "method": "GET",
@@ -2095,7 +2129,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/get-tracking-number.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2141,6 +2175,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/mass_ship_order",
     "method": "POST",
@@ -2156,7 +2191,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/mass-ship-order.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2202,6 +2237,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/set_address_config",
     "method": "POST",
@@ -2217,7 +2253,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/set-address-config.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2263,6 +2299,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/set_mart_packaging_info",
     "method": "POST",
@@ -2278,7 +2315,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/set-mart-packaging-info.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2324,6 +2361,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/set_pause_status",
     "method": "POST",
@@ -2339,7 +2377,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/set-pause-status.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2385,6 +2423,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/ship_booking",
     "method": "POST",
@@ -2400,7 +2439,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/ship-booking.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2446,6 +2485,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/ship_order",
     "method": "POST",
@@ -2461,7 +2501,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/ship-order.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2507,6 +2547,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/update_address",
     "method": "POST",
@@ -2522,7 +2563,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/update-address.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2568,6 +2609,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/update_channel",
     "method": "POST",
@@ -2583,7 +2625,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/update-channel.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2629,6 +2671,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/update_operating_hours",
     "method": "POST",
@@ -2644,7 +2687,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/update-operating-hours.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2690,6 +2733,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/update_self_collection_order_logistics",
     "method": "POST",
@@ -2705,7 +2749,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/update-self-collection-order-logistics.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2751,6 +2795,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/update_shipping_order",
     "method": "POST",
@@ -2766,7 +2811,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/update-shipping-order.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2812,6 +2857,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/update_tracking_status",
     "method": "POST",
@@ -2827,7 +2873,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/update-tracking-status.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -2873,6 +2919,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/logistics/upload_serviceable_polygon",
     "method": "POST",
@@ -2888,7 +2935,7 @@ Logistics 模块索引：[v2.logistics.get_shipping_parameter](https://open.shop
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-logistics/references/apis/upload-serviceable-polygon.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

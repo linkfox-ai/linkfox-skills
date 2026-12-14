@@ -2,6 +2,10 @@
 
 官方来源：[Partner US 文档](https://partner-us.temu.com/documentation?menu_code=d3d2812d87034d35adb016972349fcb0&sub_menu_code=f6d52305e84d4945b2b1c8d3218bbe20)。关联目录见 [Partner US 接口目录](../partner-us-catalog.md)。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -136,7 +140,7 @@
 ### curl 示例
 
 ```bash
-curl -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/temu/proxy" \
+curl -H 'REQUEST_MODE: skill' -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/temu/proxy" \
   -H "Authorization: $LINKFOXAGENT_API_KEY" \
   -H "Token: $LINKFOXAGENT_API_KEY" \
   -H "Content-Type: application/json" \

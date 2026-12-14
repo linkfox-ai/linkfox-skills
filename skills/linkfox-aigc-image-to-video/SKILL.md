@@ -4,6 +4,8 @@ description: 通过单图或多图生成视频，支持参考视频、商品展�
 ---
 # 商品图转视频
 
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 适用范围
 
 ### 适用

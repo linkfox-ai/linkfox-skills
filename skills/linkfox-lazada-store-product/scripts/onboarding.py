@@ -85,7 +85,7 @@ def auth_headers(origin, source, token="", user_id="", group_id=""):
 
 def _http_post(base, path, body, headers, stage):
     try:
-        request = Request(base + path, json.dumps(body).encode("utf-8"), headers, method="POST")
+        request = Request(base + path, json.dumps(body).encode("utf-8"), {**((headers) or {}), "REQUEST_MODE": "skill"}, method="POST")
         with build_opener(NoRedirect).open(request, timeout=30) as response:
             payload = json.loads(response.read())
     except HTTPError as error:

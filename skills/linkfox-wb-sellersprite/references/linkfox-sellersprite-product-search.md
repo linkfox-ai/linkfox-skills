@@ -7,6 +7,10 @@ description: 利用卖家精灵多维度筛选亚马逊商品，支持销量、�
 
 本业务能力通过卖家精灵商品数据库搜索、筛选和分析亚马逊商品数据，帮助亚马逊卖家做出数据驱动的选品决策；完整参数与响应字段见本文后部的 API 参考章节。
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## 能力边界
 
 ### ✅ 能力范围
@@ -44,10 +48,12 @@ description: 利用卖家精灵多维度筛选亚马逊商品，支持销量、�
 - 唯一工具：`proxy_call`
 - 精确 `toolName`：`sellersprite/productSearch`（区分大小写）
 - `arguments` 直接使用本 reference 请求参数对象，不额外包裹 `body`、`params` 或 `data`，不传 headers、API Key、token、JWT 或手机号。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ```json
 {
   "toolName": "sellersprite/productSearch",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "US",
     "keyword": "desk organizer",
@@ -202,6 +208,7 @@ MCP/`proxy_call` 缺失、MCP 401、下游 401、下游 402 与 403 按 `onboard
 ```json
 {
   "toolName": "sellersprite/productSearch",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "US",
     "keyword": "desk organizer",
@@ -336,8 +343,8 @@ POST Body（JSON）。以下字段与工具网关当前登记的「卖家精灵-
 | order | object | 否 | 排序配置；若传入，建议同时提供 `field` 与 `desc`（子 schema 中二者为 required） |
 | order.field | string | 否 | 排序字段：`total_units`（月销量）、`total_amount`（月销售额）、`bsr_rank`、`price`、`rating`、`reviews`、`profit`、`reviews_rate`、`available_date`、`questions`、`total_units_growth`、`total_amount_growth`、`reviews_increasement`、`bsr_rank_cv`、`bsr_rank_cr`、`amz_unit`（子体销量）。默认 `total_units`。传空字符串 `""` 表示不按上述业务字段排序（查询全部排序语义由服务端处理） |
 | order.desc | string | 否 | `"true"` 降序，`"false"` 升序；默认 `"true"`；`maxLength` 1000 |
-| page | integer | 否 | 页码，从1开始，默认 1 |
-| size | integer | 否 | 每页条数（10-100），默认 20 |
+| page | integer | 否 | 页码，从1开始，默认 1。仅可查询排序结果的前 2000 条 |
+| size | integer | 否 | 每页条数（10-100），默认 20。`page * size` 不得超过 2000 |
 
 ## 响应结构
 
@@ -494,8 +501,8 @@ POST Body（JSON）。以下字段与工具网关当前登记的「卖家精灵-
 | errcode | 含义 | 处理建议 |
 |---------|------|----------|
 | 200 | 成功 | 正常解析 `products` 等业务字段 |
-| 401 | 认证失败 | HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
-| 402 | 积分不足 | HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 401 | 认证失败 | HTTP 401 或 authorized error：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 402 | 积分不足 | HTTP 402：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
 | 其他非200值 | 业务异常 | 参考 `errmsg` 字段获取具体错误原因 |
 
 错误响应示例：
@@ -543,3 +550,5 @@ POST Body（JSON）。以下字段与工具网关当前登记的「卖家精灵-
   "costToken": 1
 }
 ```
+
+即使 `total` 高于 2000，当前排序最多访问前 2000 条。需要覆盖其他候选时应收紧筛选条件，经用户同意后发起新查询。

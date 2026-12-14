@@ -8,10 +8,11 @@
 
 ## MCP 调用
 
-- **MCP server**：`LinkFox`，连接地址 `https://mcp-tool-gateway.linkfox.com/mcp/any-tool`
+- **MCP server**：`LinkFox`
 - **唯一工具**：`proxy_call`
 - **toolName**：`amazon/alexaSearch`。这是精确路由名，不加前导 `/`，并保留 `alexaSearch` 的大小写。
 - **arguments**：直接传入下方【请求参数】定义的对象，不要再包 `body`、`params` 或 `data`。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - **返回**：`proxy_call` 的 text content 是下游 JSON 字符串时只解析一次，再按【响应字段】读取；不得把 MCP 外层对象当成业务响应。
 - **调用纪律**：禁止直连工具网关；同一任务内相同 `toolName + arguments` 只调用一次。每轮追问是一次新的收费调用，调用前按下方规则确认。MCP 缺失、认证和计费异常按 `onboarding.md` 处理。
 
@@ -93,6 +94,7 @@
 ```json
 {
   "toolName": "amazon/alexaSearch",
+  "requestMode": "skill",
   "arguments": {
     "prompts": ["best electric kettle on Amazon US"],
     "format": "json"

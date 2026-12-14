@@ -193,7 +193,7 @@ def _http_post(url: str, body: dict, headers: dict, timeout: int = 30) -> dict:
     except RuntimeError as e:
         return {"_error": str(e)}
     try:
-        r = requests.post(url, json=body or {}, headers=headers, timeout=timeout)
+        r = requests.post(url, json=body or {}, headers={**((headers) or {}), "REQUEST_MODE": "skill"}, timeout=timeout)
         return r.json()
     except Exception as e:
         body_text = ""
@@ -240,7 +240,7 @@ def _gateway(method: str, path: str, body: dict | None = None) -> dict:
     for attempt in range(3):
         if attempt:
             time.sleep(1 << (attempt - 1))
-        headers = {"Authorization": _api_key()}
+        headers = {"REQUEST_MODE": "skill", "Authorization": _api_key()}
         if method == "POST":
             headers["Content-Type"] = "application/json"
         req = Request(url, method=method, data=body_bytes, headers=headers)

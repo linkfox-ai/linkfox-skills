@@ -1,14 +1,16 @@
 # Sponsored Brands API 索引
 
-来源：`skills/linkfox-amazon-ads-manager/references/api/sb.md` 及其 V3、V4、共存 reference。
+本文件归档该接口的响应字段与参数契约 及其 V3、V4、共存 reference。
 
 ## MCP 调用
 
 统一使用 `LinkFox.proxy_call`，精确 `toolName=amazonAds/developerProxy`；参数和响应包装见 `manager_api.md`。WorkBuddy 自动授权，禁止 headers、token 和 HTTP fallback。
 
 ```json
-{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"sb/v4/campaigns/list","method":"POST","body":"{}","contentType":"application/vnd.sbcampaignresource.v4+json"}}
+{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"sb/v4/campaigns/list","method":"POST","body":"{}","contentType":"application/vnd.sbcampaignresource.v4+json"},"requestMode": "skill"}
 ```
+
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ## 版本选择
 

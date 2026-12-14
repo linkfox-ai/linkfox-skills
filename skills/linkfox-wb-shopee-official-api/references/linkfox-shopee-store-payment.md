@@ -11,6 +11,7 @@
 | MCP server | `LinkFox` |
 | 唯一工具 | `proxy_call` |
 | `toolName` | `shopee/developerProxy` |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
 | `arguments` | 直接使用对应 operation 的 developerProxy 请求对象 |
 
 WorkBuddy 自动注入 Authorization；MCP 配置和 `arguments` 中禁止放置 `headers`、手工凭证、token、JWT、手机号或其他凭证。MCP/`proxy_call` 缺失时停止，不得用 curl、`urllib`、`requests`、`httpx` 或本地脚本静默回退。
@@ -123,6 +124,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/generate_income_report",
     "method": "POST",
@@ -138,7 +140,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/generate-income-report.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -184,6 +186,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/generate_income_statement",
     "method": "POST",
@@ -199,7 +202,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/generate-income-statement.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -245,6 +248,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_billing_transaction_info",
     "method": "GET",
@@ -260,7 +264,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-billing-transaction-info.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -307,6 +311,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_escrow_detail",
     "method": "GET",
@@ -322,7 +327,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-escrow-detail.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -368,6 +373,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_escrow_detail_batch",
     "method": "POST",
@@ -383,7 +389,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-escrow-detail-batch.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -429,6 +435,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_escrow_list",
     "method": "GET",
@@ -444,7 +451,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-escrow-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -490,6 +497,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_income_detail",
     "method": "GET",
@@ -505,7 +513,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-income-detail.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -551,6 +559,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_income_overview",
     "method": "GET",
@@ -566,7 +575,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-income-overview.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -612,6 +621,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_income_report",
     "method": "GET",
@@ -627,7 +637,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-income-report.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -673,6 +683,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_income_statement",
     "method": "GET",
@@ -688,7 +699,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-income-statement.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -734,6 +745,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_item_installment_status",
     "method": "GET",
@@ -749,7 +761,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-item-installment-status.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -795,6 +807,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_payment_method_list",
     "method": "GET",
@@ -810,7 +823,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-payment-method-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -856,6 +869,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_payout_detail",
     "method": "GET",
@@ -871,7 +885,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-payout-detail.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -917,6 +931,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_payout_info",
     "method": "GET",
@@ -932,7 +947,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-payout-info.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -978,6 +993,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_shop_installment_status",
     "method": "GET",
@@ -993,7 +1009,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-shop-installment-status.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1039,6 +1055,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/get_wallet_transaction_list",
     "method": "GET",
@@ -1054,7 +1071,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/get-wallet-transaction-list.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1100,6 +1117,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/set_item_installment_status",
     "method": "POST",
@@ -1115,7 +1133,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/set-item-installment-status.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|
@@ -1161,6 +1179,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 ```json
 {
   "toolName": "shopee/developerProxy",
+  "requestMode": "skill",
   "arguments": {
     "path": "api/v2/payment/set_shop_installment_status",
     "method": "POST",
@@ -1176,7 +1195,7 @@ Payment 模块索引：[v2.payment.get_escrow_detail](https://open.shopee.com/do
 
 ### 响应字段
 
-响应来源：`skills/linkfox-shopee-store-payment/references/apis/set-shop-installment-status.md` 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
+响应来源：本文件归档的接口响应章节 的响应要点。来源只明确指出 `developerProxy.httpStatus`、`errcode` 与 Shopee `response`；未提供三者的精确嵌套关系、类型或完整响应示例。旧脚本 camelCase 结果键属于调用端解析包装，未列为下游字段。
 
 | 字段路径 | 类型 | 说明 |
 |---|---|---|

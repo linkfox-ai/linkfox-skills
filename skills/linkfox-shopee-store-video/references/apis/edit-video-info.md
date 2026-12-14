@@ -2,6 +2,10 @@
 
 公共约定见 [总览](../api.md)，认证和用量问题见 [引导](../onboarding.md)。文中 scripts/ 路径均相对于技能根目录。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -112,7 +116,7 @@ runner 支持按注册表 body_fields 从顶层提取 POST 业务字段，但本
 以下为网关结构示例，body 是待替换占位内容，不能直接作为有效业务请求提交。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \

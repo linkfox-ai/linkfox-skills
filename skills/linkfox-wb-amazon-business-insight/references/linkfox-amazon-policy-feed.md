@@ -31,6 +31,7 @@
 - 列表 **toolName**：`amazon/policyFeed`
 - 详情 **toolName**：`amazon/policyFeedDetail`
 - **arguments**：直接使用各 operation 的请求参数对象，不增加 `body`、`data`、`params` 或凭证字段。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入 Authorization；禁止在配置或 `arguments` 中加入 headers、API Key、token、JWT 或手机号。
 - 先检查 MCP/schema/`isError`，再读取代理内容；text 为 JSON 字符串时只解析一次，最后检查下游 `errcode`、`code`、`errmsg`、`msg`。
 - MCP 缺失或失败时停止，不得 HTTP fallback；同一任务内相同 `toolName + arguments` 不得重复调用。
@@ -82,6 +83,7 @@
 ```json
 {
   "toolName": "amazon/policyFeed",
+  "requestMode": "skill",
   "arguments": {
     "site": "US",
     "pageSize": 20
@@ -119,6 +121,7 @@
 ```json
 {
   "toolName": "amazon/policyFeedDetail",
+  "requestMode": "skill",
   "arguments": {
     "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4"
   }

@@ -1,14 +1,16 @@
 # Sponsored Brands V3 Legacy API
 
-来源：`skills/linkfox-amazon-ads-manager/references/api/sb-v3.md`。V3 仅用于已确认的 Legacy Campaign；共存规则见 `manager_api_sb_coexistence.md`。
+本文件归档该接口的响应字段与参数契约。V3 仅用于已确认的 Legacy Campaign；共存规则见 `manager_api_sb_coexistence.md`。
 
 ## MCP 调用
 
 使用 `LinkFox.proxy_call`，精确 `toolName=amazonAds/developerProxy`。直接传 developerProxy 路由对象，WorkBuddy 自动授权，禁止 headers、token 和 HTTP fallback。
 
 ```json
-{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"sb/campaigns","method":"GET","body":"","contentType":"application/json"}}
+{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"sb/campaigns","method":"GET","body":"","contentType":"application/json"},"requestMode": "skill"}
 ```
+
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ## 路径与方法
 

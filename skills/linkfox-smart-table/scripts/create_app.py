@@ -16,7 +16,7 @@
   templates   列出应用模板（让用户选基于哪个模板开发）
   apps        列出我的应用（修改已有应用时用）
   create      按模板新建应用 + 下载源码（默认不发布）
-  dev         本地预览：启动 pnpm dev（Node server，http://localhost:3000），未登录走 SSO
+  dev         本地预览：自动选择可用端口并启动 pnpm dev，未登录走 SSO
   publish     用户确认后，把本地代码打包上传并发布（复用创建时的 sessionId）
   status      查看某个应用的本地状态 + 远端发布地址
 
@@ -60,11 +60,13 @@ Examples:
 """
 
 import argparse
+import errno
 import hashlib
 import importlib.util
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tarfile
@@ -805,8 +807,7 @@ def _print_preview_steps(workdir):
     print("", file=sys.stderr)
     print("应用和源码已准备好，默认先本地预览，不要直接发布：", file=sys.stderr)
     print('  python scripts/create_app.py dev --dir "%s"' % workdir, file=sys.stderr)
-    print("dev 会启动 pnpm dev（Node server）；未登录会走 SSO，", file=sys.stderr)
-    print("浏览器打开 http://localhost:3000，用 LinkFox 账号登录后给用户确认。", file=sys.stderr)
+    print("等 Next.js 就绪后，打开启动日志中的 localhost 地址，用 LinkFox 账号登录后给用户确认。", file=sys.stderr)
     print("改代码也在这个目录里改，dev 会热更新；不要每改一点就发布。", file=sys.stderr)
     print("用户明确要发布到线上后，再执行：", file=sys.stderr)
     print('  python scripts/create_app.py publish --dir "%s"' % workdir, file=sys.stderr)
@@ -1026,8 +1027,33 @@ def _public_state(state):
     return {key: state.get(key) for key in keys if key in state}
 
 
+def _port_available(port, dual_stack):
+    family, address = (socket.AF_INET6, "::") if dual_stack else (socket.AF_INET, "0.0.0.0")
+    with socket.socket(family, socket.SOCK_STREAM) as probe:
+        if dual_stack:
+            probe.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        if os.name == "nt":
+            # Windows can otherwise allow a wildcard bind over an existing listener.
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind((address, port))
+            probe.listen()
+        except OSError as error:
+            if error.errno not in (errno.EADDRINUSE, errno.EACCES, getattr(errno, "WSAEACCES", errno.EACCES)):
+                raise
+            return False
+    return True
+
+
 def cmd_dev(args):
     """本地预览：启动 pnpm dev（Node server），未登录走 SSO。"""
+    first_port = 3000 if args.port is None else args.port
+    if not 1 <= first_port <= 65535:
+        raise SkillError("--port 必须在 1 至 65535 之间。")
+    last_port = 3099 if args.port is None else first_port
+
     state = _find_state(args)
     workdir = state.get("workdir") or ""
     if not workdir or not os.path.isdir(workdir):
@@ -1049,8 +1075,6 @@ def cmd_dev(args):
     if args.install or not os.path.isdir(os.path.join(project_root, "node_modules")):
         _run_command([pnpm, "install", "--frozen-lockfile", "--prefer-offline"], project_root)
 
-    port = str(args.port or 3000)
-    print("本地预览：http://localhost:%s" % port, file=sys.stderr)
     print(
         "应用默认直连 https://agent-studio-api.linkfox.vip/tool-gateway；"
         "未登录会走 SSO，用 LinkFox 账号登录即可。",
@@ -1058,11 +1082,23 @@ def cmd_dev(args):
     )
     print("如果页面卡在「正在准备登录」，请用 localhost 打开，不要用 127.0.0.1。", file=sys.stderr)
     print("改代码会热更新；不要每改一点就发布。", file=sys.stderr)
-    try:
-        completed = subprocess.run([pnpm, "dev", "--", "-p", port], cwd=project_root, check=False)
-    except FileNotFoundError:
-        raise SkillError("无法启动 pnpm dev：找不到 " + pnpm)
-    return completed.returncode
+    dual_stack = socket.has_dualstack_ipv6()
+    for port in range(first_port, last_port + 1):
+        if not _port_available(port, dual_stack):
+            continue
+        if port != first_port:
+            print(f"{first_port} 端口不可用，尝试端口 {port}。", file=sys.stderr)
+        try:
+            completed = subprocess.run([pnpm, "dev", "-p", str(port)], cwd=project_root, check=False)
+        except FileNotFoundError:
+            raise SkillError("无法启动 pnpm dev：找不到 " + pnpm)
+        # Another process may bind the port after the probe closes.
+        if completed.returncode == 0 or args.port is not None or _port_available(port, dual_stack):
+            return completed.returncode
+
+    if args.port is not None:
+        raise SkillError(f"预览端口 {args.port} 不可用。")
+    raise SkillError(f"{first_port} 至 {last_port} 没有可用的预览端口，请用 --port 指定其他端口。")
 
 
 def cmd_publish(args):
@@ -1173,7 +1209,7 @@ def build_parser():
     p.add_argument("--state", default="", help="状态文件路径")
     p.add_argument("--application-id", default="", help="应用 id（apl 开头）")
     p.add_argument("--name", default="", help="应用名")
-    p.add_argument("--port", type=int, default=3000, help="本地端口，默认 3000")
+    p.add_argument("--port", type=int, help="固定预览端口。省略时从 3000 起自动查找可用端口")
     p.add_argument("--install", action="store_true", help="强制先跑 pnpm install")
     p.set_defaults(func=cmd_dev)
 

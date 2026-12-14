@@ -2,6 +2,10 @@
 
 公共规则中的 onboarding.md 指 [账号引导](../onboarding.md)。
 
+## 通用调用规范
+
+调用 LinkFox HTTP 接口时，在请求头中携带 `REQUEST_MODE: skill`。
+
 ## 公共规则
 
 ### 调用规范
@@ -109,7 +113,7 @@
 先将已核对的完整网关请求 JSON 放入 `LINKFOX_DISCOUNT_PROXY_JSON`：必须包含 `shopId` 或 `merchantId`、`path="api/v2/discount/delete_discount_item"`、`method="POST"`、`contentType="application/json"` 和字符串类型的完整 `body`。此变量仅用于 curl，不是脚本参数。
 
 ```bash
-curl -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
+curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gateway.linkfox.com}/shopee/developerProxy" \
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \

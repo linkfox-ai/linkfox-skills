@@ -1,18 +1,16 @@
-
-
-
 ## MCP 调用
 
 - MCP server：`LinkFox`
 - 唯一工具：`proxy_call`
 - `toolName`：`amazonAds/developerProxy`
 - `arguments` 直接传共享代理业务对象，保留 `region`、`profileId`、`path`、`method`、`body`、`contentType`；不得额外包裹。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 - WorkBuddy 自动注入 Authorization；禁止 `headers`、API Key、token 或 JWT。禁止 HTTP fallback。
 - 同一任务相同 `toolName + arguments` 不重复调用。失败、空结果和未完成状态不自动重建报告。
 - 先检查 MCP schema、`isError` 和代理错误；text JSON 只解析一次，再检查 `httpStatus` / `body` 及 Amazon 状态。
 
 ```json
-{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"adsApi/v1/retrieve/reports","method":"POST","body":"{\"reportIds\":[\"REPORT_ID\"]}","contentType":"application/json"}}
+{"toolName":"amazonAds/developerProxy","arguments":{"region":"NA","profileId":1234567890,"path":"adsApi/v1/retrieve/reports","method":"POST","body":"{\"reportIds\":[\"REPORT_ID\"]}","contentType":"application/json"},"requestMode": "skill"}
 ```
 # Sponsored Products Audience（Reporting API v1）参考
 
@@ -150,7 +148,7 @@ Agent 先查询 global accounts，再按需要用下面的 non-global filter 查
 
 ## 响应字段表
 
-来源：`skills/linkfox-amazon-ads-sp-insights-report/references/sp-audience-reporting-v1.md`。来源成功/未完成示例是旧 caller 合成输出，不纳入。Amazon 三阶段响应的完整父对象和属性来源未说明。
+本文件归档该接口的响应字段与参数契约。来源成功/未完成示例是旧 caller 合成输出，不纳入。Amazon 三阶段响应的完整父对象和属性来源未说明。
 
 | 响应字段路径 | 类型 | 说明 |
 |---|---|---|

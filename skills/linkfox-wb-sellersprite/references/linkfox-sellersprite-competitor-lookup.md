@@ -7,6 +7,10 @@ description: 利用卖家精灵数据反查ASIN或关键词，提供多站点亚
 
 本业务能力用于查询和分析亚马逊竞品商品数据，帮助亚马逊卖家发现竞争商品、对标表现并提取可执行的竞争情报；完整参数与响应字段见本文后部的 API 参考章节。
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## 能力边界
 
 ### ✅ 能力范围
@@ -40,10 +44,12 @@ description: 利用卖家精灵数据反查ASIN或关键词，提供多站点亚
 - 唯一工具：`proxy_call`
 - 精确 `toolName`：`sellersprite/competitor-lookup`（区分大小写）
 - `arguments` 直接使用本 reference 请求参数对象，不额外包裹 `body`、`params` 或 `data`，不传 headers、API Key、token、JWT 或手机号。
+- `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
 
 ```json
 {
   "toolName": "sellersprite/competitor-lookup",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "US",
     "keyword": "wireless earbuds",
@@ -165,6 +171,7 @@ MCP/`proxy_call` 缺失、MCP 401、下游 401、下游 402 与 403 按 `onboard
 ```json
 {
   "toolName": "sellersprite/competitor-lookup",
+  "requestMode": "skill",
   "arguments": {
     "marketplace": "US",
     "keyword": "wireless earbuds",
@@ -192,8 +199,8 @@ POST Body（JSON）：
 | matchType | integer | 否 | 匹配方式。1 = 词组匹配（默认），2 = 模糊匹配，3 = 精准匹配 |
 | showVariation | string | 否 | 是否查询变体。`Y` = 是，`N` = 否（默认） |
 | dataSnapshotMonth | string | 否 | 亚马逊商品数据快照年月。默认 `nearly`（查询最近30天实时数据）。使用 `yyyyMM` 格式查询历史快照（如 `202412` 表示2024年12月）。仅支持已存在的历史快照，不支持未来日期。建议季节性分析时查询去年同期快照进行对比 |
-| page | integer | 否 | 页码，从1开始（默认1） |
-| size | integer | 否 | 每页条数，返回10-100条数据（默认50） |
+| page | integer | 否 | 页码，从1开始（默认1）。仅可查询排序结果的前 2000 条 |
+| size | integer | 否 | 每页条数，返回10-100条数据（默认50）。`page * size` 不得超过 2000 |
 | order | object | 否 | 排序配置（见下方说明） |
 
 ### 排序对象（order）
@@ -306,8 +313,8 @@ POST Body（JSON）：
 | errcode | 含义 | 处理建议 |
 |---------|------|----------|
 | 200 | 成功 | 正常解析 `products` 等业务字段 |
-| 401 | 认证失败 | HTTP 401 或 authorized error：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
-| 402 | 积分不足 | HTTP 402：按 SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 401 | 认证失败 | HTTP 401 或 authorized error：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
+| 402 | 积分不足 | HTTP 402：按 ../SKILL.md 的 **## 解决认证和积分问题** 处理。 |
 | 其他非200值 | 业务异常 | 参考 `errmsg` 字段获取具体错误原因 |
 
 错误响应示例：
@@ -318,3 +325,5 @@ POST Body（JSON）：
     "errmsg": "authorized error"
 }
 ```
+
+即使 `total` 高于 2000，当前排序最多访问前 2000 条。需要覆盖其他候选时应收紧筛选条件，经用户同意后发起新查询。

@@ -3,6 +3,10 @@ name: linkfox-tiktok-shop-order
 description: TikTok Shop ERP 订单（Order）业务技能，经 tiktokShop/developerProxy（appType=erp）转发 Order Open API：获取订单列表（Get Order List）、订单详情（Get Order Detail）。依赖 linkfox-tiktok-shop-auth 选店（传 openId；token 后台化，勿手动 refresh）。当用户提到 TikTok 小店订单、ERP 订单、订单列表、订单详情、Get Order List、Get Order Detail、查待发货订单、按状态筛订单、TikTok Shop order API、order/202309/orders/search 时触发。**不含授权**（用 linkfox-tiktok-shop-auth）；**不含履约发货/取消售后**（后续 fulfillment/returns skill）；**不含达人侧订单**。
 ---
 
+## 通用调用规范
+
+调用 LinkFox `proxy_call` 时，外层 `requestMode` 固定为 `skill`，与 `toolName`、`arguments` 同级。
+
 ## MCP 调用
 
 | 项 | 固定值 |
@@ -11,11 +15,13 @@ description: TikTok Shop ERP 订单（Order）业务技能，经 tiktokShop/deve
 | 唯一工具 | `proxy_call` |
 | `toolName` | `tiktokShop/developerProxy` |
 | `arguments` | 直接使用本 reference 的请求对象；不得额外包裹 `body`、`data` 或另一层 `arguments` |
-| 响应字段来源 | `skills/linkfox-tiktok-shop-order/SKILL.md`；只按其响应契约核对字段表 |
+| `requestMode` | 固定为 `skill`，与 `toolName`、`arguments` 同级。 |
+| 响应字段来源 | 本文件归档的响应契约章节；只按本文件响应契约核对字段表 |
 
 ```json
 {
   "toolName": "tiktokShop/developerProxy",
+  "requestMode": "skill",
   "arguments": {"appType": "erp", "openId": "<openId>", "path": "order/202309/orders/search", "method": "POST"}
 }
 ```
@@ -109,3 +115,13 @@ TikTok Open API → 网关透传 httpStatus + body
 
 ---
 *More skills: [LinkFox Skills](https://skill.linkfox.com/)*
+
+## 授权标识与错误恢复
+
+使用 `tiktokShop/authorizedStores` 返回的字符串 `openId`。它是唯一授权记录 ID。保持同条记录的 `region`，ERP 的 `appType` 固定为 `erp`。把 `openId` 原样传给下游，不转数字，不用卖家原始 open_id、`shop_id`、`shop_cipher` 或 `authRecordId` 替代。
+
+若返回 `recovery.action=RESELECT_AUTHORIZATION` 或提示旧 ID 匹配多条授权，重新列出已授权店铺，按名称、地区与应用类型核对后选用新的授权记录。不要自动选第一条、猜测 ID 或重放原写操作。ID 命中但当前用户无权时停止。
+
+先判断 MCP、代理、上游 HTTP 状态及业务码。LinkFox 网关 `errcode` 兼容缺失、null、空白、整数 2xx 和旧版整数 `0`，也接受对应数字字符串。布尔值不是成功码。若返回 `ToolErrorResponse` XML，按错误处理并保留脱敏的 `errcode`、`errmsg` 和 `requestId`。独立的 TikTok 业务 `code` 为数字或字符串 0 表示成功。
+
+源套件所列 `tiktokShop/storeTokens` 不是选店或业务执行前置步骤。 WorkBuddy 不调用它读取凭证。
