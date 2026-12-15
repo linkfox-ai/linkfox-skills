@@ -214,6 +214,7 @@ Get your API key and configure the environment before using any skill.
 | `linkfox-sif-keyword-overview` | Get keyword search volume, competition, and CPC overview |
 | `linkfox-sif-keyword-summary` | Sif Keyword Summary |
 | `linkfox-sif-text-trademark-detection` | Sif Text Trademark Detection |
+| `linkfox-sif-trademark-graphic-detection` | SIF graphic trademark detection: find visually similar trademark candidates from product images and query supported jurisdictions, returning mark images, similarity scores, risk tiers, owners, and Nice classifications; for pre-listing screening only, not a legal infringement opinion |
 
 ### Sorftime
 
@@ -321,6 +322,7 @@ Get your API key and configure the environment before using any skill.
 | `linkfox-lingxing-erp` | Lingxing Erp |
 | `linkfox-maidalv-product-tro-detection` | Detect product TRO (Temporary Restraining Order) and trademark/patent/copyright infringement risk from a product image, returning risk level, infringement items, TRO plaintiff info, and an AI legal report |
 | `linkfox-mercado-product-selection` | Query Mercado Libre (Mexico, Brazil, Argentina, Chile, Colombia) product, catalog, keyword, category, trend, seller, review, exchange-rate, and plan-usage data via 24 tools through the LinkFox gateway |
+| `linkfox-pango-amazon` | Use Pango to look up Amazon product details and videos by ASIN or browse category Best Sellers |
 | `linkfox-pango-social-media-data` | Pango Social Media Data |
 | `linkfox-product-title-analyze` | Analyze and optimize Amazon product listing titles |
 | `linkfox-reefapi-product` | Reefapi Product |
@@ -331,6 +333,7 @@ Get your API key and configure the environment before using any skill.
 | `linkfox-seerfar-ozon-product-detail-search` | Fetch full detail of a single Ozon product by SKU (title, price, rating, reviews, QA, windowed total + daily-average + daily-trend sales, revenue, stock, category rank history, brand, seller, fulfillment, weight, listing age) via Seerfar |
 | `linkfox-seerfar-ozon-product-report-search` | Screen and filter Ozon products by sales, revenue, growth, conversion, price, rating, reviews, brand, seller, fulfillment, and listing-age metrics via Seerfar - the Ozon product report / selection screener returning per-product SKU, price (RUB), sales, revenue, conversion, rating, reviews, brand, seller, fulfillment, and listing age |
 | `linkfox-seerfar-ozon-shop-search` | List an Ozon shop's product catalog by seller ID with 30-day sales, price, rating, weight, fulfillment, seller type, return rate, and shop total sales via Seerfar |
+| `linkfox-seerfar-wildberries` | Research Wildberries products, monthly sales, variants, similar items, shops, categories, best sellers, and search keywords via Seerfar |
 | `linkfox-shopee-product-detail` | Retrieve one public Shopee listing across eight marketplaces with available pricing, sales, stock, variants, media, categories, shop, and rating data |
 | `linkfox-shopee-store-account-health` | Shopee Store Account Health |
 | `linkfox-shopee-store-add-on-deal` | Shopee Store Add On Deal |
