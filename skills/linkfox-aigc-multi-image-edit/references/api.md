@@ -80,6 +80,7 @@
 | chatId | String | 否 | Agent会话ID（兼容字段），最长128字符 |
 | messageId | String | 否 | Agent消息ID（兼容字段），最长128字符 |
 | title | String | 否 | 业务展示标题 |
+| containsSyntheticPerformer | Boolean | 否 | 创建时的顶层开关，默认关闭。开启后为本任务的 JPG、PNG、WebP 图片写入 XMP dc:subject 关键词 `contains-synthetic-performer`。查询沿用任务设置。 |
 | params | Object | 是 | 非空业务参数对象，字段见下表；身份由认证凭证解析，不传顶层memberId |
 
 #### params 业务参数
@@ -251,6 +252,8 @@ curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-
 | resultList[].id | 实际响应类型 | 资源编号，标量类型按实际返回值保留。 |
 | resultList[].url | string | 生成媒体下载地址。 |
 | resultList[].type | 实际响应类型 | 资源类型，取自下游 `extendField.type`，标量类型按实际返回值展示。 |
+| resultList[].containsSyntheticPerformer | Boolean | 仅请求打标时返回。只有 true 确认该图已写入。 |
+| resultList[].syntheticPerformerError | String | 打标失败或未确认的原因。照常下载并提示用户，不影响 SUCCESS 或费用，不重新生成。 |
 | errorMsg | string | 任务级错误信息。 |
 | costToken | integer / string | 实际查询返回费用，缺失时未知；不被创建时的 0 覆盖。 |
 | costCredit | integer / string | 业务封装保留 `X-Cost-Credit` 费用头。 |
@@ -261,7 +264,7 @@ curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-
 | details | string / object / array | 非标准响应的诊断内容。 |
 | transportHttpStatus | integer / null | 脚本保留外层 HTTP 状态，连接失败为 null。 |
 
-当前后端结果项只定义 `id`、`url`、`type`，未透出单项 `status/errorCode/errorMsg`、`width/height/format/size`、完整 `extendField` 或 `containsSyntheticPerformer`；不得推断缺失内容。下载兼容层仅在响应实际存在扩展字段时保留或使用，不生成这些字段。
+当前后端结果项基础字段为 `id`、`url`、`type`，未透出单项 `status/errorCode/errorMsg`、`width/height/format/size`、完整 `extendField`；不得推断缺失内容。下载兼容层仅在响应实际存在扩展字段时保留或使用，不生成这些字段。
 
 #### 下载与资产清单
 

@@ -89,6 +89,7 @@
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |------|------|------|------|------|
+| containsSyntheticPerformer | Boolean | 否 | false | 创建时的顶层开关，默认关闭。开启后为本任务的 JPG、PNG、WebP 图片写入 XMP dc:subject 关键词 `contains-synthetic-performer`。查询沿用任务设置。 |
 | imageUrls | array[string] | 否 | - | 参考图列表；不传或传空列表时为文生图，传入时为参考图生图，具体上限以动态配置 refImageCount 为准；查询失败用静态兜底表 |
 | prompt | string | 是 | - | 提示词，描述期望生成的图片内容 |
 | provider | string | 否 | LF智能模型 G-2.5 Sunburst | 模型枚举优先通过[查询模型枚举](#接口查询模型枚举)获取，使用脚本结果的 `models[].requestValue`；仅查询失败时使用下方静态列表兜底。用户指定时沿用其选择；内部请求值不向用户展示。 |
@@ -202,6 +203,8 @@ curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-
 | resultList[].id | string | 资源 ID。 |
 | resultList[].url | string | 生成图片 URL，已转存至 OSS。 |
 | resultList[].type | string | 资源类型。 |
+| resultList[].containsSyntheticPerformer | Boolean | 仅请求打标时返回。只有 true 确认该图已写入。 |
+| resultList[].syntheticPerformerError | String | 打标失败或未确认的原因。照常下载并提示用户，不影响 SUCCESS 或费用，不重新生成。 |
 | errorMsg | string / null | 错误消息，仅 FAILED 时有值。 |
 | errcode | integer / string / null | 业务状态码；判断方式见公共规则。 |
 | errmsg | string | 业务消息。 |

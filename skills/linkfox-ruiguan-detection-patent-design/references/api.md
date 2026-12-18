@@ -42,7 +42,7 @@ POST Body（JSON）：
 |------|------|------|--------|------|
 | imageUrl | string | 是 | - | 产品图片文件URL，用于与专利数据库进行比对（最大1000字符） |
 | queryMode | string | 是 | hybrid | 检索模式：`physical`（实物图检索）、`line`（线条图检索）、`hybrid`（混合检索）。最大1000字符 |
-| topNumber | integer | 是 | 100 | 召回专利数量（最大100） |
+| topNumber | integer | 是 | 100 | 召回专利数量，范围 1–500；缺失、空值或超出 1–500 返回 400 |
 | regions | string | 否 | US | 商品所售卖国家/地区代码，多选时用逗号隔开（如 `US,EU,CN`）。支持：US、EU、CN、JP、KR、DE、GB、FR、IT、AU、CA、BR、MX、IN、TH、SE、CH、IE、IL、DK、NZ、AT、BX、FI、WO。最大1000字符 |
 | productTitle | string | 否 | - | 产品标题，用于补充检索上下文（最大1000字符） |
 | productDescription | string | 否 | - | 产品描述，用于补充检索上下文（最大1000字符） |
@@ -130,7 +130,7 @@ POST Body（JSON）：
 | --inline | CLI flag | 强制完整打印，仍保存完整响应。 |
 | --no-cache | CLI flag | 不读取或更新检测响应缓存；默认使用 24 小时缓存。 |
 | 缓存键与路径 | 本地约定 | 参数以 ensure_ascii=False、sort_keys=True 序列化，取 SHA-256 前 16 位；缓存路径为 `<cwd>/linkfox/.cache/linkfox-ruiguan-detection-patent-design/linkfox-ruiguan-detection-patent-design-<hash>.json`。缓存包装保存 `_ruiguan_cache_version=1`、`http_status` 和完整响应 `body`；对象响应命中时标记 `_cache.hit=true`。缓存时效依据文件 mtime。 |
-| 缓存行为 | 本地约定 | 按参数保存响应，包括错误或空响应；命中不再次请求。确认需要重新调用时可使用 --no-cache。公共调用器始终收到 --no-cache，不另建第二份响应缓存。 |
+| 缓存行为 | 本地约定 | 按参数保存响应，包括错误或空响应；命中代表历史结果（24 小时过渡期内可能复用旧上限下的历史错误体），不再次请求。确认需要重新调用时可使用 --no-cache 并先说明额外消耗，不自动重试。公共调用器始终收到 --no-cache，不另建第二份响应缓存。 |
 | HTTP 状态诊断 | stderr | 新请求输出 `HTTP status`；缓存命中输出 `Cached HTTP status`，表示历史状态而非新请求。未记录状态的兼容缓存或连接失败显示 `unknown`，不能据此认定 HTTP 成功，也不自动重新请求。响应数据文件仍保存响应体，HTTP 状态不伪装成服务端业务字段。 |
 | 输出目录 | 本地约定 | 完整响应保存到当前工作目录下的 linkfox 会话目录，SESSION_ID 优先；禁止回退到家目录或 /tmp，当前目录不可写时在请求前报错。 |
 | 超过 5 次调用 | 费用限制 | 即将进行第 6 次及后续检测调用前，必须二次确认：明确告知用户已消耗算力及继续调用预计消耗，让用户决定是否继续。有 AskUserQuestion 时使用它，否则用当前环境可用的提问方式等待确认。按实际消耗核算，缓存命中不重复计入付费检测。 |

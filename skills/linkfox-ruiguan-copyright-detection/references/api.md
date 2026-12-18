@@ -41,7 +41,7 @@
 | 参数 | 类型 | 必填 | 默认值 | 说明 |
 |------|------|------|--------|------|
 | imageUrl | string | 是 | 无 | 检测的版权图片 URL，必须可公开访问，支持常见图片格式；最长 1000 字符。仅接收 URL，不直接接收本地文件。 |
-| topNumber | integer | 是 | 100 | 召回数量，最小 10，最大 200。快速扫描可用 10–20，全面审查可用 200。 |
+| topNumber | integer | 是 | 100 | 召回数量，范围 1–200。快速扫描可用 10–20，全面审查可用 200；缺失、空值或超出 1–200 返回 400。 |
 | enableRadar | boolean | 是 | true | 是否开启额外的侵权雷达判定。全面分析建议开启；仅需相似度、希望更快扫描时可关闭。 |
 
 调用时显式传入 `topNumber` 和 `enableRadar`。两者虽有声明的默认值，但是否可省略不作保证；脚本仅透传 JSON，不在本地补填字段或覆盖服务端默认值。
@@ -55,7 +55,7 @@
 | --no-cache | CLI flag | 否 | 禁用检测缓存的读取和写入。 |
 | --help | CLI flag | 否 | 查看本地帮助，不请求接口。 |
 
-- 检测脚本使用单层 24 小时响应体缓存：`<cwd>/linkfox/.cache/linkfox-ruiguan-copyright-detection/linkfox-ruiguan-copyright-detection-<参数哈希>.json`。参数哈希为排序后的 JSON 的 SHA-256 前 16 位；缓存文件直接存储响应体，命中对象响应时添加 `_cache.hit=true`。缓存包含错误或空结果，不自动绕过缓存重试。
+- 检测脚本使用单层 24 小时响应体缓存：`<cwd>/linkfox/.cache/linkfox-ruiguan-copyright-detection/linkfox-ruiguan-copyright-detection-<参数哈希>.json`。参数哈希为排序后的 JSON 的 SHA-256 前 16 位；缓存文件直接存储响应体，命中对象响应时添加 `_cache.hit=true`。缓存包含错误或空结果，命中代表历史结果（24 小时过渡期内可能复用旧上限下的历史错误体），不自动绕过缓存重试；确认需刷新时使用 `--no-cache` 并先说明额外消耗。
 - 实际请求的 HTTP 状态通过 stderr 的 `HTTP status` 诊断展示，不写入原始响应体。缓存未记录历史 HTTP 状态，命中时显示 `HTTP status: unavailable`，不能据此判为 HTTP 200 或正常响应；连接失败时状态同样不可用，结合原始错误与缓存提示区分。认证或用量问题按公共规则及 onboarding.md 处理，不自动重试。
 - 业务封装调用 `call_api.run` 时始终加入 `--no-cache`，避免公共调用器再建立第二层响应缓存。公共调用器不会读写其版本化缓存；检测缓存独立管理。
 - 原始响应每次都落盘，包括缓存命中和非对象 JSON；检测文件名保持 `linkfox-ruiguan-copyright-detection-<timestamp>.json`，时间戳精确到微秒。请求前检查实际会话数据目录和目标文件是否可写，不回退到家目录或临时目录。同一秒的多次结果分别保存；写入失败必须报错，不输出保存成功提示。

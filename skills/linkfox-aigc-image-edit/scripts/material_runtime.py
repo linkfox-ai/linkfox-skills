@@ -87,7 +87,7 @@ def prepare_media(params, scripts):
     return prepared
 
 
-def download_results(result, scripts):
+def download_results(result, scripts, *, mark_requested=False):
     if api_error(result):
         raise RuntimeError("查询响应异常，保留原始响应并停止下载")
     results = result.get("resultList")
@@ -112,7 +112,11 @@ def download_results(result, scripts):
                 items.append({"id": None, "type": None, "downloadError": "结果项不是对象，未下载"})
                 continue
             record = {"id": item.get("id"), "type": item.get("type")}
-            for key in ("status", "errorCode", "errorMsg"):
+            marked = item.get("containsSyntheticPerformer")
+            if marked is False or item.get("syntheticPerformerError") or (mark_requested and marked is not True):
+                reason = item.get("syntheticPerformerError") or ("写入失败" if marked is False else "未收到写入确认")
+                print(f"第 {index} 张图片 AI 人物打标失败或未确认（{reason}），保留图片，不重新生成。", file=sys.stderr)
+            for key in ("status", "errorCode", "errorMsg", "containsSyntheticPerformer", "syntheticPerformerError"):
                 if key in item:
                     record[key] = item[key]
             items.append(record)

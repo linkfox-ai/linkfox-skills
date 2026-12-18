@@ -82,6 +82,7 @@
 | chatId | String | 否 | Agent会话ID（兼容字段），最长128字符 |
 | messageId | String | 否 | Agent消息ID（兼容字段），最长128字符 |
 | title | String | 否 | 业务展示标题 |
+| containsSyntheticPerformer | Boolean | 否 | 创建时的顶层开关，默认关闭。开启后为本任务的 JPG、PNG、WebP 图片写入 XMP dc:subject 关键词 `contains-synthetic-performer`。查询沿用任务设置。 |
 | params | Object | 是 | 非空业务参数对象，字段见下表；身份由认证凭证解析，不传顶层memberId |
 
 #### params 业务参数
@@ -277,8 +278,10 @@ curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-
 | id | 未限定 | 结果资源编号；不假定固定类型。 |
 | url | string | 结果下载地址；成功后下载到本地，不当作输入素材重新上传。 |
 | type | 未限定 | 取自下游 extendField.type；不编造未提供的枚举。 |
+| containsSyntheticPerformer | Boolean | 仅请求打标时返回。只有 true 确认该图已写入。 |
+| syntheticPerformerError | String | 打标失败或未确认的原因。照常下载并提示用户，不影响 SUCCESS 或费用，不重新生成。 |
 
-当前后端不透出单项 status/errorCode/errorMsg、width/height/format/size、完整 extendField 或 containsSyntheticPerformer；不能据此推断单项生成失败原因或媒体属性。资产清单只记录实际返回的值和本地下载结果；异常结果项、缺失地址及下载失败均记录 downloadError，不影响其他有效成品下载，不把本地下载失败解释为生成失败。
+当前后端不透出单项 status/errorCode/errorMsg、width/height/format/size、完整 extendField；不能据此推断单项生成失败原因或媒体属性。资产清单只记录实际返回的值和本地下载结果；异常结果项、缺失地址及下载失败均记录 downloadError，不影响其他有效成品下载，不把本地下载失败解释为生成失败。
 
 记录 X-Cost-Token/X-Cost-Credit 实际费用，缺失表示未知；创建费用零值不得覆盖查询费用。SUCCESS 后保存原始查询与资产清单，下载失败不重建生成任务。
 

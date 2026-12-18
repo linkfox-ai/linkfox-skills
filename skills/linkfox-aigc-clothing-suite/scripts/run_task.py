@@ -45,12 +45,16 @@ def main():
         task_id = args.task_id
         artifact = None
     else:
-        unknown = set(params) - {"requestId", "chatId", "messageId", "title", "params"}
+        unknown = set(params) - {"requestId", "chatId", "messageId", "title", "containsSyntheticPerformer", "params"}
         if unknown:
-            parser.error("创建外层仅接受 requestId/chatId/messageId/title/params")
+            parser.error("创建外层仅接受 requestId/chatId/messageId/title/containsSyntheticPerformer/params")
         business_params = params.get("params")
         if not isinstance(business_params, dict) or not business_params:
             parser.error("params 必须为非空业务参数对象")
+        if "containsSyntheticPerformer" in business_params:
+            parser.error("containsSyntheticPerformer must be a top-level field")
+        if "containsSyntheticPerformer" in params and not isinstance(params["containsSyntheticPerformer"], bool):
+            parser.error("containsSyntheticPerformer must be a boolean")
         prepared = dict(params)
         prepared["params"] = prepare_media(business_params, scripts)
         created, artifact = invoke(scripts / CREATE_SCRIPT, prepared)
@@ -74,7 +78,7 @@ def main():
             raise RuntimeError("查询失败；保留 taskId，认证或算力问题按 references/onboarding.md 处理")
         status = result.get("status")
         if status == "SUCCESS":
-            paths, manifest = download_results(result, scripts)
+            paths, manifest = download_results(result, scripts, mark_requested=params.get("containsSyntheticPerformer") is True)
             print("最终费用：" + json.dumps({"costToken": result.get("costToken"), "costCredit": result.get("costCredit")}, ensure_ascii=False), file=sys.stderr)
             if not paths:
                 print("Saved full response: " + str(artifact))

@@ -51,7 +51,7 @@ POST Body（JSON）：
 | `imageUrl` | string | 图片来源二选一 | — | 公网 HTTP(S) 地址，8–4096 字符，无内嵌 URL 凭据 |
 | `imageBase64` | string | 图片来源二选一 | — | 图片字节的纯 Base64，不含 `data:image/...;base64,` 前缀；16–20971520 字符，上限为 20 MiB Base64 文本，约对应 15 MiB 原图 |
 | `title` | string | 否 | — | 如提供则 1–4096 字符；只能辅助图片，不能代替图片 |
-| `topK` | integer | 否 | 20 | 1–200；候选上限不是用户计费单位，不能据此推算用户售价 |
+| `topK` | integer | 否 | 20 | 1–500；超出范围或非整数返回 400；候选上限不是用户计费单位，不能据此推算用户售价 |
 | `semanticRerank` | boolean | 否 | false | 设置 `true` 可按外观特征复核并调整候选顺序，可能需要更长时间。填 JSON 布尔值 |
 | `regions` | string[] | 否 | — | ISO-2 地区码数组；每项 2 个英文字母，最多 64 项，不重复；支持的法域见 [接口：支持法域查询](#接口支持法域查询) |
 | `jurisdictionCodes` | string[] | 否 | — | 来源归属码，如 USID/EMID；每项 2–8 个英文字母，最多 32 项，不重复。不是 ISO-2 码；同时给 regions 时取交集 |

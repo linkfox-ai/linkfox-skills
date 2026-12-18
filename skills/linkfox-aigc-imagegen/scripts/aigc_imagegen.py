@@ -392,6 +392,8 @@ def main():
     if not isinstance(params, dict):
         _emit_failure({"error": "Parameters must be a JSON object", "errorCode": "INVALID_PARAMETERS"})
 
+    if "containsSyntheticPerformer" in params and not isinstance(params["containsSyntheticPerformer"], bool):
+        _emit_failure({"error": "containsSyntheticPerformer must be a boolean", "errorCode": "INVALID_PARAMETERS"})
     params = decode_nl_in_obj(params)
 
     member_id = params.get("memberId", "")
@@ -409,13 +411,18 @@ def main():
     print(f"Task created: taskId={task_id}, costToken={cost_token}", file=sys.stderr)
 
     result = poll_until_done(task_id, member_id)
-    result["costToken"] = cost_token
+    result.setdefault("costToken", cost_token)
     if result.get("error") or result.get("status") == "FAILED":
         result.setdefault("taskId", task_id)
         result.setdefault("error", result.get("errorMsg") or result.get("errmsg") or "Task generation failed")
         result.setdefault("errorCode", "TASK_FAILED")
         _emit_failure(result, 2 if result.get("errorCode") == "POLL_TIMEOUT" else 1)
 
+    if params.get("containsSyntheticPerformer"):
+        for index, item in enumerate(result.get("resultList") or [], 1):
+            if isinstance(item, dict) and item.get("containsSyntheticPerformer") is not True:
+                reason = item.get("syntheticPerformerError") or "未收到写入确认"
+                print(f"第 {index} 张图片 AI 人物打标失败或未确认（{reason}），保留图片，不重新生成。", file=sys.stderr)
     media_paths = _download_results(result)
     if not media_paths:
         _emit_failure({**result, "error": "No media was delivered; query the same taskId instead of creating a new task", "errorCode": "NO_MEDIA_DELIVERED", "taskId": task_id, "taskStatus": result.get("status", "UNKNOWN"), "status": "DELIVERY_FAILED", "canQuery": True})

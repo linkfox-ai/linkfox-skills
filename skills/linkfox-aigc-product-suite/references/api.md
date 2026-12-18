@@ -81,6 +81,7 @@
 | chatId | String | 否 | Agent 会话ID（兼容字段），最长128字符 |
 | messageId | String | 否 | Agent 消息ID（兼容字段），最长128字符 |
 | title | String | 否 | 业务展示标题 |
+| containsSyntheticPerformer | Boolean | 否 | 创建时的顶层开关，默认关闭。开启后为本任务的 JPG、PNG、WebP 图片写入 XMP dc:subject 关键词 `contains-synthetic-performer`。查询沿用任务设置。 |
 | params | Object | 是 | 非空业务参数对象，字段见下表；身份由认证凭证解析，不传顶层memberId |
 
 #### params 业务参数
@@ -133,7 +134,7 @@
 #### 业务约定与限制
 
 - 至少选择一种图片类型，对应数量设为 1 或以上；可同时选择多种，未填写按 0 计算。未开启自动提取时 sellerPoint 必填；其余可选项的默认值与模型条件见上表和模型表。
-- 请求外层只定义 requestId、chatId、messageId、title、params。业务字段放入 params，成员和团队由认证身份解析，不传顶层 memberId。普通技能不发渠道头时 externalAgentPlatform 默认 skill，不伪装 workbuddy。
+- 请求外层只定义 requestId、chatId、messageId、title、containsSyntheticPerformer、params。业务字段放入 params，成员和团队由认证身份解析，不传顶层 memberId。普通技能不发渠道头时 externalAgentPlatform 默认 skill，不伪装 workbuddy。
 - requestId 为可选兼容字段；提供时原样转发，缺失时不自动生成。同一任务使用已接受的 taskId 恢复查询，超时不自动重新提交。
 - 所有素材，包括外部公开 HTTP(S) URL，必须先按 [file-upload.md](file-upload.md) 使用本包 Base64 上传，得到 viewUrl；上传失败停止，查询不重复上传，不使用 STS/OSS。只处理本任务需要的素材，不要求视频翻译上传无关图片，视频编辑的参考图片可选；这些通用上传兼容能力不扩大本套图生成范围。
 - 网关契约以 tools 的 feature-workbuddy-change 分支为准，外层为 OpenApiImageMakeDto。网关内部转发 `/image/auth/agent/imagemake/productMarketMaterial`；下游 V4 文档 `/image/v4/make/productMarketMaterial` 仅说明业务能力，不能替换网关端点，V3/V4 路径或其他模型别名不作为本技能调用入口。
@@ -319,6 +320,8 @@ curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-
 | resultList[].id | String | 资源编号。 |
 | resultList[].url | String | 生成结果地址，成功后下载本地媒体。 |
 | resultList[].type | String | 下游 extendField.type 的素材类型，见下表。 |
+| resultList[].containsSyntheticPerformer | Boolean | 仅请求打标时返回。只有 true 确认该图已写入。 |
+| resultList[].syntheticPerformerError | String | 打标失败或未确认的原因。照常下载并提示用户，不影响 SUCCESS 或费用，不重新生成。 |
 | errorMsg | String | 任务级生成错误；未提供单项错误。 |
 | costToken | Integer | 查询返回的实际 Token 消耗，头 X-Cost-Token 优先，缺失表示未知。 |
 | costCredit | Integer / String | 头 X-Cost-Credit 提供的实际费用；不使用创建零值覆盖。 |
@@ -345,7 +348,7 @@ curl -H 'REQUEST_MODE: skill' -sS -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-
 | closeUpWhite | 白底特写图：白底的商品局部特写 |
 | whiteBg | 白底图：商品精修白底主图 |
 
-当前后端不返回单项 status/errorCode/errorMsg、width/height/format/size、完整 extendField 或 containsSyntheticPerformer；不得推断未返回信息。下载器兼容已保存响应中的单项字段，不补造这些字段。
+当前后端不返回单项 status/errorCode/errorMsg、width/height/format/size、完整 extendField；不得推断未返回信息。下载器兼容已保存响应中的单项字段，不补造这些字段。
 
 #### 下载与交付字段
 

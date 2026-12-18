@@ -56,12 +56,16 @@ def main():
         task_id = args.task_id
         artifact = None
     else:
-        unknown = set(params) - {"requestId", "chatId", "messageId", "title", "params"}
+        unknown = set(params) - {"requestId", "chatId", "messageId", "title", "containsSyntheticPerformer", "params"}
         if unknown:
-            parser.error("Creation accepts only requestId/chatId/messageId/title/params at the top level")
+            parser.error("Creation accepts only requestId/chatId/messageId/title/containsSyntheticPerformer/params at the top level")
         business_params = params.get("params")
         if not isinstance(business_params, dict) or not business_params:
             parser.error("params must be a nonempty business-parameter object")
+        if "containsSyntheticPerformer" in business_params:
+            parser.error("containsSyntheticPerformer must be a top-level field")
+        if "containsSyntheticPerformer" in params and not isinstance(params["containsSyntheticPerformer"], bool):
+            parser.error("containsSyntheticPerformer must be a boolean")
         prepared = dict(params)
         prepared["params"] = prepare_media(business_params, scripts)
         created, artifact = invoke(scripts / CREATE_SCRIPT, prepared)
@@ -85,7 +89,7 @@ def main():
             raise RuntimeError("Query failed; keep taskId and follow references/onboarding.md for auth/billing errors")
         status = result.get("status")
         if status == "SUCCESS":
-            paths, manifest = download_results(result, scripts)
+            paths, manifest = download_results(result, scripts, mark_requested=params.get("containsSyntheticPerformer") is True)
             print("Final cost: " + json.dumps({"costToken": result.get("costToken"), "costCredit": result.get("costCredit")}, ensure_ascii=False), file=sys.stderr)
             if not paths:
                 print("Saved full response: " + str(artifact))
