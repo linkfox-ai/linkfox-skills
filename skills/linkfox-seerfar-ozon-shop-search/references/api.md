@@ -102,6 +102,8 @@
 | rating | number | 统一评分，映射自 `reviewRating` |
 | reviewRating | number | 商品评分 |
 | weight | number | 商品重量，单位 g |
+| volume | number | 商品体积，单位 L；部分商品可能缺失，使用前判空 |
+| dimension | string | 商品尺寸，单位 mm（包装长×宽×高字符串，如 `177×107×51`，分隔符为 `×`）；部分商品可能为空串或缺失，使用前判空 |
 | sales | integer | 商品近 30 天销量 |
 | monthlySalesUnits | integer | 统一月销量，映射自 `sales` |
 | upTime | integer | 商品上架时间，毫秒时间戳 |

@@ -146,11 +146,19 @@ POST Body（JSON）：
 |------|------|------|
 | asin | string | ASIN |
 | title | string | 商品标题 |
+| itemHighlights | string / null | 商品亮点（Item Highlights），标题之外的简短商品信息；最多 125 个字符，不可用时可能为 null、空字符串或缺失 |
+| features | array[string] / null | 商品五点描述（产品特性/要点列表，最多 5 条；每条最多 1000 字符，不可用时为 null） |
 | brand | string | 品牌 |
+| brandStoreName | string / null | 品牌旗舰店名称 |
+| brandStoreUrl | string / null | 品牌旗舰店链接 |
+| hasBrandStore | boolean | 是否有品牌旗舰店 |
 | manufacturer | string | 制造商 |
 | model | string | 型号 |
 | price | number | 当前价格（单位：元，如美元/欧元等） |
 | primePrice | number | Prime价格 |
+| oldPrice | number / null | 标价/划线价（List Price，单位：元，如美元/欧元等） |
+| coupon | array[integer] / null | 优惠券信息数组（索引 0 为一次性优惠券，索引 1 为订阅省优惠券；正数为最小货币单位抵扣金额，负数为折扣百分比） |
+| promotions | array / null | 当前促销活动列表（含 `type`、`amount`、`discountPercent`、`snsBulkDiscountPercent`） |
 | currency | string | 币种 |
 | salesRank | integer | 销售排名 |
 | salesRank30 | integer | 近30天平均销售排名 |
@@ -173,7 +181,9 @@ POST Body（JSON）：
 | rating | number | 当前评分（0.0-5.0） |
 | ratings | integer | 评分数量 |
 | reviewCount | integer | 评论数量 |
-| availableDate | string | 上架时间（yyyy-MM-dd HH:mm:ss） |
+| availableDate | string | 上架时间（Keepa 跟踪时间，yyyy-MM-dd HH:mm:ss） |
+| listedSince | string / null | 亚马逊首次上架时间（yyyy-MM-dd HH:mm:ss） |
+| onlineDays | integer / null | 上架天数（优先按 `listedSince` 计算，缺省按 `availableDate` 计算） |
 | lastUpdate | string | 最后更新时间（yyyy-MM-dd HH:mm:ss） |
 | imageUrl | string | 图片URL（请求地址） |
 | productImageUrls | array | 商品图片列表 |
@@ -184,9 +194,13 @@ POST Body（JSON）：
 | subcategories | array | 子类目列表，包含 code(类目ID)、rank(排名)、label(类目名称) |
 | fulfillment | string | 配送方式（AMZ, FBA, FBM） |
 | buyBoxSellerId | string | 购买按钮卖家ID |
+| buyBoxShippingCountry | string / null | 购买按钮卖家默认发货国家代码（亚马逊自营时为 null） |
 | sellerNum | integer | 卖家数 |
 | parentAsin | string | 父ASIN |
-| variationNum | integer | 变体数量 |
+| variationNum | integer | 变体数量（批量搜索不返回子变体明细 `variations` 与长描述 `description`） |
+| productType | integer / null | 产品类型（0=标准，1=可下载，2=电子书，3=不可访问，4=无效，5=变体父项） |
+| productGroup | string / null | 产品组（如 Camera） |
+| itemType | string / null | 商品类型标识（对应 Keepa 的 type 字段） |
 | color | string | 颜色 |
 | dimension | string | 尺寸 |
 | dimensionsType | string | 尺寸类型 |
@@ -205,7 +219,9 @@ POST Body（JSON）：
 | isHazmat | boolean | 是否为危险品 |
 | referralFeePercentage | number | 推荐费百分比 |
 | fbaFees | number | FBA配送费（单位：元） |
-| profit | number | 利润率（百分比，如25.5表示25.5%） |
+| platformFee | number / null | 平台佣金金额（单位：元，按当前价格与推荐费百分比计算） |
+| profitAmount | number / null | 预估利润金额（单位：元，当前价格扣除 FBA 配送费与平台佣金，仅两者均可用时计算） |
+| profit | number | 利润率（百分比，仅扣除 FBA 配送费口径，如25.5表示25.5%） |
 | urlSlug | string | URL Slug |
 | sourceType | string | 来源类型：keepa |
 | sourceTool | string | 来源工具 |

@@ -114,7 +114,7 @@ Get your API key and configure the environment before using any skill.
 
 | Skill | Description |
 | --- | --- |
-| `linkfox-echotik-batch-product-detail` | Batch-fetch detailed TikTok Shop product metrics (multi-period sales and GMV, live, video, influencer, and views data) by product ID or URL |
+| `linkfox-echotik-batch-product-detail` | Batch-fetch detailed TikTok Shop product metrics (multi-period sales and GMV, SKU stock summary and per-SKU stock, live, video, influencer, and views data) and query daily historical product trends (sales, GMV, avg price, influencer/video/live counts) by product ID or URL |
 | `linkfox-echotik-batch-video-detail` | Batch-fetch detailed TikTok video metrics (views with 1d/7d/30d breakdown, likes with increments, comments, shares, favorites, video sales and GMV, duration, resolution, publish date, creator, and ad/AI/selling flags) by video ID or video URL |
 | `linkfox-echotik-category` | Query EchoTik TikTok category dictionaries, category market details, and historical sales trends |
 | `linkfox-echotik-get-video-download-url` | Resolve a TikTok video URL into no-watermark and watermarked download links, plus playback URL and cover images |
@@ -299,6 +299,7 @@ Get your API key and configure the environment before using any skill.
 | `linkfox-aigc-video-translate` | Translate speech in an existing video into a target language with optional lip synchronization. |
 | `linkfox-aigc-videogen` | Aigc Videogen |
 | `linkfox-aigc-videogen-multi` | Aigc Videogen Multi |
+| `linkfox-app-builder` | App Builder |
 | `linkfox-chuhaijiang-tiktok-ads` | Research public TikTok ads and creative assets with filtered discovery, detailed performance data, promoted-product relationships, content-structure analysis, and embeddings |
 | `linkfox-chuhaijiang-tiktok-creator` | Research TikTok creators with multi-filter search, detailed profiles, related livestream/product/video drill-downs, and agency, commerce, and follower-growth rankings |
 | `linkfox-chuhaijiang-tiktok-live` | Research public TikTok livestream commerce with multi-filter discovery, detailed room and performance metrics, and products sold in each livestream |
@@ -326,13 +327,13 @@ Get your API key and configure the environment before using any skill.
 | `linkfox-pango-social-media-data` | Pango Social Media Data |
 | `linkfox-product-title-analyze` | Analyze and optimize Amazon product listing titles |
 | `linkfox-reefapi-product` | Reefapi Product |
-| `linkfox-seerfar-ozon-category-search` | List an Ozon category's products by categoryId with category aggregates (total sales, total revenue, average price, rating, seasonality) and per-product sales, price, rating, reviews, brand, seller, and fulfillment via Seerfar |
+| `linkfox-seerfar-ozon-category-search` | List an Ozon category's products by categoryId with category aggregates (total sales, total revenue, average price, rating, seasonality) and per-product sales, price, rating, reviews, brand, seller, weight, volume, dimensions, and fulfillment via Seerfar |
 | `linkfox-seerfar-ozon-keyword-back-search` | Reverse-lookup Ozon (and Wildberries) search keywords by a product SKU list (organic and ad terms), filtered by search volume, growth, competition, natural/ad rank, exposure, and conversion metrics via Seerfar |
 | `linkfox-seerfar-ozon-keyword-mining` | Mine Ozon (and Wildberries) keywords around a seed term, filtered by search volume, growth, competition, price, relevancy, and conversion metrics via Seerfar |
 | `linkfox-seerfar-ozon-market-keyword-search` | Search and filter Ozon (and Wildberries) market keywords by search volume, growth, competition, price, and conversion metrics via Seerfar |
-| `linkfox-seerfar-ozon-product-detail-search` | Fetch full detail of a single Ozon product by SKU (title, price, rating, reviews, QA, windowed total + daily-average + daily-trend sales, revenue, stock, category rank history, brand, seller, fulfillment, weight, listing age) via Seerfar |
-| `linkfox-seerfar-ozon-product-report-search` | Screen and filter Ozon products by sales, revenue, growth, conversion, price, rating, reviews, brand, seller, fulfillment, and listing-age metrics via Seerfar - the Ozon product report / selection screener returning per-product SKU, price (RUB), sales, revenue, conversion, rating, reviews, brand, seller, fulfillment, and listing age |
-| `linkfox-seerfar-ozon-shop-search` | List an Ozon shop's product catalog by seller ID with 30-day sales, price, rating, weight, fulfillment, seller type, return rate, and shop total sales via Seerfar |
+| `linkfox-seerfar-ozon-product-detail-search` | Fetch full detail of a single Ozon product by SKU (title, price, rating, reviews, QA, windowed total + daily-average + daily-trend sales, revenue, stock, category rank history, brand, seller, fulfillment, weight, volume, dimensions, listing age) via Seerfar |
+| `linkfox-seerfar-ozon-product-report-search` | Screen and filter Ozon products by sales, revenue, growth, conversion, price, rating, reviews, brand, seller, fulfillment, and listing-age metrics via Seerfar - the Ozon product report / selection screener returning per-product SKU, price (RUB), sales, revenue, conversion, rating, reviews, brand, seller, fulfillment, weight, volume, dimensions, and listing age |
+| `linkfox-seerfar-ozon-shop-search` | List an Ozon shop's product catalog by seller ID with 30-day sales, price, rating, weight, volume, dimensions, fulfillment, seller type, return rate, and shop total sales via Seerfar |
 | `linkfox-seerfar-wildberries` | Research Wildberries products, monthly sales, variants, similar items, shops, categories, best sellers, and search keywords via Seerfar |
 | `linkfox-shopee-product-detail` | Retrieve one public Shopee listing across eight marketplaces with available pricing, sales, stock, variants, media, categories, shop, and rating data |
 | `linkfox-shopee-store-account-health` | Shopee Store Account Health |

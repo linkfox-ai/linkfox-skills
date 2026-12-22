@@ -48,7 +48,7 @@ POST Body（JSON）。以下字段与接口 `inputSchema` 一致。
 #### 使用限制
 
 - **单 SKU 查询**：本接口一次只查一个商品详情，无批量/列表模式。
-- **窗口仅作用于销量聚合**：`dateRange` 只影响 `totalSales` / `dailySales` / `totalRevenue` / `salesTrendVOList` / `startDate` / `endDate` 等销量类字段；商品元数据（标题、价格、评分、品牌、卖家、重量、配送方式等）为当下快照，不受窗口影响。
+- **窗口仅作用于销量聚合**：`dateRange` 只影响 `totalSales` / `dailySales` / `totalRevenue` / `salesTrendVOList` / `startDate` / `endDate` 等销量类字段；商品元数据（标题、价格、评分、品牌、卖家、重量、体积、尺寸、配送方式等）为当下快照，不受窗口影响。
 - **估算数据**：销量和销售额为 Seerfar 在所选窗口内的模型估算，不是 Ozon 官方数据。
 
 #### 脚本选项与运行约定
@@ -120,6 +120,8 @@ POST Body（JSON）。以下字段与接口 `inputSchema` 一致。
 | sourceType | string | 数据源，固定 `ozon` |
 | sourceTool | string | 来源工具，标识 Seerfar Ozon 接口（如 `Seerfar-Ozon-查竞品`） |
 | weight | number | 商品重量，单位 g；实物商品返回，数字/服务类商品（如订阅会员）不返回，使用前判空。 |
+| volume | number | 商品体积，单位 L；实物商品返回，数字/服务类或未填尺寸商品可能不返回，使用前判空。 |
+| dimension | string | 商品尺寸，单位 mm（包装长×宽×高字符串，如 `177×107×51`，分隔符为 `×`）；实物商品返回，数字/服务类或未填尺寸商品可能为空串或缺失，使用前判空。 |
 | grossMargin | number | schema 定义的毛利率；部分商品（如 Ozon 平台自营卖家）不返回，使用前判空。 |
 
 #### salesTrendVOList[*] 每日销量对象

@@ -62,11 +62,11 @@ POST Body（JSON）：
 
 脚本入口为 `python scripts/echotik_list_seller_product.py '<JSON 参数>' [--inline] [--no-cache]`。由 `call_api.run` 统一调用接口、缓存与输出；只有一层响应缓存。
 
-默认缓存有效期为 24 小时，目录为 `<cwd>/linkfox/.cache/linkfox-echotik-list-seller-product/`。缓存键为请求 JSON 排序序列化后的 SHA-256 前 16 位；有效期内的缓存可复用，命中时包含 `_cache.hit=true`。启用缓存时，空结果和错误响应也会写入缓存，不自动重试或换参。
+默认缓存有效期为 24 小时，目录为 `<cwd>/linkfox/.cache/linkfox-echotik-list-seller-product/`。仅缓存 HTTP 200 且 `errcode` 正常的成功响应，错误不缓存；缓存键按网关、端点、API Key 不可逆 SHA-256 摘要（不保存原 Key）与请求 JSON 排序序列化后的 SHA-256 前 16 位计算，使用含 HTTP 状态的版本化格式，命中时包含 `_cache.hit=true`。
 
 认证优先读取 `LINKFOX_AGENT_API_KEY`，回退 `LINKFOXAGENT_API_KEY`；网关采用 `LINKFOX_TOOL_GATEWAY` 或公共规则默认地址。请求保留 `SESSION_ID`、`MESSAGE_ID`、`MODE_ID`、`APP_NAME` 上下文头。
 
-业务入口在调用前确认当前工作目录可写，完整数据及会话元数据只写入 `<cwd>/linkfox/`，不回退 `ACPX_WORKSPACES`、家目录或临时目录；禁止写入 `/tmp`。具体输出形式见 `SKILL.md` 的输出策略。
+业务入口在调用前确认当前工作目录及会话 `data` 目录可写，独占创建微秒级文件名防止同秒覆盖；完整数据及会话元数据只写入 `<cwd>/linkfox/`，不回退 `ACPX_WORKSPACES`、家目录或临时目录，禁止写入 `/tmp`。HTTP 或业务错误时向 stderr 报告原因并以非零状态退出。具体输出形式见 `SKILL.md` 的输出策略。
 
 ### 响应结构
 
@@ -114,6 +114,15 @@ POST Body（JSON）：
 | ratings | integer | 评论数 |
 | reviewCount | integer | 评论数量 |
 | productCommissionRate | number | 商品佣金比例（小数，如 0.05 表示 5%） |
+| totalStock | integer / null | SKU 总库存（由上游 `skus` 汇总；所有 SKU 均无有效库存字段时为 `null`，不代表库存 0；通常存在 1–2 天采集延迟） |
+| skuCount | integer | SKU 数量（上游未返回 `skus` 时为 `0`） |
+| totalIflCnt | integer | 总带货达人数 |
+| totalIflVideo1dCnt | integer | 1天内视频带货达人数 |
+| totalIflVideo7dCnt | integer | 7天内视频带货达人数 |
+| totalIflVideo30dCnt | integer | 30天内视频带货达人数 |
+| totalIflLive1dCnt | integer | 1天内直播带货达人数 |
+| totalIflLive7dCnt | integer | 7天内直播带货达人数 |
+| totalIflLive30dCnt | integer | 30天内直播带货达人数 |
 | categoryName | string | 商品品类名称 |
 | categoryIds | array | 商品品类ID列表 |
 | salesFlagText | string | 带货方式 |

@@ -1,6 +1,6 @@
 ---
 name: linkfox-echotik-list-seller-product
-description: 查询指定 TikTok Shop 店铺的在售商品，展示商品标题、图片、价格、多周期销量与销售额（GMV）、评分、评论、佣金、上架时间、带货方式和品类。适用于已知店铺的商品目录查看、店铺选品、近期热销与佣金表现分析，无需明确提及 EchoTik。不适用于全站商品发现、店铺搜索、店铺完整资料、达人或视频分析，以及其他电商平台数据查询。
+description: 查询指定 TikTok Shop 店铺的在售商品，展示商品标题、图片、价格、多周期销量与销售额（GMV）、SKU 汇总库存、带货达人数、评分、评论、佣金、上架时间、带货方式和品类。适用于已知店铺的商品目录查看、店铺选品、近期热销、库存与佣金表现分析，无需明确提及 EchoTik。不适用于全站商品发现、店铺搜索、店铺完整资料、达人或视频分析，以及其他电商平台数据查询。
 ---
 
 # EchoTik TikTok 店铺商品列表
@@ -43,12 +43,14 @@ description: 查询指定 TikTok Shop 店铺的在售商品，展示商品标题
 ## 执行方式
 
 - **直接调用接口**：接口端点、完整参数、响应和错误码见 `references/api.md`。
-- **脚本调用（推荐）**：`python scripts/echotik_list_seller_product.py '<JSON 参数>' [--inline]`。
+- **脚本调用（推荐）**：`python scripts/echotik_list_seller_product.py '<JSON 参数>' [--inline] [--no-cache]`。
 - **成本约束**：本工具会消耗算力。同一会话、同一参数组合默认只调用一次，脚本提供 24 小时本地缓存。失败或空结果时，不得自动更换关键词、翻页或修改邮编连续试探；需要继续检索时，先向用户说明额外消耗。
+- **错误和缓存**：HTTP、业务或响应格式失败时，脚本报告原因并以非零状态退出。只缓存 HTTP 200 且正常 `errcode` 的成功响应，按网关、端点、参数与身份哈希隔离；不含 HTTP 状态的旧缓存不再复用。
 
 ### 输出策略
 
 - 始终保存完整响应，目标路径为 `<cwd>/linkfox/<YYYY-MM-DD>/<session>/data/linkfox-echotik-list-seller-product-<timestamp>.json`。`<cwd>` 为脚本运行时的工作目录，`<session>` 优先取环境变量 `SESSION_ID`，用于聚合同一任务的数据。禁止写入 `/tmp`，当前目录不可写时应报错。
+- HTTP、业务或响应格式错误时，脚本报告原因并以非零状态退出。HTTP 成功但响应不是 JSON 对象时，没有结果文件。
 - 响应体不超过 8 KB：保存后，将完整 JSON 打印到标准输出。
 - 响应体超过 8 KB：保存后，标准输出仅展示摘要，包括顶层字段、常见计数（如 `total`、`costToken`）、最大列表字段的长度和前 3 条样本。
 - 添加 `--inline` 可强制全量打印到标准输出，同时仍保存文件。

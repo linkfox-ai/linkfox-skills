@@ -63,8 +63,8 @@ POST Body（JSON）：
 #### 接口使用限制
 
 - 批量数量与字符串长度上限见请求参数表。超出范围需分批，额外调用仍遵守成本约束，不自动批量试探。
-- 不返回完整商品描述或评论正文，Item Highlights 不等于五点描述或完整描述。
-- Item Highlights 无需额外请求参数，`history=0` 也可返回；是否有值依赖后端已部署透传能力及上游数据，不能承诺每个 ASIN 均有值。
+- 不返回评论正文；Item Highlights（`itemHighlights`）、五点描述（`features`）与商品描述（`description`）为三个独立字段，不可互换。
+- `itemHighlights`、`features`、`description`、`variations`、`coupon`、`promotions` 等字段均由本接口直接透出且不额外消耗 Keepa token，但底层不传 Keepa `offers` 实时刷新参数，因此 `coupon`、`promotions`、`variations`、`description` 均基于 Keepa 数据库缓存数据，可能为 `null` 或非实时缓存值，不能承诺实时或每个 ASIN 均有值；`variations` 详情最多返回前 100 个子变体，`variationNum` 保留完整有效变体总数。
 - `history=1` 可请求价格历史、销售排名等时间序列数据；本接口未定义完整价格或 Buy Box 历史序列的响应结构，不承诺历史价格图表。
 - 数据新鲜度以 `lastUpdate` 为准；历史数据仅在启用历史选项且上游可用时展示。
 
@@ -91,13 +91,21 @@ POST Body（JSON）：
 | asin | string | ASIN |
 | title | string | 商品标题 |
 | itemHighlights | string / null | 商品亮点（Item Highlights），标题之外的简短商品信息；最多 125 个字符，不可用时可能为 null、空字符串或缺失 |
+| features | array[string] / null | 商品五点描述（产品特性/要点列表，最多 5 条；每条最多 1000 字符，不可用时为 null） |
+| description | string / null | 商品完整描述（最多 4000 字符；可能包含 HTML 标记，不可用时为 null） |
 | brand | string | 品牌 |
+| brandStoreName | string / null | 品牌旗舰店名称 |
+| brandStoreUrl | string / null | 品牌旗舰店链接 |
+| hasBrandStore | boolean | 是否有品牌旗舰店 |
 | manufacturer | string | 制造商 |
 | model | string | 型号 |
 | color | string | 颜色 |
 | material | string | 产品的材质，指其构造中使用的主要材料 |
 | price | number | 当前价格（单位：元，如美元/欧元等） |
 | primePrice | number | prime价格 |
+| oldPrice | number / null | 标价/划线价（List Price，单位：元，如美元/欧元等） |
+| coupon | array[integer] / null | 优惠券信息数组（索引 0 为一次性优惠券，索引 1 为订阅省优惠券；正数为最小货币单位抵扣金额，负数为折扣百分比） |
+| promotions | array / null | 当前促销活动列表（详见下方 `products[].promotions[]`） |
 | currency | string | 币种 |
 | rating | number | 当前评分（0.0-5.0，如4.5星） |
 | ratings | integer | 评分数量 |
@@ -120,7 +128,9 @@ POST Body（JSON）：
 | monthlySalesUnits10MonthsAgo | integer | 10月前月销量 |
 | monthlySalesUnits11MonthsAgo | integer | 11月前月销量 |
 | monthlySalesUnits12MonthsAgo | integer | 12月前月销量 |
-| availableDate | string | 上架时间（yyyy-MM-dd HH:mm:ss） |
+| availableDate | string | 上架时间（Keepa 跟踪时间，yyyy-MM-dd HH:mm:ss） |
+| listedSince | string / null | 亚马逊首次上架时间（yyyy-MM-dd HH:mm:ss） |
+| onlineDays | integer / null | 上架天数（优先按 `listedSince` 计算，缺省按 `availableDate` 计算） |
 | lastUpdate | string | 最后更新时间（yyyy-MM-dd HH:mm:ss） |
 | imageUrl | string | 图片URL（请求地址） |
 | productImageUrls | array | 商品图片列表 |
@@ -140,11 +150,18 @@ POST Body（JSON）：
 | packageQuantity | integer | 包装中商品的数量，不可用时为0或-1 |
 | fulfillment | string | 配送方式(AMZ,FBA,FBM) |
 | fbaFees | number | FBA配送费（单位：元） |
+| platformFee | number / null | 平台佣金金额（单位：元，按当前价格与推荐费百分比计算） |
+| profitAmount | number / null | 预估利润金额（单位：元，当前价格扣除 FBA 配送费与平台佣金，仅两者均可用时计算） |
 | referralFeePercentage | number | 推荐费百分比 |
-| profit | number | 利润率（百分比，如25.5表示25.5%） |
+| profit | number | 利润率（百分比，仅扣除 FBA 配送费口径，如25.5表示25.5%） |
 | buyBoxSellerId | string | 购买按钮卖家ID |
+| buyBoxShippingCountry | string / null | 购买按钮卖家默认发货国家代码（亚马逊自营时为 null） |
 | sellerNum | integer | 卖家数 |
-| variationNum | integer | 变体数量 |
+| variationNum | integer | 变体数量（完整有效变体总数） |
+| variations | array / null | 子变体详情列表（最多返回前 100 个，详见下方 `products[].variations[]`） |
+| productType | integer / null | 产品类型（0=标准，1=可下载，2=电子书，3=不可访问，4=无效，5=变体父项） |
+| productGroup | string / null | 产品组（如 Camera） |
+| itemType | string / null | 商品类型标识（对应 Keepa 的 type 字段） |
 | parentAsin | string | 父ASIN |
 | rootCategory | integer | 根类目ID |
 | categoryTree | string | 类目树 |
@@ -172,7 +189,24 @@ POST Body（JSON）：
 | rank | 未明确 | 排名，保持实际返回类型。 |
 | label | 未明确 | 类目名称，保持实际返回类型。 |
 
-`columns`、`productImageUrls` 的元素结构以实际完整响应为准，不补造嵌套字段。商品的 `0` / `-1` 不可用值、毫米尺寸、克重量、历史月份及 Item Highlights 缺失约定按字段表处理。
+#### products[].promotions[] 促销活动对象
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| type | string | 促销类型，如 `SNS`。 |
+| amount | number / null | 折扣金额（单位：元）。 |
+| discountPercent | integer / null | 折扣百分比。 |
+| snsBulkDiscountPercent | integer / null | 订阅省批量折扣百分比。 |
+
+#### products[].variations[] 子变体详情对象
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| asin | string / null | 子变体 ASIN。 |
+| imageUrl | string / null | 子变体样本图片完整 URL。 |
+| attributes | array / null | 子变体属性列表，每项包含 `dimension`（维度名，如 `Color`、`Size`）与 `value`（属性值）。 |
+
+`columns`、`productImageUrls` 的元素结构以实际完整响应为准，不补造嵌套字段。商品的 `0` / `-1` 不可用值、毫米尺寸、克重量、历史月份及 Item Highlights / 五点描述缺失约定按字段表处理。
 
 ### 响应码规则
 

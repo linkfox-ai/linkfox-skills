@@ -1,6 +1,6 @@
 ---
 name: linkfox-seerfar-ozon-shop-search
-description: 按 Ozon 店铺或卖家编号查询 Seerfar 数据库中的商品列表，查看近 30 天销量、价格、评分、重量、配送方式、卖家类型、退货取消率及店铺汇总数据。适用于竞品店铺商品分析、畅销商品挖掘、新品和价格带研究；用户希望查看某个 Ozon 店铺的商品与销量时使用，无需明确提及 Seerfar。不适用于市场关键词发现、类目浏览或单个商品的完整详情查询。
+description: 按 Ozon 店铺或卖家编号查询 Seerfar 数据库中的商品列表，查看近 30 天销量、价格、评分、重量、体积、尺寸（长宽高）、配送方式、卖家类型、退货取消率及店铺汇总数据。适用于竞品店铺商品分析、畅销商品挖掘、新品和价格带研究；用户希望查看某个 Ozon 店铺的商品与销量时使用，无需明确提及 Seerfar。不适用于市场关键词发现、类目浏览或单个商品的完整详情查询。
 ---
 
 # Seerfar Ozon 店铺商品搜索
@@ -77,7 +77,7 @@ description: 按 Ozon 店铺或卖家编号查询 Seerfar 数据库中的商品�
 - **清晰展示数据**：使用表格展示可用指标，不附加主观建议。
 - **先展示店铺背景，再展示商品**：先列出 `totalSales`、`totalRevenue`、`productCount`、`dailySales`、店铺 `rating` 及顶层 `fulfillment` 分布，再展示 `sku`、`price`、`sales`、`reviewRating`、`weight`、`sellerType`、商品 `fulfillment`、`returnCancellationRate`。
 - **区分全店和本页**：全店销量、销售额、日均销量及配送分布不受分页影响；`productCount` 是全店商品总数，`total` 是本页记录数，不能混用。
-- **标明统计口径和单位**：`sales` 与 `monthlySalesUnits` 按近 30 天销量展示；价格和销售额以卢布（₽）展示，使用响应的 `currency`，重量标明 g，退货取消率标明 %。
+- **标明统计口径和单位**：`sales` 与 `monthlySalesUnits` 按近 30 天销量展示；价格和销售额以卢布（₽）展示，使用响应的 `currency`，重量标明 g，体积标明 L，尺寸标明 mm，退货取消率标明 %。
 - **展示卖家类型**：将 `sellerType` 的 `0` / `1` 展示为本土 / 跨境；同一店铺通常属于同一类型，以实际返回为准。
 - **区分配送分布与商品配送方式**：顶层 `fulfillment` 展示各方式商品数（如 FBO 72 / FBS 4）；商品的数组值用 `/` 连接。
 - **兼容缺失字段**：平台自营卖家的退货取消率可能缺失，展示 `-`，不因此报错；其他不返回的字段及别名映射见接口说明，不补造数据。

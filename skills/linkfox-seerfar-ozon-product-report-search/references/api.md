@@ -190,6 +190,7 @@ POST Body（JSON）。以下字段与接口 `inputSchema` 一致。
 | fulfillment | array<string> | 配送方式（取值 `OZON`/`FBO`/`FBS`/`RFBS`/`FBP`） |
 | weight | number | 重量（g） |
 | volume | number | 体积（L） |
+| dimension | string | 尺寸，单位 mm（包装长×宽×高字符串，如 `305×280×220`，分隔符为 `×`）；虚拟/数字商品或未填尺寸商品可能为空串或缺失，使用前判空 |
 
 **上架时间**
 

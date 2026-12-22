@@ -96,6 +96,9 @@
 | brand | string | 统一品牌，映射自 `brandName` |
 | sellerName | string | 卖家名称 |
 | fulfillment | array | 商品配送方式，如 `["FBO"]`，可能含多个值 |
+| weight | number | 商品重量，单位 g；部分商品可能缺失，使用前判空 |
+| volume | number | 商品体积，单位 L；部分商品可能缺失，使用前判空 |
+| dimension | string | 商品尺寸，单位 mm（包装长×宽×高字符串，如 `177×107×51`，分隔符为 `×`）；部分商品可能为空串或缺失，使用前判空 |
 | imageUrl | string | 商品图片链接 |
 | productUrl | string | 商品链接 |
 | productPageUrl | string | 统一商品页 URL，映射自 `productUrl` |

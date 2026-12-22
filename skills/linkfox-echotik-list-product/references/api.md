@@ -88,9 +88,9 @@ POST Body（JSON）：
 | --inline | CLI flag | 否 | 强制全量打印，同时保存完整响应。 |
 | --no-cache | CLI flag | 否 | 跳过缓存读取与写入；不删除已有缓存，调用可能产生额外费用。 |
 
-脚本提供 24 小时本地缓存：使用排序后的完整 JSON 参数计算 SHA-256 前 16 位，文件位于 `<cwd>/linkfox/.cache/linkfox-echotik-list-product/linkfox-echotik-list-product-<hash>.json`。相同参数可命中有效缓存，键顺序不影响命中；缓存未按账号或市场默认值归一化。返回的错误或空结果也会被缓存，不能把缓存结果误认为一次新查询。业务入口仅使用公共调用器的一层缓存。每次执行（包括缓存命中）仍保存完整响应；命中时响应增加 `_cache.hit=true` 并输出提示。
+脚本提供 24 小时本地缓存：仅缓存 HTTP 200 且 `errcode` 正常的成功响应，错误不缓存；使用网关、端点、API Key 不可逆 SHA-256 摘要（不保存原 Key）与排序后的完整 JSON 参数计算 SHA-256 前 16 位，文件位于 `<cwd>/linkfox/.cache/linkfox-echotik-list-product/linkfox-echotik-list-product-<hash>.json`（包含 HTTP 状态的版本化格式，不再复用无 HTTP 状态的旧缓存）。业务入口仅使用公共调用器的一层缓存。每次执行（包括缓存命中）仍保存完整响应；命中时响应增加 `_cache.hit=true` 并输出提示。
 
-原始数据保存在当前工作目录，使用 `SESSION_ID` 聚合任务；未设置时自动生成进程内稳定的会话标识。请求前检查当前目录及实际会话 `data` 目录的可写性；路径被文件占用或不可写时直接报错，不回退到家目录或临时目录，不写入 `/tmp`。目录约束由业务入口 `scripts/echotik_list_product.py` 实现。
+原始数据保存在当前工作目录，使用 `SESSION_ID`（防路径越界清洗）聚合任务；未设置时自动生成进程内稳定的会话标识，并独占创建微秒级文件名防止同秒覆盖。请求前检查当前目录及实际会话 `data` 目录的可写性；路径被文件占用或不可写时直接报错，不回退到家目录或临时目录，不写入 `/tmp`。目录约束由业务入口 `scripts/echotik_list_product.py` 实现。
 
 #### 环境变量兼容
 
@@ -154,7 +154,17 @@ POST Body（JSON）：
 | totalSaleGmv30dAmt | number | 30天内总销售额 |
 | totalSaleGmv60dAmt | number | 60天内总销售额 |
 | totalSaleGmv90dAmt | number | 90天内总销售额 |
+| totalStock | integer / null | SKU 总库存（由上游 `skus` 汇总；所有 SKU 均无有效库存字段时为 `null`，不代表库存 0；通常存在 1–2 天采集延迟） |
+| skuCount | integer | SKU 数量（上游未返回 `skus` 时为 `0`） |
+| totalIflCnt | integer | 总带货达人数 |
+| totalIflVideo1dCnt | integer | 1天内视频带货达人数 |
+| totalIflVideo7dCnt | integer | 7天内视频带货达人数 |
+| totalIflVideo30dCnt | integer | 30天内视频带货达人数 |
+| totalIflLive1dCnt | integer | 1天内直播带货达人数 |
+| totalIflLive7dCnt | integer | 7天内直播带货达人数 |
+| totalIflLive30dCnt | integer | 30天内直播带货达人数 |
 | firstCrawlDt | integer | 上架日期，格式 YYYYMMDD（例如 20240101 表示 2024-01-01） |
+| lastCrawlDt | integer | 最近采集日期，格式 YYYYMMDD（可用于判断库存等字段的新鲜度，通常存在 1–2 天延迟） |
 | availableDate | string | 上架时间(时间戳) |
 | discount | string | 折扣信息 |
 | freeShippingText | string | 是否包邮 |
@@ -167,7 +177,7 @@ POST Body（JSON）：
 | sourceType | string | 商品来源 |
 | asin | string | 产品ID |
 
-`columns`、`salePropsInfo` 等数组元素的内部结构以实际返回为准，保留返回内容，不补造嵌套字段。支持按达人、视频和播放量筛选商品；这些展示指标的响应字段名以实际返回为准，仅展示可识别的指标。
+`columns`、`salePropsInfo` 等数组元素的内部结构以实际返回为准，保留返回内容，不补造嵌套字段。库存不支持服务端筛选（仅返回 `totalStock` 汇总值与 `skuCount`，不返回原始 `skus` 数组以避免列表响应过大）；若需按库存过滤，仅能对返回页做本地过滤。`totalStock` 为 `null` 表示未采集到有效 SKU 库存，不可等同于 `0`。查看分 SKU 库存（`/echotik/batchProductDetail`）或单品逐日趋势（`/echotik/productTrend`）请调用 `linkfox-echotik-batch-product-detail`。本接口不返回商品点击量（Click）。
 
 ### 响应码规则
 
@@ -177,15 +187,8 @@ POST Body（JSON）：
 
 #### 业务规则
 
-- 商品列表为空时说明当前筛选未找到商品，不自动更换条件重试；保留响应以便用户决定后续检索。
-
-### 响应示例
-
-认证错误示例：
-
-```json
-{"errcode": 401, "errmsg": "authorized error"}
-```
+- 脚本遇到非 2xx HTTP 状态、网关非 2xx `errcode` 或无法解析的非 JSON/XML 响应时，向标准错误输出原因并以非零状态退出，不将该错误写入缓存。
+- 商品列表为空或返回 `errcode=10000` 时说明当前筛选未找到商品，不自动更换条件重试；保留响应以便用户决定后续检索。
 
 ### curl 示例
 
@@ -194,6 +197,10 @@ curl -H 'REQUEST_MODE: skill' -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gate
   -H "Authorization: ${LINKFOX_AGENT_API_KEY:-$LINKFOXAGENT_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "User-Agent: LinkFox-Skill/2.0" \
+  -H "SESSION_ID: ${SESSION_ID:-}" \
+  -H "MESSAGE_ID: ${MESSAGE_ID:-}" \
+  -H "MODE_ID: ${MODE_ID:-}" \
+  -H "APP_NAME: ${APP_NAME:-}" \
   -d '{
     "keyword": "phone case",
     "region": "US",
@@ -202,6 +209,14 @@ curl -H 'REQUEST_MODE: skill' -X POST "${LINKFOX_TOOL_GATEWAY:-https://tool-gate
     "sortType": 1,
     "pageSize": 20
   }'
+```
+
+### 响应示例
+
+认证错误示例：
+
+```json
+{"errcode": 401, "errmsg": "authorized error"}
 ```
 
 ## Feedback
